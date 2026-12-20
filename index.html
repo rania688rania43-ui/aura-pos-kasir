@@ -1466,7 +1466,7 @@ var defaultExpCats=[
 ];
 
 var def={
-shop:{name:"AURA INTERNATIONAL PERFUME",addr:"Wangi Khas Pilihanmu",webhook:"https://script.google.com/macros/s/AKfycbyi9eUn3vbYcZpUmO3jPbNyYh9c3Ap4mYtUj6fe5Zuvm4Im9adnfaA9-Cb10EYo8LFTjg/exec"},
+shop:{name:"AURA INTERNATIONAL PERFUME",addr:"Wangi Khas Pilihanmu",webhook:"https://google.com",mgmtPass:"2222",devPass:"9999",devWa:"6281213289018",pusatWa:"6282125461606"},
 outlets:defaultOutlets,
 outletEmails:{},
 employees:[],
@@ -1558,8 +1558,8 @@ if(!data.additionals)data.additionals=clone(def.additionals);
 if(!data.outletEmails)data.outletEmails={};
 if(!Array.isArray(data.employees))data.employees=[];
 if(!Array.isArray(data.expenseCategories)||!data.expenseCategories.length)data.expenseCategories=defaultExpCats.slice();
-if(!data.shop.devWa)data.shop.devWa="";
-if(!data.shop.pusatWa)data.shop.pusatWa="";
+if(!data.shop.devWa)data.shop.devWa="6281213289018";
+if(!data.shop.pusatWa)data.shop.pusatWa="6282125461606";
 if(!data.shop.mgmtPass)data.shop.mgmtPass="2222";
 if(!data.shop.devPass)data.shop.devPass="9999";
 if(!data.stokMin)data.stokMin={};
@@ -2577,6 +2577,30 @@ async function pullCloudData(){
         }
       });
       saveSales();if(session)renderGrafik();
+    }
+    if(j&&Array.isArray(j.expenses)&&j.expenses.length){
+      j.expenses.forEach(function(ce){
+        if(ce.id&&!expenses.some(function(le){return le.id===ce.id;})){
+          expenses.push({
+            id:ce.id,outlet:ce.outlet,date:String(ce.date).slice(0,10),time:ce.time||"",
+            category:ce.category||"Lain-lain",employee:ce.employee||"",note:ce.note||"",
+            amount:Number(ce.amount)||0,staff:ce.staff||""
+          });
+        }
+      });
+      saveExpenses();if(session&&session.role!=="staff")renderExpenseMgmt();
+    }
+    if(j&&Array.isArray(j.dists)&&j.dists.length){
+      j.dists.forEach(function(cd){
+        if(cd.id&&!distHistory.some(function(ld){return ld.id===cd.id;})){
+          distHistory.push({
+            id:cd.id,outlet:cd.outlet,date:String(cd.date).slice(0,10),time:cd.time||"",
+            doc:cd.doc||"",staff:cd.staff||"",items:cd.items||[],
+            totalNormal:Number(cd.totalNormal)||0,totalNetto:Number(cd.totalNetto)||0,status:"sent"
+          });
+        }
+      });
+      saveDistHistory();if(session&&session.role!=="staff")renderMgmt();
     }
     if(j&&Array.isArray(j.reqs)){delReqs=j.reqs;saveReqs();renderDevRequests();if(session)all();}
   }catch(e){}
