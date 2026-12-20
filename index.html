@@ -6,11 +6,11 @@
 <title>AURA POS — 19 Outlet</title>
 <style>
 :root{
-  --bg:#f4f8fd;--card:#fff;--text:#0f172a;--muted:#64748b;
-  --blue:#0d6efd;--blue-dark:#0a58ca;--green:#16a34a;--red:#dc2626;
-  --amber:#d97706;--line:#dbeafe;--soft:#eff6ff;--purple:#7c3aed;
-  --shadow:0 2px 10px rgba(13,110,253,.06);
-  --shadow-lg:0 10px 30px rgba(15,23,42,.12);
+  --bg:#faf8f5;--card:#fff;--text:#2c2520;--muted:#64748b;
+  --blue:#8c6239;--blue-dark:#6b4826;--green:#16a34a;--red:#dc2626;
+  --amber:#d97706;--line:#e5dcd2;--soft:#faf6f0;--purple:#2c2520;
+  --shadow:0 2px 10px rgba(140,98,57,.08);
+  --shadow-lg:0 10px 30px rgba(44,37,32,.16);
   --radius:14px;--radius-sm:10px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -23,22 +23,28 @@ body, .card, .btn, .kasir-sticky {
 }
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45}
 .wrap{max-width:640px;margin:auto;padding:12px 12px 60px}
-.hero{text-align:center;padding:10px 6px 8px}
-.hero h1{margin:0;font-size:20px;color:var(--blue);letter-spacing:.3px}
-.hero p{margin:3px 0;color:var(--muted);font-size:12px}
+.hero{
+  background:#8c6239;color:#fff;border-radius:16px;
+  padding:14px 16px;margin-bottom:10px;display:flex;
+  justify-content:space-between;align-items:center;gap:8px;
+  box-shadow:0 4px 14px rgba(140,98,57,.28);
+}
+.hero h1{margin:0;font-size:17px;color:#fff;letter-spacing:.5px;font-weight:900}
+.hero p{margin:2px 0 0;color:#f3e5d8;font-size:11.5px}
 .sticky-head{
   position:sticky;top:0;z-index:20;
-  background:linear-gradient(135deg,#e0f2fe,#dcfce7);
-  border:1px solid #bae6fd;border-radius:var(--radius);
+  background:linear-gradient(135deg,#faf6f0,#f3e5d8);
+  border:1px solid #d6c3b0;border-radius:var(--radius);
   padding:10px 12px;margin:0 -2px 10px;
   display:flex;justify-content:space-between;align-items:center;gap:10px;
   box-shadow:var(--shadow);
 }
-.sticky-head h2{margin:0;font-size:15px;color:#0369a1;font-weight:800}
+.sticky-head h2{margin:0;font-size:15px;color:#8c6239;font-weight:800}
 .topbar{
   display:flex;justify-content:space-between;align-items:center;gap:8px;
-  background:#e0f2fe;border:1px solid #bae6fd;border-radius:11px;
-  padding:7px 10px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#0369a1;
+  background:#8c6239;border:1px solid #6b4826;border-radius:12px;
+  padding:8px 11px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#fff;
+  box-shadow:0 3px 10px rgba(140,98,57,.22);
 }
 .topbar-left{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
 .topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
@@ -155,21 +161,41 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   line-height:1.35;white-space:pre-wrap;word-break:break-word;
   max-height:52vh;overflow-y:auto;color:#0f172a;
 }
-/* ==== LOGIN KARTU TOKO & DEVICE ID ==== */
-.outlet-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+/* ==== LOGIN KARTU TOKO, AKTIVASI & KEYPAD 4 ANGKA ==== */
+.outlet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .outlet-card-btn{
-  border:1.5px solid #bfdbfe;background:linear-gradient(135deg,#fff,#eff6ff);
-  color:#0f172a;border-radius:12px;padding:13px 10px;text-align:center;
+  border:1.5px solid #e5dcd2;background:#fff;
+  color:#2c2520;border-radius:12px;padding:14px 10px;text-align:left;
   font-weight:800;font-size:13.5px;cursor:pointer;box-shadow:var(--shadow);
   transition:transform .12s,border-color .15s;
 }
-.outlet-card-btn:active{transform:scale(.97);border-color:var(--blue);background:#dbeafe}
-.device-id-box{
-  background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;
-  padding:8px 10px;margin-top:10px;display:flex;justify-content:space-between;
-  align-items:center;font-size:11.5px;color:var(--muted);
+.outlet-card-btn:active{transform:scale(.97);border-color:#8c6239;background:#faf6f0}
+.outlet-card-btn.home-branch{background:#f3e5d8;border-color:#8c6239}
+.btn-admin-gold{
+  background:#2c2520;color:#f5d08a;border:1px solid #f5d08a;
+  border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;
 }
-
+.btn-sync-top{
+  background:#2980b9;color:#fff;border:0;
+  border-radius:99px;padding:6px 11px;font-size:11.5px;font-weight:800;cursor:pointer;
+}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:16px 0}
+.pin-dot{
+  width:18px;height:18px;border-radius:50%;border:2px solid #8c6239;
+  background:#fff;transition:.15s;
+}
+.pin-dot.filled{background:#8c6239;transform:scale(1.1)}
+.pinpad-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  max-width:290px;margin:10px auto 4px;
+}
+.pin-key{
+  height:56px;border-radius:14px;border:1.5px solid #e5dcd2;
+  background:#faf6f0;color:#2c2520;font-size:21px;font-weight:900;
+  cursor:pointer;transition:.1s;
+}
+.pin-key:active{background:#8c6239;color:#fff;transform:scale(.96)}
+.pin-key.fn{font-size:14px;background:#f1f5f9;color:#475569}
 /* ==== TOAST CENTER ==== */
 .toast-wrap{
   position:fixed;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;
@@ -475,49 +501,73 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <div id="printArea" style="display:none"></div>
 
 <main class="wrap">
-<div class="hero" id="loginHero"><h1>✨ AURA POS SYSTEM ✨</h1><p id="shopSub">AURA International Perfume · 19 Outlets</p></div>
-
-<!-- ================= LOGIN ================= -->
-<section id="loginScreen">
-<div class="card" id="loginOutletGridCard">
-  <div class="grid" style="margin-bottom:12px">
-    <button type="button" class="btn secondary" id="openMgmtLoginBtn" style="margin:0;font-weight:800">📊 Management</button>
-    <button type="button" class="btn purple" id="openAdminLoginBtn" style="margin:0;font-weight:800">👑 Admin</button>
+<!-- ================= LAYAR AKTIVASI PERANGKAT (1X SEUMUR HIDUP) ================= -->
+<section id="activationScreen" class="hide">
+  <div class="card" style="margin-top:24px;padding:22px;border-radius:18px;border:1.5px solid #e5dcd2">
+    <div style="text-align:center;font-size:19px;font-weight:900;color:#8c6239">🔐 AURA PERFUME</div>
+    <div style="text-align:center;font-size:14px;font-weight:800;color:#2c2520;margin-top:4px;margin-bottom:14px">Aktivasi Perangkat Karyawan</div>
+    <div style="background:#faf6f0;border-radius:12px;padding:13px;border-left:4px solid #8c6239;margin-bottom:16px">
+      <div style="font-size:12px;font-weight:800;color:#2c2520;margin-bottom:5px">📢 Pemberitahuan Keamanan Sistem:</div>
+      <div style="font-size:12px;color:#475569;line-height:1.55">
+        • Masukkan <strong>4 angka PIN pribadi Anda</strong> untuk mendaftarkan HP ini (cukup <strong>1 kali saja</strong>).<br>
+        • Demi keamanan data toko, <strong>1 akun hanya aktif di 1 HP pribadi</strong>.<br>
+        • Jika ganti HP atau HP hilang, hubungi <strong>Admin Pusat</strong> untuk reset perangkat.
+      </div>
+    </div>
+    <button type="button" class="btn" id="openActivationPinBtn" style="background:#8c6239;padding:14px;font-size:14px">🔑 Aktivasi & Masuk Sekarang</button>
+    <button type="button" class="btn secondary" id="syncBeforeActBtn" style="background:#f3e5d8;color:#8c6239;border:0;margin-top:10px">🔄 Segarkan Data dari Server</button>
   </div>
-  <div class="adminhead" style="text-align:center;font-size:17px">🏪 PILIH TOKO / OUTLET</div>
-  <p class="note" style="text-align:center">Ketuk toko tempat Anda bertugas hari ini untuk memasukkan PIN pribadi.</p>
-  <div class="outlet-grid" id="loginOutletCards"></div>
-  <div class="device-id-box">
-    <span>📱 ID HP Ini: <strong id="loginDeviceIdText" style="color:var(--blue)">-</strong></span>
-    <button type="button" class="btn secondary sm" id="copyDeviceIdBtn" style="padding:4px 8px;font-size:11px">Salin ID</button>
-  </div>
-</div>
-
-<div class="card hide" id="loginPinCard">
-  <div class="row">
-    <div class="adminhead" id="selectedOutletTitle" style="margin:0;font-size:16px">🔐 Outlet 01</div>
-    <button type="button" class="btn secondary sm" id="backToOutletsBtn">← Ganti Toko</button>
-  </div>
-  <p class="note" style="margin-top:6px">Masukkan <strong>PIN Pribadi</strong> Anda. Sistem otomatis memverifikasi perangkat HP & status tugas (Tetap / Pengganti / Bantuan).</p>
-  <label>PIN Pribadi Karyawan</label>
-  <input id="loginPersonalPinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN Pribadi Anda">
-  <button type="button" class="btn" id="doStaffPinLoginBtn">Masuk ke Kasir</button>
-</div>
-
-<div class="card hide" id="loginMgmtAdminCard">
-  <div class="row">
-    <div class="adminhead" id="selectedMgmtRoleTitle" style="margin:0;font-size:16px">🔑 Akses Management</div>
-    <button type="button" class="btn secondary sm" id="backFromMgmtBtn">← Kembali</button>
-  </div>
-  <input type="hidden" id="loginRoleSelect" value="management">
-  <label>Pilih Lokasi Outlet Pantauan</label>
-  <select id="loginOutletSelect"></select>
-  <label>Password Akses</label>
-  <input id="loginPassInput" type="password" placeholder="Masukkan password">
-  <button type="button" class="btn" id="doLoginBtn">Masuk ke Sistem</button>
-</div>
 </section>
 
+<!-- ================= HALAMAN UTAMA 19 CABANG TOKO ================= -->
+<section id="loginScreen" class="hide">
+  <div class="hero" id="loginHero">
+    <div>
+      <h1>AURA PERFUME</h1>
+      <p id="shopSub">Pilih Cabang Toko untuk Masuk</p>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button type="button" class="btn-sync-top" id="homeSyncBtn">🔄 Data</button>
+      <button type="button" class="btn-admin-gold" id="homeMgmtBtn">📊 Mgmt</button>
+      <button type="button" class="btn-admin-gold" id="homeAdminBtn">⚙️ Admin</button>
+    </div>
+  </div>
+
+  <div class="outlet-grid" id="loginOutletCards"></div>
+  <select id="loginOutletSelect" class="hide"></select>
+  <input type="hidden" id="loginRoleSelect" value="management">
+  <input type="hidden" id="loginPersonalPinInput">
+  <input type="hidden" id="loginPassInput">
+</section>
+
+<!-- ================= POP-UP KEYPAD 4 ANGKA PIN (MIRIP ABSENSI) ================= -->
+<div id="pinPadModal" class="modal-bg hide" style="z-index:180">
+  <div class="modal-box" style="max-width:340px;text-align:center;border-radius:20px">
+    <div id="pinPadTitle" style="font-size:16px;font-weight:900;color:#2c2520">🔐 MASUK TOKO</div>
+    <div id="pinPadSub" class="small" style="margin-top:4px">Ketuk 4 angka PIN Pribadi Anda</div>
+    <div class="pin-dots" id="pinDotsWrap">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+    <div class="pinpad-grid" id="pinPadKeys">
+      <button type="button" class="pin-key" data-k="1">1</button>
+      <button type="button" class="pin-key" data-k="2">2</button>
+      <button type="button" class="pin-key" data-k="3">3</button>
+      <button type="button" class="pin-key" data-k="4">4</button>
+      <button type="button" class="pin-key" data-k="5">5</button>
+      <button type="button" class="pin-key" data-k="6">6</button>
+      <button type="button" class="pin-key" data-k="7">7</button>
+      <button type="button" class="pin-key" data-k="8">8</button>
+      <button type="button" class="pin-key" data-k="9">9</button>
+      <button type="button" class="pin-key fn" data-k="CLR">Reset</button>
+      <button type="button" class="pin-key" data-k="0">0</button>
+      <button type="button" class="pin-key fn" data-k="DEL">⌫</button>
+    </div>
+    <button type="button" class="btn secondary" id="pinPadCloseBtn" style="margin-top:12px">Batal</button>
+  </div>
+</div>
 <!-- ================= MAIN APP ================= -->
 <section id="mainApp" class="hide">
 <div class="topbar">
@@ -1156,8 +1206,10 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 
 <div class="card">
-  <div class="adminhead">🗑️ Reset</div>
-  <button type="button" class="btn danger" id="resetBtn">Reset Semua Data Bawaan</button>
+  <div class="adminhead">📱 Aktivasi Perangkat & Reset</div>
+  <p class="note">Jika HP ini ingin dipindahtangankan ke karyawan lain atau keluar dari sesi aktivasi, tekan tombol di bawah ini.</p>
+  <button type="button" class="btn secondary" id="resetDeviceSesiBtn" style="margin-bottom:8px">🔓 Lepas Aktivasi HP Ini (Ganti Akun)</button>
+  <button type="button" class="btn danger" id="resetBtn">🗑️ Reset Semua Data Bawaan</button>
 </div>
 </section>
 
@@ -1855,8 +1907,9 @@ function getAvg10Days(outlet,cat,name){
   });
   return +(totalUsed/(monthsActive*3)).toFixed(1);
 }
-/* ================== DETEKSI HP OTOMATIS + AUTO-MASUK TOKO ASAL + RESIGN ================== */
-var DEVICE_KEY="auraPosDeviceIdV1",selectedLoginOutlet="";
+/* ================== AKTIVASI PERANGKAT 1X + KEYPAD 4 ANGKA PIN (MIRIP ABSENSI) ================== */
+var DEVICE_KEY="auraPosDeviceIdV1",SESI_HP_KEY="auraPosSesiPerangkatV1",selectedLoginOutlet="";
+var pinPadBuffer="",pinPadCallback=null;
 function getDeviceId(){
   var id=localStorage.getItem(DEVICE_KEY);
   if(!id){
@@ -1867,11 +1920,50 @@ function getDeviceId(){
   }
   return id;
 }
-function findEmployeeByDevice(devId){
-  return (data.employees||[]).find(function(e){
-    return (e.deviceId||"").trim().toUpperCase()===devId;
+function getSesiPerangkat(){
+  try{return JSON.parse(localStorage.getItem(SESI_HP_KEY));}catch(e){return null;}
+}
+function setSesiPerangkat(obj){
+  try{
+    if(obj)localStorage.setItem(SESI_HP_KEY,JSON.stringify(obj));
+    else localStorage.removeItem(SESI_HP_KEY);
+  }catch(e){}
+}
+function openPinPadModal(judul,sub,cb){
+  pinPadBuffer="";pinPadCallback=cb;
+  el("pinPadTitle").textContent=judul;
+  el("pinPadSub").textContent=sub;
+  refreshPinDots();
+  el("pinPadModal").classList.remove("hide");
+}
+function closePinPadModal(){
+  pinPadBuffer="";pinPadCallback=null;
+  el("pinPadModal").classList.add("hide");
+}
+function refreshPinDots(){
+  document.querySelectorAll("#pinDotsWrap .pin-dot").forEach(function(d,i){
+    d.classList.toggle("filled",i<pinPadBuffer.length);
   });
 }
+if(el("pinPadCloseBtn"))el("pinPadCloseBtn").onclick=closePinPadModal;
+document.querySelectorAll("#pinPadKeys .pin-key").forEach(function(btn){
+  btn.onclick=async function(){
+    var k=this.getAttribute("data-k");
+    if(k==="CLR"){pinPadBuffer="";refreshPinDots();return;}
+    if(k==="DEL"){pinPadBuffer=pinPadBuffer.slice(0,-1);refreshPinDots();return;}
+    if(pinPadBuffer.length>=4)return;
+    pinPadBuffer+=k;
+    refreshPinDots();
+    if(pinPadBuffer.length===4){
+      var entered=pinPadBuffer;
+      setTimeout(async function(){
+        var ok=pinPadCallback?(await pinPadCallback(entered)):false;
+        if(ok)closePinPadModal();
+        else{pinPadBuffer="";refreshPinDots();}
+      },120);
+    }
+  };
+});
 function renderLoginStaffSelects(){}
 function updateSessionHeaderLabel(){
   if(!session)return;
@@ -1897,78 +1989,133 @@ if(el("adminOutletSwitch"))el("adminOutletSwitch").onchange=function(){
   if(!nextOut)return;
   session.outlet=nextOut;
   ensureOutletStock(nextOut);
-  cart=[];
-  all();
+  cart=[];all();
   toast("🏪 Berpindah ke "+nextOut,"ok");
 };
-function showLoginStep(step){
-  el("loginOutletGridCard").classList.toggle("hide",step!=="grid");
-  el("loginPinCard").classList.toggle("hide",step!=="pin");
-  el("loginMgmtAdminCard").classList.toggle("hide",step!=="mgmt");
-}
-function renderLoginOutlets(){
+async function verifikasiAktivasiPerangkat(pinMasuk){
+  var pinClean=String(pinMasuk).trim();
   var devId=getDeviceId();
-  if(el("loginDeviceIdText"))el("loginDeviceIdText").textContent=devId;
-  var boundEmp=findEmployeeByDevice(devId);
+  if(pinClean===String(data.shop.devPass||"9999")){
+    setSesiPerangkat({tipe:"ADMIN",nama:"Admin Utama"});
+    renderLoginOutlets();
+    toast("✅ HP diaktivasi sebagai Admin Utama!","ok");
+    return true;
+  }
+  if(pinClean===String(data.shop.mgmtPass||"2222")){
+    setSesiPerangkat({tipe:"MANAGEMENT",nama:"Management"});
+    renderLoginOutlets();
+    toast("✅ HP diaktivasi sebagai Management!","ok");
+    return true;
+  }
+  await pullCloudData();
+  var cocok=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===pinClean;});
+  if(!cocok){toast("❌ PIN tidak dikenal. Masukkan 4 angka PIN pribadi Anda.","err");return false;}
+  if(cocok.status==="resign"){toast("⛔ Akses ditolak! Akun "+cocok.name+" sudah RESIGN.","err");return false;}
+  var devTersimpan=String(cocok.deviceId||"").trim().toUpperCase();
+  if(devTersimpan&&devTersimpan!==devId){
+    toast("🔒 Akun "+cocok.name+" sudah aktif di HP lain. Hubungi Admin Pusat untuk reset.","err");
+    return false;
+  }
+  if(!devTersimpan){
+    cocok.deviceId=devId;
+    saveMaster();
+    pushCloudMaster();
+  }
+  setSesiPerangkat({tipe:"KARYAWAN",pin:cocok.pin,nama:cocok.name});
+  renderLoginOutlets();
+  toast("✅ Aktivasi berhasil! Selamat datang, "+cocok.name,"ok");
+  return true;
+}
+
+function renderLoginOutlets(){
+  var sesiHp=getSesiPerangkat();
+  if(el("activationScreen"))el("activationScreen").classList.toggle("hide",!!sesiHp);
+  if(el("loginScreen"))el("loginScreen").classList.toggle("hide",!sesiHp);
+  if(!sesiHp)return;
+
+  var krySesi=null;
+  if(sesiHp.tipe==="KARYAWAN"){
+    krySesi=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===String(sesiHp.pin||"").trim()&&k.status!=="resign";});
+    if(!krySesi){
+      setSesiPerangkat(null);
+      renderLoginOutlets();
+      return;
+    }
+  }
+  if(el("homeAdminBtn"))el("homeAdminBtn").textContent=(sesiHp.tipe==="ADMIN")?"👑 Admin":"⚙️ Admin";
+  if(el("homeMgmtBtn"))el("homeMgmtBtn").style.display=(sesiHp.tipe==="KARYAWAN")?"none":"inline-block";
+
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
-      var isHome=(boundEmp&&boundEmp.status!=="resign"&&boundEmp.outlet===o);
-      var tag=isHome?'<div class="small" style="color:var(--green);font-weight:800;margin-top:2px">⚡ '+esc(boundEmp.name)+' (Langsung Masuk)</div>':'';
-      return '<button type="button" class="outlet-card-btn" data-out="'+esc(o)+'">🏪 '+esc(o)+tag+'</button>';
+      var isHome=(krySesi&&krySesi.outlet===o);
+      var sub=isHome?'<div class="small" style="color:#8c6239;font-weight:800;margin-top:3px">👤 '+esc(krySesi.name)+' (Cabang Asal)</div>':'<div class="small" style="margin-top:3px">Ketuk untuk masuk</div>';
+      return '<button type="button" class="outlet-card-btn '+(isHome?'home-branch':'')+'" data-out="'+esc(o)+'">🏪 '+esc(o)+sub+'</button>';
     }).join("");
     document.querySelectorAll("#loginOutletCards .outlet-card-btn").forEach(function(btn){
       btn.onclick=function(){
         selectedLoginOutlet=this.getAttribute("data-out");
-        var curDev=getDeviceId();
-        var empByHp=findEmployeeByDevice(curDev);
-        if(empByHp){
-          if(empByHp.status==="resign"){
-            toast("⛔ Akses ditolak! Akun "+empByHp.name+" berstatus RESIGN.","err");
-            return;
-          }
-          if(empByHp.outlet===selectedLoginOutlet){
-            startUserSession(selectedLoginOutlet,"staff",empByHp.name);
-            toast("⚡ Selamat datang kembali, "+empByHp.name+" ("+selectedLoginOutlet+")","ok");
-            return;
-          }
+        var sHp=getSesiPerangkat();
+        if(!sHp){renderLoginOutlets();return;}
+        if(sHp.tipe==="ADMIN"){startUserSession(selectedLoginOutlet,"admin","");return;}
+        if(sHp.tipe==="MANAGEMENT"){startUserSession(selectedLoginOutlet,"management","");return;}
+        var kry=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===String(sHp.pin||"").trim()&&k.status!=="resign";});
+        if(!kry){setSesiPerangkat(null);renderLoginOutlets();toast("⛔ Sesi tidak valid.","err");return;}
+        if(kry.outlet===selectedLoginOutlet){
+          startUserSession(selectedLoginOutlet,"staff",kry.name);
+          toast("✅ Selamat bertugas, "+kry.name,"ok");
+          return;
         }
-        el("selectedOutletTitle").textContent="🔐 "+selectedLoginOutlet;
-        el("loginPersonalPinInput").value="";
-        showLoginStep("pin");
-        setTimeout(function(){el("loginPersonalPinInput").focus();},100);
+        openPinPadModal("🏪 "+selectedLoginOutlet,"Ketuk 4 angka PIN Pribadi Anda",function(pin){
+          var k2=(data.employees||[]).find(function(x){return String(x.pin||"").trim()===pin&&x.status!=="resign";});
+          if(!k2){toast("❌ PIN Pribadi salah atau akun Resign.","err");return false;}
+          var lbl=(k2.outlet==="BACKUP")?(k2.name+" [Pengganti]"):(k2.name+" [Bantuan "+k2.outlet+"]");
+          startUserSession(selectedLoginOutlet,"staff",lbl);
+          toast("✅ Selamat bertugas, "+lbl,"ok");
+          return true;
+        });
       };
     });
   }
-  if(el("loginOutletSelect")){
-    el("loginOutletSelect").innerHTML=data.outlets.map(function(o){return '<option value="'+esc(o)+'">'+esc(o)+'</option>';}).join("");
-  }
-  showLoginStep("grid");
 }
-if(el("copyDeviceIdBtn"))el("copyDeviceIdBtn").onclick=async function(){
-  var id=getDeviceId();
-  try{await navigator.clipboard.writeText(id);toast("✅ ID HP ("+id+") disalin.","ok");}
-  catch(e){toast("ID HP Anda: "+id,"warn");}
+
+if(el("openActivationPinBtn"))el("openActivationPinBtn").onclick=function(){
+  openPinPadModal("🔐 AKTIVASI PERANGKAT","Masukkan 4 angka PIN Anda (1× Saja)",verifikasiAktivasiPerangkat);
 };
-if(el("backToOutletsBtn"))el("backToOutletsBtn").onclick=function(){showLoginStep("grid");};
-if(el("openMgmtLoginBtn"))el("openMgmtLoginBtn").onclick=function(){
-  el("loginRoleSelect").value="management";
-  if(el("selectedMgmtRoleTitle"))el("selectedMgmtRoleTitle").textContent="📊 Akses Management";
-  el("loginPassInput").value="";
-  showLoginStep("mgmt");
+if(el("syncBeforeActBtn"))el("syncBeforeActBtn").onclick=async function(){
+  this.disabled=true;this.textContent="⏳ Menyegarkan Data...";
+  await pullCloudData();
+  this.disabled=false;this.textContent="🔄 Segarkan Data dari Server";
+  toast("✅ Data diperbarui dari server.","ok");
 };
-if(el("openAdminLoginBtn"))el("openAdminLoginBtn").onclick=function(){
-  el("loginRoleSelect").value="admin";
-  if(el("selectedMgmtRoleTitle"))el("selectedMgmtRoleTitle").textContent="👑 Akses Admin";
-  el("loginPassInput").value="";
-  showLoginStep("mgmt");
+if(el("homeSyncBtn"))el("homeSyncBtn").onclick=async function(){
+  this.disabled=true;this.textContent="⏳";
+  await pullCloudData();
+  this.disabled=false;this.textContent="🔄 Data";
+  toast("✅ Data cabang & karyawan diperbarui.","ok");
 };
-if(el("backFromMgmtBtn"))el("backFromMgmtBtn").onclick=function(){showLoginStep("grid");};
+if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
+  var sHp=getSesiPerangkat();
+  if(sHp&&sHp.tipe==="ADMIN"){startUserSession(data.outlets[0]||"Outlet 01","admin","");return;}
+  openPinPadModal("⚙️ MASUK ADMIN","Ketuk 4 angka PIN rahasia Admin",function(pin){
+    if(pin!==String(data.shop.devPass||"9999")){toast("❌ PIN Admin salah!","err");return false;}
+    startUserSession(data.outlets[0]||"Outlet 01","admin","");
+    return true;
+  });
+};
+if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
+  var sHp=getSesiPerangkat();
+  if(sHp&&(sHp.tipe==="MANAGEMENT"||sHp.tipe==="ADMIN")){startUserSession(data.outlets[0]||"Outlet 01","management","");return;}
+  openPinPadModal("📊 MASUK MANAGEMENT","Ketuk 4 angka PIN Management",function(pin){
+    if(pin!==String(data.shop.mgmtPass||"2222")){toast("❌ PIN Management salah!","err");return false;}
+    startUserSession(data.outlets[0]||"Outlet 01","management","");
+    return true;
+  });
+};
 function startUserSession(outlet,role,staffLabel){
   session={outlet:outlet,role:role,staff1:staffLabel,staff2:""};
   ensureOutletStock(outlet);
-  el("loginPersonalPinInput").value="";el("loginPassInput").value="";
   el("loginScreen").classList.add("hide");
-  if(el("loginHero"))el("loginHero").classList.add("hide");
+  if(el("activationScreen"))el("activationScreen").classList.add("hide");
   el("mainApp").classList.remove("hide");
   updateSessionHeaderLabel();
   document.querySelectorAll("#navTabs .tab").forEach(function(t){
@@ -1989,43 +2136,6 @@ function startUserSession(outlet,role,staffLabel){
     },600);
   }
 }
-if(el("doStaffPinLoginBtn"))el("doStaffPinLoginBtn").onclick=async function(){
-  var pin=el("loginPersonalPinInput").value.trim();
-  var devId=getDeviceId();
-  if(!selectedLoginOutlet){toast("Pilih toko terlebih dahulu.","err");return;}
-  if(!pin){toast("Masukkan PIN pribadi Anda.","err");return;}
-  var emps=data.employees||[];
-  var emp=emps.find(function(e){return (e.pin||"").trim()===pin;});
-  if(!emp){toast("❌ PIN Pribadi tidak dikenali!","err");return;}
-  if(emp.status==="resign"){toast("⛔ Akses ditolak! Status Anda sudah RESIGN.","err");return;}
-  var regDev=(emp.deviceId||"").trim().toUpperCase();
-  if(!regDev){
-    var otherOwner=findEmployeeByDevice(devId);
-    if(otherOwner&&otherOwner!==emp){
-      toast("⛔ HP ini sudah terkunci milik "+otherOwner.name+". Tidak bisa dipakai akun lain!","err");
-      return;
-    }
-    emp.deviceId=devId;
-    saveMaster();
-    pushCloudMaster();
-    toast("🔒 HP ini otomatis dikunci untuk "+emp.name,"ok");
-  }else if(regDev!==devId){
-    toast("⛔ Akses ditolak! PIN "+emp.name+" sudah terkunci di HP lain ("+regDev+").","err");
-    return;
-  }
-  var label=emp.name;
-  if(emp.outlet==="BACKUP")label=emp.name+" [Pengganti]";
-  else if(emp.outlet!==selectedLoginOutlet)label=emp.name+" [Bantuan "+emp.outlet+"]";
-  startUserSession(selectedLoginOutlet,"staff",label);
-  toast("✅ Selamat bertugas, "+label,"ok");
-};
-el("doLoginBtn").onclick=function(){
-  var outlet=el("loginOutletSelect").value,role=el("loginRoleSelect").value;
-  var pass=el("loginPassInput").value.trim();
-  var validPass=role==="management"?(data.shop.mgmtPass||"2222"):(data.shop.devPass||"9999");
-  if(pass!==validPass){toast("Password salah!","err");return;}
-  startUserSession(outlet,role,"");
-};
 el("logoutBtn").onclick=function(){
   if(hasUnsavedChanges){el("exitModal").classList.remove("hide");return;}
   performLogout();
@@ -2629,6 +2739,16 @@ async function pullCloudData(){
       if(!data.additionals)data.additionals=clone(def.additionals);
       if(!Array.isArray(data.employees)||!data.employees.length)data.employees=clone(defaultEmployees);
       data.employees.forEach(function(emp){if(!emp.status)emp.status="aktif";if(emp.deviceId===undefined)emp.deviceId="";});
+      var sesiCek=getSesiPerangkat();
+      var devLokal=getDeviceId();
+      if(sesiCek&&sesiCek.tipe==="KARYAWAN"){
+        var kryCloud=data.employees.find(function(k){return String(k.pin||"").trim()===String(sesiCek.pin||"").trim();});
+        var devCloud=String(kryCloud?kryCloud.deviceId:"").trim().toUpperCase();
+        if(!kryCloud||kryCloud.status==="resign"||(devCloud&&devCloud!==devLokal)){
+          setSesiPerangkat(null);
+          if(session){performLogout();}
+        }
+      }
       if(!Array.isArray(data.expenseCategories)||!data.expenseCategories.length)data.expenseCategories=defaultExpCats.slice();
       if(!data.shop)data.shop={};
       if(!data.shop.webhook)data.shop.webhook=keepHook;
@@ -5048,6 +5168,15 @@ if(el("addCapBtn"))el("addCapBtn").onclick=function(){
   toast("✅ Ukuran "+sz+" ml ditambahkan.","ok");
 };
 
+if(el("resetDeviceSesiBtn"))el("resetDeviceSesiBtn").onclick=function(){
+  modal("Lepas Aktivasi Perangkat Ini?",
+    '<p class="note">HP ini akan kembali ke layar Aktivasi awal dan meminta 4 angka PIN saat dibuka kembali.</p>',
+    function(){
+      setSesiPerangkat(null);
+      performLogout();
+      toast("🔓 Aktivasi perangkat dilepas.","ok");
+    });
+};
 pruneOldData();
 renderLoginOutlets();
 renderMinOutletSelect();
