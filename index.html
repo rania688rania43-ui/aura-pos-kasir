@@ -524,6 +524,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="topbar-left">
     <button type="button" class="btn-back-top hide" id="topBackBtn" title="Kembali">←</button>
     <span id="activeSessionLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Outlet 01 · Karyawan</span>
+    <select id="adminOutletSwitch" class="hide" style="width:auto;padding:4px 8px;font-size:12px;font-weight:800;border-radius:8px;border:1px solid #7dd3fc;background:#fff;color:#0369a1"></select>
     <button type="button" class="btn-shift-mini hide" id="changeShiftBtn" title="Ganti Penjaga">🔄 Jaga</button>
   </div>
   <div class="topbar-right">
@@ -1055,16 +1056,22 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 <div class="card">
-  <div class="adminhead">👥 Daftar Karyawan, PIN Pribadi & Kunci HP</div>
-  <p class="note">Daftarkan <strong>PIN Pribadi</strong> dan <strong>ID HP</strong> masing-masing karyawan. Minta karyawan menyalin ID HP dari halaman depan lalu kirim ke Admin.</p>
+  <div class="adminhead">👥 Daftar Karyawan, Penempatan & Status (Aktif / Resign)</div>
+  <p class="note">Tersedia 20 slot default. <strong>ID HP otomatis terkunci</strong> saat karyawan masuk pertama kali pakai PIN-nya. Ubah ke <strong>Resign</strong> untuk memblokir akses langsung.</p>
   <div class="grid">
     <div><label>Nama Karyawan</label><input id="newEmpName" placeholder="Contoh: Rina"></div>
     <div>
-      <label>Penempatan / Status</label>
+      <label>Penempatan Toko</label>
       <select id="newEmpOutletSelect"></select>
     </div>
     <div><label>PIN Pribadi (Angka)</label><input id="newEmpPin" type="text" inputmode="numeric" placeholder="Contoh: 1122"></div>
-    <div><label>ID HP Terdaftar</label><input id="newEmpDeviceId" type="text" placeholder="Contoh: HP-8A9B2C" style="text-transform:uppercase"></div>
+    <div>
+      <label>Status Kerja</label>
+      <select id="newEmpStatusSelect">
+        <option value="aktif">✅ Aktif</option>
+        <option value="resign">⛔ Resign (Blokir)</option>
+      </select>
+    </div>
     <div class="full"><button type="button" class="btn" id="addEmpBtn">+ Tambah Karyawan</button></div>
   </div>
   <div id="empList" style="margin-top:8px"></div>
@@ -1464,12 +1471,22 @@ var defaultExpCats=[
   "Token","Transport HO","Transport Distribusi","Reward","Cling pembersih",
   "Aqua","Sampah","Keamanan","Kasbon","Super pel","Lain-lain"
 ];
+var defaultEmployees=[];
+for(var em=1;em<=20;em++){
+  defaultEmployees.push({
+    name:"Karyawan "+String(em).padStart(2,"0"),
+    outlet:em<=19?("Outlet "+String(em).padStart(2,"0")):"BACKUP",
+    pin:String(1000+em),
+    deviceId:"",
+    status:"aktif"
+  });
+}
 
 var def={
-shop:{name:"AURA INTERNATIONAL PERFUME",addr:"Wangi Khas Pilihanmu",webhook:"https://google.com",mgmtPass:"2222",devPass:"9999",devWa:"6281213289018",pusatWa:"6282125461606"},
+shop:{name:"AURA INTERNATIONAL PERFUME",addr:"Wangi Khas Pilihanmu",webhook:"https://script.google.com/macros/s/AKfycbyi9eUn3vbYcZpUmO3jPbNyYh9c3Ap4mYtUj6fe5Zuvm4Im9adnfaA9-Cb10EYo8LFTjg/exec",mgmtPass:"2222",devPass:"9999",devWa:"6281213289018",pusatWa:"6282125461606"},
 outlets:defaultOutlets,
 outletEmails:{},
-employees:[],
+employees:defaultEmployees,
 expenseCategories:defaultExpCats,
 perfumes:[
 {code:"101",name:"101 - Adidas",displayName:"Adidas",price:2500},
@@ -1556,7 +1573,8 @@ try{data=JSON.parse(localStorage.getItem(KEY));}catch(e){}
 if(!data||!data.perfumes)data=clone(def);
 if(!data.additionals)data.additionals=clone(def.additionals);
 if(!data.outletEmails)data.outletEmails={};
-if(!Array.isArray(data.employees))data.employees=[];
+if(!Array.isArray(data.employees)||!data.employees.length)data.employees=clone(defaultEmployees);
+data.employees.forEach(function(emp){if(!emp.status)emp.status="aktif";if(emp.deviceId===undefined)emp.deviceId="";});
 if(!Array.isArray(data.expenseCategories)||!data.expenseCategories.length)data.expenseCategories=defaultExpCats.slice();
 if(!data.shop.devWa)data.shop.devWa="6281213289018";
 if(!data.shop.pusatWa)data.shop.pusatWa="6282125461606";
@@ -1837,7 +1855,7 @@ function getAvg10Days(outlet,cat,name){
   });
   return +(totalUsed/(monthsActive*3)).toFixed(1);
 }
-/* ================== DETEKSI HP UNIK & LOGIN KARTU TOKO + PIN PRIBADI ================== */
+/* ================== DETEKSI HP OTOMATIS + AUTO-MASUK TOKO ASAL + RESIGN ================== */
 var DEVICE_KEY="auraPosDeviceIdV1",selectedLoginOutlet="";
 function getDeviceId(){
   var id=localStorage.getItem(DEVICE_KEY);
@@ -1849,17 +1867,40 @@ function getDeviceId(){
   }
   return id;
 }
+function findEmployeeByDevice(devId){
+  return (data.employees||[]).find(function(e){
+    return (e.deviceId||"").trim().toUpperCase()===devId;
+  });
+}
 function renderLoginStaffSelects(){}
 function updateSessionHeaderLabel(){
   if(!session)return;
   var roleLbl={staff:"Staff",management:"MANAGEMENT",admin:"ADMIN"};
+  var sw=el("adminOutletSwitch");
   if(session.role==="staff"){
     el("activeSessionLabel").textContent=session.outlet+" · "+(session.staff1||"Karyawan");
+    if(sw)sw.classList.add("hide");
   }else{
-    el("activeSessionLabel").textContent=session.outlet+" · "+roleLbl[session.role];
+    el("activeSessionLabel").textContent=roleLbl[session.role]+" ·";
+    if(sw){
+      sw.classList.remove("hide");
+      sw.innerHTML=data.outlets.map(function(o){
+        return '<option value="'+esc(o)+'"'+(o===session.outlet?' selected':'')+'>🏪 '+esc(o)+'</option>';
+      }).join("");
+    }
   }
   if(el("changeShiftBtn"))el("changeShiftBtn").classList.add("hide");
 }
+if(el("adminOutletSwitch"))el("adminOutletSwitch").onchange=function(){
+  if(!session||session.role==="staff")return;
+  var nextOut=this.value;
+  if(!nextOut)return;
+  session.outlet=nextOut;
+  ensureOutletStock(nextOut);
+  cart=[];
+  all();
+  toast("🏪 Berpindah ke "+nextOut,"ok");
+};
 function showLoginStep(step){
   el("loginOutletGridCard").classList.toggle("hide",step!=="grid");
   el("loginPinCard").classList.toggle("hide",step!=="pin");
@@ -1868,13 +1909,29 @@ function showLoginStep(step){
 function renderLoginOutlets(){
   var devId=getDeviceId();
   if(el("loginDeviceIdText"))el("loginDeviceIdText").textContent=devId;
+  var boundEmp=findEmployeeByDevice(devId);
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
-      return '<button type="button" class="outlet-card-btn" data-out="'+esc(o)+'">🏪 '+esc(o)+'</button>';
+      var isHome=(boundEmp&&boundEmp.status!=="resign"&&boundEmp.outlet===o);
+      var tag=isHome?'<div class="small" style="color:var(--green);font-weight:800;margin-top:2px">⚡ '+esc(boundEmp.name)+' (Langsung Masuk)</div>':'';
+      return '<button type="button" class="outlet-card-btn" data-out="'+esc(o)+'">🏪 '+esc(o)+tag+'</button>';
     }).join("");
     document.querySelectorAll("#loginOutletCards .outlet-card-btn").forEach(function(btn){
       btn.onclick=function(){
         selectedLoginOutlet=this.getAttribute("data-out");
+        var curDev=getDeviceId();
+        var empByHp=findEmployeeByDevice(curDev);
+        if(empByHp){
+          if(empByHp.status==="resign"){
+            toast("⛔ Akses ditolak! Akun "+empByHp.name+" berstatus RESIGN.","err");
+            return;
+          }
+          if(empByHp.outlet===selectedLoginOutlet){
+            startUserSession(selectedLoginOutlet,"staff",empByHp.name);
+            toast("⚡ Selamat datang kembali, "+empByHp.name+" ("+selectedLoginOutlet+")","ok");
+            return;
+          }
+        }
         el("selectedOutletTitle").textContent="🔐 "+selectedLoginOutlet;
         el("loginPersonalPinInput").value="";
         showLoginStep("pin");
@@ -1889,7 +1946,7 @@ function renderLoginOutlets(){
 }
 if(el("copyDeviceIdBtn"))el("copyDeviceIdBtn").onclick=async function(){
   var id=getDeviceId();
-  try{await navigator.clipboard.writeText(id);toast("✅ ID HP ("+id+") disalin. Kirim ke Admin untuk didaftarkan.","ok");}
+  try{await navigator.clipboard.writeText(id);toast("✅ ID HP ("+id+") disalin.","ok");}
   catch(e){toast("ID HP Anda: "+id,"warn");}
 };
 if(el("backToOutletsBtn"))el("backToOutletsBtn").onclick=function(){showLoginStep("grid");};
@@ -1932,7 +1989,7 @@ function startUserSession(outlet,role,staffLabel){
     },600);
   }
 }
-if(el("doStaffPinLoginBtn"))el("doStaffPinLoginBtn").onclick=function(){
+if(el("doStaffPinLoginBtn"))el("doStaffPinLoginBtn").onclick=async function(){
   var pin=el("loginPersonalPinInput").value.trim();
   var devId=getDeviceId();
   if(!selectedLoginOutlet){toast("Pilih toko terlebih dahulu.","err");return;}
@@ -1940,13 +1997,20 @@ if(el("doStaffPinLoginBtn"))el("doStaffPinLoginBtn").onclick=function(){
   var emps=data.employees||[];
   var emp=emps.find(function(e){return (e.pin||"").trim()===pin;});
   if(!emp){toast("❌ PIN Pribadi tidak dikenali!","err");return;}
+  if(emp.status==="resign"){toast("⛔ Akses ditolak! Status Anda sudah RESIGN.","err");return;}
   var regDev=(emp.deviceId||"").trim().toUpperCase();
   if(!regDev){
-    toast("⛔ HP ini belum didaftarkan untuk "+emp.name+". Kirim ID HP ("+devId+") ke Admin.","err");
-    return;
-  }
-  if(regDev!==devId){
-    toast("⛔ Akses ditolak! PIN "+emp.name+" terkunci untuk HP lain ("+regDev+").","err");
+    var otherOwner=findEmployeeByDevice(devId);
+    if(otherOwner&&otherOwner!==emp){
+      toast("⛔ HP ini sudah terkunci milik "+otherOwner.name+". Tidak bisa dipakai akun lain!","err");
+      return;
+    }
+    emp.deviceId=devId;
+    saveMaster();
+    pushCloudMaster();
+    toast("🔒 HP ini otomatis dikunci untuk "+emp.name,"ok");
+  }else if(regDev!==devId){
+    toast("⛔ Akses ditolak! PIN "+emp.name+" sudah terkunci di HP lain ("+regDev+").","err");
     return;
   }
   var label=emp.name;
@@ -2433,28 +2497,42 @@ function renderEmployeeSetting(){
   if(!el("empList"))return;
   var list=data.employees||[];
   el("empList").innerHTML=list.map(function(emp,idx){
-    var badge=(emp.outlet==="BACKUP")?'<span class="badge wait">🔄 Pengganti Libur</span>':'<span class="badge ok">🏪 '+esc(emp.outlet)+'</span>';
+    var isResign=(emp.status==="resign");
+    var stBadge=isResign?'<span class="badge alert">⛔ RESIGN</span>':'<span class="badge ok">✅ Aktif</span>';
+    var outBadge=(emp.outlet==="BACKUP")?'<span class="badge wait">🔄 Pengganti Libur</span>':'<span class="badge info">🏪 '+esc(emp.outlet)+'</span>';
     var pinInfo=emp.pin?'PIN: <strong>'+esc(emp.pin)+'</strong>':'<span style="color:#dc2626">Belum ada PIN</span>';
-    var hpInfo=emp.deviceId?'HP: <strong>'+esc(emp.deviceId)+'</strong>':'<span style="color:#dc2626">HP belum dikunci</span>';
-    return '<div class="item"><div class="row"><div><strong>'+esc(emp.name)+'</strong> '+badge+'<div class="small">'+pinInfo+' · '+hpInfo+'</div></div><div class="item-actions"><button type="button" onclick="window._edEmp('+idx+')">Edit</button><button type="button" onclick="window._delEmp('+idx+')" style="background:#fee2e2;color:#b91c1c">Hapus</button></div></div></div>';
+    var hpInfo=emp.deviceId?'HP: <strong>'+esc(emp.deviceId)+'</strong>':'<span style="color:#0284c7">Otomatis saat login 1</span>';
+    var resetHpBtn=emp.deviceId?'<button type="button" onclick="window._resetEmpHp('+idx+')" style="background:#fef3c7;color:#92400e">🔓 Reset HP</button>':'';
+    return '<div class="item" style="'+(isResign?'opacity:.7;border-color:#fca5a5;background:#fef2f2':'')+'"><div class="row"><div><strong>'+esc(emp.name)+'</strong> '+stBadge+' '+outBadge+'<div class="small">'+pinInfo+' · '+hpInfo+'</div></div><div class="item-actions">'+resetHpBtn+'<button type="button" onclick="window._edEmp('+idx+')">Edit</button><button type="button" onclick="window._delEmp('+idx+')" style="background:#fee2e2;color:#b91c1c">Hapus</button></div></div></div>';
   }).join("")||'<p class="note">Belum ada karyawan didaftarkan.</p>';
 }
+window._resetEmpHp=function(idx){
+  var emp=data.employees[idx];if(!emp)return;
+  modal("Reset Kunci HP — "+emp.name,
+    '<p class="note">Lepas ikatan HP <strong>'+esc(emp.deviceId)+'</strong> dari akun <strong>'+esc(emp.name)+'</strong>? HP baru akan otomatis terkunci saat login berikutnya.</p>',
+    function(){
+      emp.deviceId="";
+      saveMaster();renderEmployeeSetting();markDirty();
+      toast("🔓 Kunci HP "+emp.name+" berhasil di-reset.","ok");
+    });
+};
 window._edEmp=function(idx){
   var emp=data.employees[idx];if(!emp)return;
   var opts='<option value="BACKUP"'+(emp.outlet==="BACKUP"?" selected":"")+'>🔄 Pengganti Libur (Semua Toko)</option>';
   opts+=data.outlets.map(function(o){return '<option value="'+esc(o)+'"'+(emp.outlet===o?" selected":"")+'>🏪 '+esc(o)+' (Tetap)</option>';}).join("");
   modal("Edit Data Karyawan",
     '<label>Nama Karyawan</label><input id="mEmpNm" value="'+esc(emp.name)+'">'+
-    '<label>Penempatan / Status</label><select id="mEmpOut">'+opts+'</select>'+
+    '<label>Penempatan Toko</label><select id="mEmpOut">'+opts+'</select>'+
     '<label>PIN Pribadi (Angka)</label><input id="mEmpPin" inputmode="numeric" value="'+esc(emp.pin||"")+'">'+
-    '<label>ID HP Terdaftar</label><input id="mEmpDev" value="'+esc(emp.deviceId||"")+'" style="text-transform:uppercase">',
+    '<label>Status Kerja</label><select id="mEmpSt"><option value="aktif"'+(emp.status!=="resign"?" selected":"")+'>✅ Aktif</option><option value="resign"'+(emp.status==="resign"?" selected":"")+'>⛔ Resign (Blokir Akses)</option></select>'+
+    '<p class="note" style="margin-top:8px">ID HP Terkunci: <strong>'+(emp.deviceId?esc(emp.deviceId):'Belum terkunci (otomatis saat login pertama)')+'</strong></p>',
     function(){
       var nm=el("mEmpNm").value.trim(),out=el("mEmpOut").value;
-      var pin=el("mEmpPin").value.trim(),dev=el("mEmpDev").value.trim().toUpperCase();
+      var pin=el("mEmpPin").value.trim(),st=el("mEmpSt").value;
       if(!nm){toast("Nama karyawan wajib diisi.","err");return false;}
       if(!pin){toast("PIN Pribadi wajib diisi.","err");return false;}
       if(data.employees.some(function(e,i){return i!==idx&&(e.pin||"").trim()===pin;})){toast("PIN sudah dipakai karyawan lain!","err");return false;}
-      data.employees[idx]={name:nm,outlet:out,pin:pin,deviceId:dev};
+      data.employees[idx]={name:nm,outlet:out,pin:pin,deviceId:emp.deviceId||"",status:st};
       saveMaster();renderEmployeeSetting();renderLoginStaffSelects();markDirty();
       toast("✅ Data karyawan diperbarui.","ok");
     });
@@ -2549,7 +2627,8 @@ async function pullCloudData(){
       var keepPins=data.outletEmails;
       data=j.master;
       if(!data.additionals)data.additionals=clone(def.additionals);
-      if(!Array.isArray(data.employees))data.employees=[];
+      if(!Array.isArray(data.employees)||!data.employees.length)data.employees=clone(defaultEmployees);
+      data.employees.forEach(function(emp){if(!emp.status)emp.status="aktif";if(emp.deviceId===undefined)emp.deviceId="";});
       if(!Array.isArray(data.expenseCategories)||!data.expenseCategories.length)data.expenseCategories=defaultExpCats.slice();
       if(!data.shop)data.shop={};
       if(!data.shop.webhook)data.shop.webhook=keepHook;
@@ -4773,7 +4852,7 @@ if(el("addEmpBtn"))el("addEmpBtn").onclick=function(){
   var nm=el("newEmpName").value.trim();
   var out=el("newEmpOutletSelect")?el("newEmpOutletSelect").value:"BACKUP";
   var pin=el("newEmpPin")?el("newEmpPin").value.trim():"";
-  var dev=el("newEmpDeviceId")?el("newEmpDeviceId").value.trim().toUpperCase():"";
+  var st=el("newEmpStatusSelect")?el("newEmpStatusSelect").value:"aktif";
   if(!nm){toast("Nama karyawan wajib diisi.","err");return;}
   if(!pin){toast("PIN Pribadi wajib diisi.","err");return;}
   if(!Array.isArray(data.employees))data.employees=[];
@@ -4783,10 +4862,9 @@ if(el("addEmpBtn"))el("addEmpBtn").onclick=function(){
   if(data.employees.some(function(e){return (e.pin||"").trim()===pin;})){
     toast("PIN "+pin+" sudah dipakai karyawan lain!","err");return;
   }
-  data.employees.push({name:nm,outlet:out,pin:pin,deviceId:dev});
+  data.employees.push({name:nm,outlet:out,pin:pin,deviceId:"",status:st});
   el("newEmpName").value="";
   if(el("newEmpPin"))el("newEmpPin").value="";
-  if(el("newEmpDeviceId"))el("newEmpDeviceId").value="";
   saveMaster();renderEmployeeSetting();renderLoginStaffSelects();markDirty();
   toast("✅ Karyawan "+nm+" (PIN: "+pin+") ditambahkan.","ok");
 };
