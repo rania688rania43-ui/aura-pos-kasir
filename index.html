@@ -1681,6 +1681,23 @@ if(!data||!data.perfumes)data=clone(def);
 if(!data.additionals)data.additionals=clone(def.additionals);
 if(!data.outletEmails)data.outletEmails={};
 if(!data.outletAddresses)data.outletAddresses={};
+if(Array.isArray(data.outlets)&&data.outlets[0]==="Outlet 01"){
+  var mapOldToNew={};
+  data.outlets.forEach(function(oldNm,idx){
+    if(defaultOutlets[idx])mapOldToNew[oldNm]=defaultOutlets[idx];
+  });
+  data.outlets=defaultOutlets.slice();
+  Object.keys(defaultOutletAddresses).forEach(function(k){
+    if(!data.outletAddresses[k])data.outletAddresses[k]=defaultOutletAddresses[k];
+  });
+  (data.employees||[]).forEach(function(emp){
+    if(mapOldToNew[emp.outlet])emp.outlet=mapOldToNew[emp.outlet];
+  });
+  saveMaster();
+}
+Object.keys(defaultOutletAddresses).forEach(function(k){
+  if(!data.outletAddresses[k])data.outletAddresses[k]=defaultOutletAddresses[k];
+});
 if(!Array.isArray(data.employees)||!data.employees.length)data.employees=clone(defaultEmployees);
 data.employees.forEach(function(emp){if(!emp.status)emp.status="aktif";if(emp.deviceId===undefined)emp.deviceId="";});
 if(!Array.isArray(data.expenseCategories)||!data.expenseCategories.length)data.expenseCategories=defaultExpCats.slice();
