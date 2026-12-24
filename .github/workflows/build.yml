@@ -44,13 +44,14 @@ jobs:
           import android.widget.Toast;
 
           public class MainActivity extends Activity {
+              private WebView webView;
               private ValueCallback<Uri[]> filePathCallback;
               private static final int FILE_CHOOSER_REQ = 1001;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
-                  WebView webView = new WebView(this);
+                  webView = new WebView(this);
                   setContentView(webView);
 
                   WebSettings settings = webView.getSettings();
@@ -97,7 +98,16 @@ jobs:
                       }
                   });
 
-                  webView.loadUrl("https://github.io");
+                  webView.loadUrl("https://rania688rania43-ui.github.io/aura-pos-kasir/");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
               }
 
               @Override
