@@ -5320,10 +5320,14 @@ if(el("appQuitCancelBtn"))el("appQuitCancelBtn").onclick=function(){
 if(el("appQuitConfirmBtn"))el("appQuitConfirmBtn").onclick=function(){
   allowAppExit=true;
   el("appQuitModal").classList.add("hide");
+  if(window.AndroidBridge&&window.AndroidBridge.exitApp){
+    window.AndroidBridge.exitApp();
+    return;
+  }
   try{window.close();}catch(e){}
   history.go(-2);
 };
-window.addEventListener("popstate",function(){
+window._handleAndroidBack=function(){
   if(allowAppExit)return;
   if(el("appQuitModal")&&!el("appQuitModal").classList.contains("hide")){
     el("appQuitModal").classList.add("hide");
@@ -5371,7 +5375,8 @@ window.addEventListener("popstate",function(){
   }
   if(el("appQuitModal"))el("appQuitModal").classList.remove("hide");
   try{history.pushState({auraApp:1},"");}catch(e){}
-});
+};
+window.addEventListener("popstate",window._handleAndroidBack);
 
 pruneOldData();
 renderLoginOutlets();
