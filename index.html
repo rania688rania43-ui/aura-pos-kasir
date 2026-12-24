@@ -1276,10 +1276,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <div class="card">
   <div class="row">
     <div class="adminhead" style="margin:0">📊 Laporan Management</div>
-    <select id="mgmtScope" style="width:auto;padding:6px 10px;font-size:12px">
-      <option value="all">Semua Outlet</option>
-      <option value="outlet">Outlet Ini</option>
-    </select>
   </div>
   <div class="laporan-filter">
     <select id="mgmtMonthSelect"></select>
@@ -4638,7 +4634,7 @@ function initMgmtDates(){
   mgmtFrom=b.from;mgmtTo=b.to;
 }
 function getMgmtData(){
-  var scope=el("mgmtScope").value;
+  var scope="all";
   var mIdx=parseInt(el("mgmtMonthSelect")?el("mgmtMonthSelect").value:new Date().getMonth(),10);
   var yr=parseInt(el("mgmtYearSelect")?el("mgmtYearSelect").value:new Date().getFullYear(),10);
   var b=getMonthBounds(mIdx,yr);
