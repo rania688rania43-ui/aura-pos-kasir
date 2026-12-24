@@ -553,17 +553,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ================= HALAMAN UTAMA 19 CABANG TOKO ================= -->
 <section id="loginScreen" class="hide">
-  <div class="hero" id="loginHero">
-    <div class="hero-top-row">
-      <div style="flex:1;min-width:0">
-        <h1>AURA PERFUME</h1>
-      </div>
-      <button type="button" class="btn-sync-top" id="homeSyncBtn">🔄 Data</button>
-    </div>
+  <div class="hero" id="loginHero" style="text-align:center">
+    <h1 style="text-align:center;width:100%">AURA PERFUME</h1>
     <div class="hero-capsules">
       <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Management</button>
       <button type="button" class="btn-admin-gold" id="homeAdminBtn">Admin</button>
-      <button type="button" class="btn-admin-gold hide" id="homeTestShortcutBtn" style="flex:0 0 auto;padding:8px 14px">💼 Kasir</button>
+      <button type="button" class="btn-admin-gold" id="homeTestShortcutBtn">💼 Kasir</button>
     </div>
   </div>
 
@@ -1049,9 +1044,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <input type="file" id="masterImportCsvInput" accept=".xls,.csv,application/vnd.ms-excel,text/csv" style="display:none">
   <div class="master-tabs">
     <button type="button" class="master-tab active" data-mtab="parfum">🧴 Parfum</button>
-    <button type="button" class="master-tab" data-mtab="campuran">💧 Campuran</button>
-    <button type="button" class="master-tab" data-mtab="botol">🍶 Botol</button>
-    <button type="button" class="master-tab" data-mtab="additional">📦 Additional</button>
+    <button type="button" class="master-tab" data-mtab="additional_all">📦 Additional</button>
   </div>
   <!-- PARFUM -->
   <div class="master-section active" data-msec="parfum">
@@ -1067,38 +1060,25 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div id="perfumeList"></div>
   </div>
 
-  <!-- CAMPURAN -->
-  <div class="master-section" data-msec="campuran">
-    <div class="adminhead">Master Campuran (Additional)</div>
+  <!-- ADDITIONAL GABUNGAN (BOTOL, CAMPURAN & OPERASIONAL) -->
+  <div class="master-section" data-msec="additional_all">
+    <div class="adminhead">Master Additional (Botol, Campuran & Operasional)</div>
     <div class="grid">
-      <div><label>Kode</label><input id="newMixCode" placeholder="Al / Et / Eta"></div>
-      <div><label>Nama</label><input id="newMixName" placeholder="Etanol"></div>
-      <div><label>Harga / ml</label><input id="newMixPrice" type="number"></div>
-      <div class="full"><button type="button" class="btn" id="addMix">+ Tambah Campuran</button></div>
-    </div>
-    <div id="mixList" style="margin-top:8px"></div>
-  </div>
-
-  <!-- BOTOL -->
-  <div class="master-section" data-msec="botol">
-    <div class="adminhead">Master Botol (Additional)</div>
-    <div class="grid">
-      <div><label>Nama Botol</label><input id="newPurchaseName" placeholder="P25 - SP 25"></div>
-      <div><label>Harga (Rp)</label><input id="newPurchasePrice" type="number"></div>
-      <div class="full"><button type="button" class="btn" id="addPurchase">+ Tambah Botol</button></div>
-    </div>
-    <div id="purchaseList" style="margin-top:8px"></div>
-  </div>
-
-  <!-- ADDITIONAL -->
-  <div class="master-section" data-msec="additional">
-    <div class="adminhead">Master Additional (Operasional · Rp0)</div>
-    <div class="grid">
-      <div><label>Kode</label><input id="newAddCode" placeholder="TS"></div>
-      <div><label>Nama Barang</label><input id="newAddName" placeholder="Tisu"></div>
+      <div>
+        <label>Jenis Item</label>
+        <select id="newAddUnifiedType">
+          <option value="purchases">🍶 Botol (pcs)</option>
+          <option value="mixes">💧 Campuran (ml)</option>
+          <option value="additionals">📦 Operasional (pcs)</option>
+        </select>
+      </div>
+      <div><label>Kode</label><input id="newAddCode" placeholder="Contoh: P25 / ET / TS"></div>
+      <div><label>Nama Item</label><input id="newAddName" placeholder="Contoh: SP 25"></div>
+      <div><label>Harga (Rp)</label><input id="newAddUnifiedPrice" type="number" value="0"></div>
       <div class="full"><button type="button" class="btn" id="addAdditional">+ Tambah Additional</button></div>
     </div>
-    <div id="additionalList" style="margin-top:8px"></div>
+    <input id="filterMasterAdditional" placeholder="Cari additional, botol, atau campuran..." style="margin-top:8px">
+    <div id="additionalUnifiedList" style="margin-top:8px"></div>
   </div>
 </div>
 </section>
@@ -1558,13 +1538,18 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <button type="button" class="btn secondary" id="waCloseBtn" style="margin-top:8px">✅ Selesai, Tutup</button>
 </div></div>
 
-<!-- MODAL FOTO PROFIL PENJAGA BESAR -->
+<!-- MODAL FOTO PROFIL PENJAGA BESAR + EDIT ADMIN -->
 <div id="staffPhotoModal" class="modal-bg hide" style="z-index:195">
   <div class="modal-box" style="max-width:320px;text-align:center;border-radius:20px">
     <div id="spPhotoBox" class="outlet-avatar-circle" style="width:170px;height:170px;margin:0 auto 12px;font-size:64px;border-width:3px">👤</div>
     <div id="spNameText" style="font-size:18px;font-weight:900;color:#2c2520">Nama Karyawan</div>
     <div id="spBranchText" class="small" style="color:#8c6239;font-weight:700;margin-top:4px">Cabang</div>
-    <button type="button" class="btn secondary" id="spCloseBtn" style="margin-top:14px">Tutup</button>
+    <input type="file" id="spPhotoFileInput" accept="image/*" style="display:none">
+    <div id="spAdminEditWrap" class="hide" style="margin-top:12px">
+      <button type="button" class="btn sm" id="spChangePhotoBtn" style="background:#8c6239">📷 Ganti Foto Profil</button>
+      <button type="button" class="btn danger sm" id="spRemovePhotoBtn" style="margin-left:4px">Hapus Foto</button>
+    </div>
+    <button type="button" class="btn secondary" id="spCloseBtn" style="margin-top:12px">Tutup</button>
   </div>
 </div>
 
@@ -1652,71 +1637,485 @@ employees:defaultEmployees,
 expenseCategories:defaultExpCats,
 perfumes:[
 {code:"101",name:"101 - Adidas",displayName:"Adidas",price:2500},
+{code:"304",name:"304 - Afnan-Nine PM",displayName:"Afnan-Nine PM",price:2800},
+{code:"9101",name:"9101 - Agnes Monica - Reve",displayName:"Agnes Monica - Reve",price:2500},
+{code:"305",name:"305 - Ahmed Almagribi-Rose Noir",displayName:"Ahmed Almagribi-Rose Noir",price:2900},
 {code:"4302",name:"4302 - Al Rehab - lovely",displayName:"Al Rehab - lovely",price:2700},
 {code:"7402",name:"7402 - Al Rehab - Soft",displayName:"Al Rehab - Soft",price:2700},
-{code:"202",name:"202 - Ana Sui - Secret Wish",displayName:"Ana Sui - Secret Wish",price:3500},
+{code:"201",name:"201 - Ana Sui - Dolly Girl",displayName:"Ana Sui - Dolly Girl",price:2600},
 {code:"207",name:"207 - Ana Sui - Flight Of Fancy",displayName:"Ana Sui - Flight Of Fancy",price:3700},
+{code:"206",name:"206 - Ana Sui - Forbiden Fair",displayName:"Ana Sui - Forbiden Fair",price:2300},
+{code:"205",name:"205 - Ana Sui - Magic Speel",displayName:"Ana Sui - Magic Speel",price:2200},
+{code:"208",name:"208 - Ana Sui - Rock Me",displayName:"Ana Sui - Rock Me",price:2200},
+{code:"202",name:"202 - Ana Sui - Secret Wish",displayName:"Ana Sui - Secret Wish",price:3500},
+{code:"203",name:"203 - Ana Sui - Sui Dreams",displayName:"Ana Sui - Sui Dreams",price:2900},
+{code:"7701",name:"7701 - Antonio - Banderas For Man",displayName:"Antonio - Banderas For Man",price:2800},
+{code:"7703",name:"7703 - Antonio Banderas - Golden Secret",displayName:"Antonio Banderas - Golden Secret",price:3600},
+{code:"9107",name:"9107 - Ariel - Impulse",displayName:"Ariel - Impulse",price:2700},
+{code:"7801",name:"7801 - Avril Lavigne - Forbiden",displayName:"Avril Lavigne - Forbiden",price:2700},
+{code:"7802",name:"7802 - Avril Lavigne - Wild Rose",displayName:"Avril Lavigne - Wild Rose",price:2600},
+{code:"303",name:"303 - Axe - Afrika",displayName:"Axe - Afrika",price:2200},
+{code:"301",name:"301 - Axe - Alasca",displayName:"Axe - Alasca",price:2300},
+{code:"302",name:"302 - Axe - Coklat",displayName:"Axe - Coklat",price:2300},
+{code:"6501",name:"6501 - Azzaro",displayName:"Azzaro",price:2200},
 {code:"9110",name:"9110 - Baccarot",displayName:"Baccarot",price:3200},
 {code:"9111",name:"9111 - Baccarot Oud",displayName:"Baccarot Oud",price:3200},
-{code:"503",name:"503 - Body Shop - White Musk A",displayName:"Body Shop - White Musk A",price:3700},
+{code:"9105",name:"9105 - Barcelona",displayName:"Barcelona",price:2600},
+{code:"401",name:"401 - Benetton - Cold",displayName:"Benetton - Cold",price:2200},
+{code:"402",name:"402 - Benetton - Colors",displayName:"Benetton - Colors",price:2700},
+{code:"403",name:"403 - Benetton - Hot",displayName:"Benetton - Hot",price:2200},
+{code:"404",name:"404 - Benetton - Paradisso",displayName:"Benetton - Paradisso",price:2200},
+{code:"407",name:"407 - Benetton - Pure Sport For Man",displayName:"Benetton - Pure Sport For Man",price:2900},
+{code:"405",name:"405 - Benetton - Sport",displayName:"Benetton - Sport",price:2200},
+{code:"406",name:"406 - Benetton - Tribu",displayName:"Benetton - Tribu",price:2900},
+{code:"706",name:"706 - Billie of eilish-elektra",displayName:"Billie of eilish-elektra",price:2800},
+{code:"508",name:"508 - Body Shop - For Man",displayName:"Body Shop - For Man",price:2300},
+{code:"505",name:"505 - Body Shop - Oceanus",displayName:"Body Shop - Oceanus",price:2200},
+{code:"507",name:"507 - Body Shop - Rose",displayName:"Body Shop - Rose",price:2300},
 {code:"502",name:"502 - Body Shop - Vanila",displayName:"Body Shop - Vanila",price:2700},
+{code:"503",name:"503 - Body Shop - White Musk A",displayName:"Body Shop - White Musk A",price:3700},
+{code:"506",name:"506 - Body Shop - White Musk C",displayName:"Body Shop - White Musk C",price:2500},
+{code:"509",name:"509 - Body Shop-Red musk",displayName:"Body Shop-Red musk",price:2300},
+{code:"601",name:"601 - Britney Spears - Curious",displayName:"Britney Spears - Curious",price:2800},
+{code:"603",name:"603 - Britney Spears - Fantasi",displayName:"Britney Spears - Fantasi",price:2800},
+{code:"602",name:"602 - Britney Spears - Hiden Fantasi",displayName:"Britney Spears - Hiden Fantasi",price:2400},
+{code:"604",name:"604 - Britney Spears - Radiance",displayName:"Britney Spears - Radiance",price:2300},
+{code:"701",name:"701 - Burberrys - Lady",displayName:"Burberrys - Lady",price:3200},
+{code:"702",name:"702 - Burberrys - London Man",displayName:"Burberrys - London Man",price:3000},
+{code:"703",name:"703 - Burberrys - London Woman",displayName:"Burberrys - London Woman",price:2500},
+{code:"705",name:"705 - Burberrys - London Woman A",displayName:"Burberrys - London Woman A",price:3000},
+{code:"704",name:"704 - Burberrys - Man",displayName:"Burberrys - Man",price:2800},
+{code:"823",name:"823 - Bvlgari - Aqua Amara",displayName:"Bvlgari - Aqua Amara",price:2300},
 {code:"801",name:"801 - Bvlgari - Aqua For Man A",displayName:"Bvlgari - Aqua For Man A",price:4700},
+{code:"802",name:"802 - Bvlgari - Aqua For Man B",displayName:"Bvlgari - Aqua For Man B",price:2700},
+{code:"821",name:"821 - Bvlgari - Aqua Marine",displayName:"Bvlgari - Aqua Marine",price:2900},
+{code:"803",name:"803 - Bvlgari - Black",displayName:"Bvlgari - Black",price:3300},
 {code:"804",name:"804 - Bvlgari - BLV Man A",displayName:"Bvlgari - BLV Man A",price:3600},
+{code:"820",name:"820 - Bvlgari - BLV Man B",displayName:"Bvlgari - BLV Man B",price:2200},
+{code:"805",name:"805 - Bvlgari - BLV Note Man",displayName:"Bvlgari - BLV Note Man",price:2200},
+{code:"807",name:"807 - Bvlgari - BLV Woman",displayName:"Bvlgari - BLV Woman",price:2800},
 {code:"808",name:"808 - Bvlgari - Extreme A",displayName:"Bvlgari - Extreme A",price:3700},
+{code:"819",name:"819 - Bvlgari - Extreme B",displayName:"Bvlgari - Extreme B",price:2800},
+{code:"822",name:"822 - Bvlgari - Green Jade",displayName:"Bvlgari - Green Jade",price:2400},
+{code:"813",name:"813 - Bvlgari - Jasmine",displayName:"Bvlgari - Jasmine",price:2300},
+{code:"809",name:"809 - Bvlgari - Lady",displayName:"Bvlgari - Lady",price:3300},
+{code:"810",name:"810 - Bvlgari - Man",displayName:"Bvlgari - Man",price:2400},
+{code:"816",name:"816 - Bvlgari - Omnia Amnesty",displayName:"Bvlgari - Omnia Amnesty",price:3000},
 {code:"811",name:"811 - Bvlgari - Omnia Crystal",displayName:"Bvlgari - Omnia Crystal",price:2700},
+{code:"814",name:"814 - Bvlgari - Rose",displayName:"Bvlgari - Rose",price:2300},
+{code:"815",name:"815 - Bvlgari - Soir man",displayName:"Bvlgari - Soir man",price:2200},
+{code:"812",name:"812 - Bvlgari- Man In Black (MIB)",displayName:"Bvlgari- Man In Black (MIB)",price:2600},
+{code:"911",name:"911 - Calvin Klein - Ck All",displayName:"Calvin Klein - Ck All",price:3600},
+{code:"901",name:"901 - Calvin Klein - CK Be",displayName:"Calvin Klein - CK Be",price:2800},
+{code:"902",name:"902 - Calvin Klein - CK One",displayName:"Calvin Klein - CK One",price:2700},
+{code:"903",name:"903 - Calvin Klein - Crave",displayName:"Calvin Klein - Crave",price:3000},
+{code:"904",name:"904 - Calvin Klein - Escape Man",displayName:"Calvin Klein - Escape Man",price:2700},
+{code:"905",name:"905 - Calvin Klein - Escape Woman",displayName:"Calvin Klein - Escape Woman",price:2700},
+{code:"917",name:"917 - Calvin Klein - Eternity Aqua",displayName:"Calvin Klein - Eternity Aqua",price:3100},
+{code:"906",name:"906 - Calvin Klein - Eternity Man",displayName:"Calvin Klein - Eternity Man",price:3400},
+{code:"908",name:"908 - Calvin Klein - Eternity Woman",displayName:"Calvin Klein - Eternity Woman",price:3000},
+{code:"915",name:"915 - Calvin Klein - Free",displayName:"Calvin Klein - Free",price:2300},
+{code:"912",name:"912 - Calvin Klein - In To You Her",displayName:"Calvin Klein - In To You Her",price:2200},
+{code:"913",name:"913 - Calvin Klein - In To You Him",displayName:"Calvin Klein - In To You Him",price:2400},
+{code:"910",name:"910 - Calvin Klein - One Summer",displayName:"Calvin Klein - One Summer",price:2200},
+{code:"918",name:"918 - Calvin Klein - Reveal",displayName:"Calvin Klein - Reveal",price:2300},
+{code:"914",name:"914 - Calvin Klein - Truth",displayName:"Calvin Klein - Truth",price:2200},
+{code:"9601",name:"9601 - Candy / Fruit - Anggur",displayName:"Candy / Fruit - Anggur",price:2200},
+{code:"9602",name:"9602 - Candy / Fruit - Apple Green",displayName:"Candy / Fruit - Apple Green",price:2200},
+{code:"9609",name:"9609 - Candy / Fruit - Coca Cola",displayName:"Candy / Fruit - Coca Cola",price:2200},
+{code:"9603",name:"9603 - Candy / Fruit - Lemon",displayName:"Candy / Fruit - Lemon",price:2200},
+{code:"9604",name:"9604 - Candy / Fruit - Melon",displayName:"Candy / Fruit - Melon",price:2200},
+{code:"9605",name:"9605 - Candy / Fruit - Stawberry Frase",displayName:"Candy / Fruit - Stawberry Frase",price:2300},
+{code:"9606",name:"9606 - Candy / Fruit - Stawberry Total",displayName:"Candy / Fruit - Stawberry Total",price:2200},
+{code:"9607",name:"9607 - Candy / Fruit - Sugus",displayName:"Candy / Fruit - Sugus",price:2200},
+{code:"9106",name:"9106 - Cappucino",displayName:"Cappucino",price:2300},
+{code:"1005",name:"1005 - Carolina Herera - 212 Woman",displayName:"Carolina Herera - 212 Woman",price:3400},
 {code:"1001",name:"1001 - Carolina Herrera - 212 Man",displayName:"Carolina Herrera - 212 Man",price:3800},
+{code:"1002",name:"1002 - Carolina Herrera - 212 Sexy",displayName:"Carolina Herrera - 212 Sexy",price:3300},
+{code:"1003",name:"1003 - Carolina Herrera - 212 Sexy Man",displayName:"Carolina Herrera - 212 Sexy Man",price:2500},
+{code:"1010",name:"1010 - Carolina Herrera - 212 VIP",displayName:"Carolina Herrera - 212 VIP",price:2800},
 {code:"1011",name:"1011 - Carolina Herrera - 212 VIP Rose",displayName:"Carolina Herrera - 212 VIP Rose",price:2500},
+{code:"1009",name:"1009 - Carolina Herrera - Chic Man",displayName:"Carolina Herrera - Chic Man",price:2700},
+{code:"1004",name:"1004 - Carolina Herrera - Chic Woman",displayName:"Carolina Herrera - Chic Woman",price:2700},
+{code:"1006",name:"1006 - Carolina Herrera - H2O Man",displayName:"Carolina Herrera - H2O Man",price:3000},
+{code:"1101",name:"1101 - Cartier - Declaration",displayName:"Cartier - Declaration",price:2300},
+{code:"1102",name:"1102 - Cartier - Eau De Cartier",displayName:"Cartier - Eau De Cartier",price:2300},
+{code:"6001",name:"6001 - Casablanca",displayName:"Casablanca",price:2300},
+{code:"7101",name:"7101 - Cat Duluxe At Night",displayName:"Cat Duluxe At Night",price:2300},
+{code:"9701",name:"9701 - Cempaka Kraton",displayName:"Cempaka Kraton",price:2200},
+{code:"9702",name:"9702 - Cendana Kraton",displayName:"Cendana Kraton",price:2700},
+{code:"9002",name:"9002 - Ceruti Black",displayName:"Ceruti Black",price:3600},
+{code:"1309",name:"1309 - Chancarel - Diamor Woman",displayName:"Chancarel - Diamor Woman",price:2600},
+{code:"1301",name:"1301 - Chanel - 5",displayName:"Chanel - 5",price:3800},
 {code:"1306",name:"1306 - Chanel - Allur Sport",displayName:"Chanel - Allur Sport",price:3600},
+{code:"1302",name:"1302 - Chanel - Allure Man",displayName:"Chanel - Allure Man",price:2200},
+{code:"1303",name:"1303 - Chanel - Allure Woman",displayName:"Chanel - Allure Woman",price:2900},
 {code:"1308",name:"1308 - Chanel - Blue Chance",displayName:"Chanel - Blue Chance",price:3100},
-{code:"1407",name:"1407 - Cristian Dior - Sauvage",displayName:"Cristian Dior - Sauvage",price:2800},
+{code:"1305",name:"1305 - Chanel - Chance",displayName:"Chanel - Chance",price:2800},
+{code:"1307",name:"1307 - Chanel - Tender Chance",displayName:"Chanel - Tender Chance",price:2300},
+{code:"6301",name:"6301 - Charlie White",displayName:"Charlie White",price:2300},
+{code:"9003",name:"9003 - Chloe - See By Chloe",displayName:"Chloe - See By Chloe",price:2200},
+{code:"1401",name:"1401 - Christian Dior - Addict Woman",displayName:"Christian Dior - Addict Woman",price:2500},
+{code:"1402",name:"1402 - Christian Dior - Dune",displayName:"Christian Dior - Dune",price:2700},
+{code:"1403",name:"1403 - Christian Dior - Fahreinheit",displayName:"Christian Dior - Fahreinheit",price:3300},
+{code:"1404",name:"1404 - Christian Dior - Higher Energy",displayName:"Christian Dior - Higher Energy",price:2300},
 {code:"1405",name:"1405 - Christian Dior - Jadore",displayName:"Christian Dior - Jadore",price:2300},
+{code:"1501",name:"1501 - Clinique - Happy For Man A",displayName:"Clinique - Happy For Man A",price:3700},
+{code:"1502",name:"1502 - Clinique - Happy For Man B",displayName:"Clinique - Happy For Man B",price:2400},
+{code:"1503",name:"1503 - Clinique - Happy For Woman",displayName:"Clinique - Happy For Woman",price:2500},
+{code:"1504",name:"1504 - Clinique - Heart",displayName:"Clinique - Heart",price:2200},
+{code:"9201",name:"9201 - Creed - Himalaya",displayName:"Creed - Himalaya",price:2400},
 {code:"1103",name:"1103 - Creed-Creed Adventus",displayName:"Creed-Creed Adventus",price:2800},
+{code:"1407",name:"1407 - Cristian Dior - Sauvage",displayName:"Cristian Dior - Sauvage",price:2800},
+{code:"1406",name:"1406 - Cristian Dior - Sport",displayName:"Cristian Dior - Sport",price:2400},
+{code:"1602",name:"1602 - Cristina Aguilera-By night",displayName:"Cristina Aguilera-By night",price:2800},
+{code:"1601",name:"1601 - Cuddle Baby",displayName:"Cuddle Baby",price:2600},
+{code:"1704",name:"1704 - D & G Black Imperatrice",displayName:"D & G Black Imperatrice",price:2200},
+{code:"1703",name:"1703 - D & G Imperatrice",displayName:"D & G Imperatrice",price:2800},
+{code:"1701",name:"1701 - D & G Light Blue",displayName:"D & G Light Blue",price:2900},
+{code:"1702",name:"1702 - D & G Woman",displayName:"D & G Woman",price:2200},
+{code:"1801",name:"1801 - David Becham",displayName:"David Becham",price:2200},
+{code:"1912",name:"1912 - Davidoff - Champion",displayName:"Davidoff - Champion",price:2500},
+{code:"1910",name:"1910 - Davidoff - Cool Ice Lady",displayName:"Davidoff - Cool Ice Lady",price:2200},
+{code:"1901",name:"1901 - Davidoff - Cool Water Deep",displayName:"Davidoff - Cool Water Deep",price:2200},
+{code:"1902",name:"1902 - Davidoff - Cool Water Game",displayName:"Davidoff - Cool Water Game",price:2200},
+{code:"1903",name:"1903 - Davidoff - Cool Water Man",displayName:"Davidoff - Cool Water Man",price:2800},
+{code:"1904",name:"1904 - Davidoff - Cool Water Woman",displayName:"Davidoff - Cool Water Woman",price:3500},
+{code:"1906",name:"1906 - Davidoff - Echo",displayName:"Davidoff - Echo",price:2200},
+{code:"1907",name:"1907 - Davidoff - Good Life",displayName:"Davidoff - Good Life",price:2600},
+{code:"1905",name:"1905 - Davidoff - Silver Shadow",displayName:"Davidoff - Silver Shadow",price:2900},
+{code:"1914",name:"1914 - Davidoff - Sporty Champion",displayName:"Davidoff - Sporty Champion",price:2400},
+{code:"6701",name:"6701 - Diesel - Fuel For Live",displayName:"Diesel - Fuel For Live",price:2200},
+{code:"6704",name:"6704 - Diesel - Loverdose",displayName:"Diesel - Loverdose",price:2500},
+{code:"6703",name:"6703 - Diesel - Spirit Of Life",displayName:"Diesel - Spirit Of Life",price:2200},
+{code:"6702",name:"6702 - Diesel - The Brave Tattoo",displayName:"Diesel - The Brave Tattoo",price:2400},
+{code:"2002",name:"2002 - DKNY - Be Delicious",displayName:"DKNY - Be Delicious",price:2400},
+{code:"2004",name:"2004 - DKNY - Fresh Blossom",displayName:"DKNY - Fresh Blossom",price:2500},
+{code:"2003",name:"2003 - DKNY - Pure",displayName:"DKNY - Pure",price:2200},
+{code:"2001",name:"2001 - DKNY - Woman",displayName:"DKNY - Woman",price:3000},
+{code:"2108",name:"2108 - Dunhill - Custom",displayName:"Dunhill - Custom",price:2300},
 {code:"2102",name:"2102 - Dunhill - Desire Blue",displayName:"Dunhill - Desire Blue",price:3100},
+{code:"2107",name:"2107 - Dunhill - Desire Blue A",displayName:"Dunhill - Desire Blue A",price:3000},
+{code:"2101",name:"2101 - Dunhill - Eccentric",displayName:"Dunhill - Eccentric",price:2900},
+{code:"2106",name:"2106 - Dunhill - London For Man",displayName:"Dunhill - London For Man",price:2800},
+{code:"2202",name:"2202 - E. Aigner - Black Man",displayName:"E. Aigner - Black Man",price:3600},
+{code:"2204",name:"2204 - E. Aigner - Blue Emotion",displayName:"E. Aigner - Blue Emotion",price:3000},
+{code:"2213",name:"2213 - E. Aigner - Blue Emotion A",displayName:"E. Aigner - Blue Emotion A",price:3300},
+{code:"2205",name:"2205 - E. Aigner - Clear Day For Man",displayName:"E. Aigner - Clear Day For Man",price:2700},
+{code:"2206",name:"2206 - E. Aigner - Clear Day For Woman/Light",displayName:"E. Aigner - Clear Day For Woman/Light",price:3000},
 {code:"2207",name:"2207 - E. Aigner - In Lather Man",displayName:"E. Aigner - In Lather Man",price:4000},
+{code:"2208",name:"2208 - E. Aigner - Man",displayName:"E. Aigner - Man",price:2500},
+{code:"2209",name:"2209 - E. Aigner - Private Number Man",displayName:"E. Aigner - Private Number Man",price:2600},
+{code:"2210",name:"2210 - E. Aigner - Statement",displayName:"E. Aigner - Statement",price:2400},
+{code:"2212",name:"2212 - E. Aigner - To Feminim",displayName:"E. Aigner - To Feminim",price:2200},
+{code:"2214",name:"2214 - E. Aigner - White For Man",displayName:"E. Aigner - White For Man",price:2400},
+{code:"2215",name:"2215 - E. Aigner - White For Woman",displayName:"E. Aigner - White For Woman",price:2200},
+{code:"2201",name:"2201 - E. Aigner - X Limited",displayName:"E. Aigner - X Limited",price:2500},
+{code:"2211",name:"2211 - E. Aigner - XXX",displayName:"E. Aigner - XXX",price:2600},
+{code:"2301",name:"2301 - E. Arden - 5 TH Evenue",displayName:"E. Arden - 5 TH Evenue",price:3500},
+{code:"2305",name:"2305 - E. Arden - Green Tea B",displayName:"E. Arden - Green Tea B",price:2200},
+{code:"2306",name:"2306 - E. Arden - Red Door",displayName:"E. Arden - Red Door",price:2400},
+{code:"2304",name:"2304 - E. Arden - True Love",displayName:"E. Arden - True Love",price:2400},
+{code:"2401",name:"2401 - E. Lauder - Beautiful",displayName:"E. Lauder - Beautiful",price:2200},
+{code:"2402",name:"2402 - E. Lauder - Beyond Paradise",displayName:"E. Lauder - Beyond Paradise",price:2400},
+{code:"2406",name:"2406 - E. Lauder - Pleasure Exotic",displayName:"E. Lauder - Pleasure Exotic",price:2300},
+{code:"2403",name:"2403 - E. Lauder - Pleasure Intense",displayName:"E. Lauder - Pleasure Intense",price:2300},
+{code:"2404",name:"2404 - E. Lauder - Pleasure Man",displayName:"E. Lauder - Pleasure Man",price:2600},
+{code:"2405",name:"2405 - E. Lauder - Pleasure Woman",displayName:"E. Lauder - Pleasure Woman",price:2500},
+{code:"2407",name:"2407 - E. Lauder - Pleasure Woman A",displayName:"E. Lauder - Pleasure Woman A",price:3200},
+{code:"2509",name:"2509 - Escada - Absolutly Me",displayName:"Escada - Absolutly Me",price:2500},
+{code:"2510",name:"2510 - Escada - Cherry In The Air",displayName:"Escada - Cherry In The Air",price:2700},
+{code:"2501",name:"2501 - Escada - Island Kiss",displayName:"Escada - Island Kiss",price:2900},
+{code:"2502",name:"2502 - Escada - Magnetism Man",displayName:"Escada - Magnetism Man",price:2200},
+{code:"2503",name:"2503 - Escada - Magnetism Woman",displayName:"Escada - Magnetism Woman",price:2500},
+{code:"2504",name:"2504 - Escada - Moon",displayName:"Escada - Moon",price:2700},
+{code:"2505",name:"2505 - Escada - Sentiment",displayName:"Escada - Sentiment",price:2800},
+{code:"2506",name:"2506 - Escada - Sexy Gravity",displayName:"Escada - Sexy Gravity",price:3000},
+{code:"2507",name:"2507 - Escada - Sunset Heat",displayName:"Escada - Sunset Heat",price:2200},
+{code:"2508",name:"2508 - Escada - Tajmahal",displayName:"Escada - Tajmahal",price:2400},
+{code:"2601",name:"2601 - FCUK - Her",displayName:"FCUK - Her",price:2200},
+{code:"2602",name:"2602 - FCUK - Him",displayName:"FCUK - Him",price:2200},
+{code:"2701",name:"2701 - Ferberge - Brut",displayName:"Ferberge - Brut",price:2300},
+{code:"8101",name:"8101 - Fernando - Torez",displayName:"Fernando - Torez",price:2200},
+{code:"2801",name:"2801 - Ferrari - 456 GT",displayName:"Ferrari - 456 GT",price:2900},
+{code:"2802",name:"2802 - Ferrari - Black",displayName:"Ferrari - Black",price:2200},
+{code:"2803",name:"2803 - Ferrari - Light Essence",displayName:"Ferrari - Light Essence",price:2200},
+{code:"9801",name:"9801 - Flower - Kenanga",displayName:"Flower - Kenanga",price:2200},
+{code:"9802",name:"9802 - Flower - Mawar Keraton",displayName:"Flower - Mawar Keraton",price:2300},
+{code:"9803",name:"9803 - Flower - Melati Keraton",displayName:"Flower - Melati Keraton",price:2600},
+{code:"9804",name:"9804 - Flower - Seribu Bunga",displayName:"Flower - Seribu Bunga",price:3000},
+{code:"2914",name:"2914 - G. Armani - Acquadi Gio Essenza",displayName:"G. Armani - Acquadi Gio Essenza",price:2200},
+{code:"2901",name:"2901 - G. Armani - Acquadi Gio Man",displayName:"G. Armani - Acquadi Gio Man",price:3500},
+{code:"2902",name:"2902 - G. Armani - Acquadi Gio Woman",displayName:"G. Armani - Acquadi Gio Woman",price:2300},
+{code:"2903",name:"2903 - G. Armani - Black Code",displayName:"G. Armani - Black Code",price:2700},
+{code:"2906",name:"2906 - G. Armani - City Glam Woman",displayName:"G. Armani - City Glam Woman",price:2200},
+{code:"2913",name:"2913 - G. Armani - Emperio Diamond",displayName:"G. Armani - Emperio Diamond",price:2800},
+{code:"2907",name:"2907 - G. Armani - Emperio He",displayName:"G. Armani - Emperio He",price:2300},
+{code:"2908",name:"2908 - G. Armani - Man",displayName:"G. Armani - Man",price:2300},
+{code:"2910",name:"2910 - G. Armani - Mania",displayName:"G. Armani - Mania",price:2800},
+{code:"2904",name:"2904 - G. Armani - May Way",displayName:"G. Armani - May Way",price:2900},
+{code:"2909",name:"2909 - G. Armani - Sensi",displayName:"G. Armani - Sensi",price:2300},
+{code:"2916",name:"2916 - G. Armani - Si",displayName:"G. Armani - Si",price:2300},
+{code:"2915",name:"2915 - G. Armani - Sport",displayName:"G. Armani - Sport",price:2200},
+{code:"3302",name:"3302 - Garuda",displayName:"Garuda",price:2600},
+{code:"3001",name:"3001 - Gatsby",displayName:"Gatsby",price:2200},
+{code:"3002",name:"3002 - Gatsby - Lady",displayName:"Gatsby - Lady",price:2300},
+{code:"6801",name:"6801 - Givency",displayName:"Givency",price:2200},
+{code:"3104",name:"3104 - Gucci - Bloom",displayName:"Gucci - Bloom",price:2800},
+{code:"3101",name:"3101 - Gucci - Envy",displayName:"Gucci - Envy",price:2200},
+{code:"3103",name:"3103 - Gucci - Envy Me",displayName:"Gucci - Envy Me",price:3300},
+{code:"3102",name:"3102 - Gucci - Rush 2 Woman",displayName:"Gucci - Rush 2 Woman",price:3500},
+{code:"3107",name:"3107 - Gucci-flora Gardenia",displayName:"Gucci-flora Gardenia",price:2800},
+{code:"3106",name:"3106 - Guci - Glamour For Woman",displayName:"Guci - Glamour For Woman",price:2300},
+{code:"3105",name:"3105 - Guci - Guilty",displayName:"Guci - Guilty",price:3500},
+{code:"3203",name:"3203 - Guess - Seductive",displayName:"Guess - Seductive",price:2400},
+{code:"3204",name:"3204 - Guess - Summer",displayName:"Guess - Summer",price:2900},
+{code:"3202",name:"3202 - Guess Gold",displayName:"Guess Gold",price:2500},
+{code:"3201",name:"3201 - Guess Woman",displayName:"Guess Woman",price:2400},
+{code:"3301",name:"3301 - Guy Laroche - Drakkar Noir",displayName:"Guy Laroche - Drakkar Noir",price:3100},
+{code:"9907",name:"9907 - Hajar Aswat",displayName:"Hajar Aswat",price:2800},
+{code:"7501",name:"7501 - Harajuku - Love",displayName:"Harajuku - Love",price:2400},
+{code:"9006",name:"9006 - Hermes - Jour D' Hermes",displayName:"Hermes - Jour D' Hermes",price:2200},
+{code:"9005",name:"9005 - Hermes - mandarine ambrre",displayName:"Hermes - mandarine ambrre",price:2300},
+{code:"5608",name:"5608 - Hermes-Tere Hermes",displayName:"Hermes-Tere Hermes",price:2500},
+{code:"3401",name:"3401 - Hugo Boss - Acqua Element",displayName:"Hugo Boss - Acqua Element",price:2400},
+{code:"3402",name:"3402 - Hugo Boss - Army Man",displayName:"Hugo Boss - Army Man",price:3500},
+{code:"3403",name:"3403 - Hugo Boss - Army Woman",displayName:"Hugo Boss - Army Woman",price:2900},
+{code:"3404",name:"3404 - Hugo Boss - Baldesanini",displayName:"Hugo Boss - Baldesanini",price:2200},
+{code:"3405",name:"3405 - Hugo Boss - Boss",displayName:"Hugo Boss - Boss",price:2400},
+{code:"3422",name:"3422 - Hugo Boss - Boss The Scent For Her",displayName:"Hugo Boss - Boss The Scent For Her",price:3100},
+{code:"3406",name:"3406 - Hugo Boss - Bossfemme",displayName:"Hugo Boss - Bossfemme",price:2200},
 {code:"3407",name:"3407 - Hugo Boss - Bottled",displayName:"Hugo Boss - Bottled",price:4000},
+{code:"3408",name:"3408 - Hugo Boss - Dark Blue",displayName:"Hugo Boss - Dark Blue",price:3200},
+{code:"3409",name:"3409 - Hugo Boss - Deep Red",displayName:"Hugo Boss - Deep Red",price:2400},
+{code:"3410",name:"3410 - Hugo Boss - Element",displayName:"Hugo Boss - Element",price:2300},
+{code:"3411",name:"3411 - Hugo Boss - Energize",displayName:"Hugo Boss - Energize",price:2700},
+{code:"3426",name:"3426 - Hugo Boss - Energize A",displayName:"Hugo Boss - Energize A",price:3500},
+{code:"3412",name:"3412 - Hugo Boss - Hugo Woman",displayName:"Hugo Boss - Hugo Woman",price:2900},
+{code:"3413",name:"3413 - Hugo Boss - In Motion Black",displayName:"Hugo Boss - In Motion Black",price:2900},
+{code:"3414",name:"3414 - Hugo Boss - In Motion Green",displayName:"Hugo Boss - In Motion Green",price:3700},
+{code:"3415",name:"3415 - Hugo Boss - In Motion Orange",displayName:"Hugo Boss - In Motion Orange",price:3600},
+{code:"3416",name:"3416 - Hugo Boss - Intense Woman",displayName:"Hugo Boss - Intense Woman",price:2200},
+{code:"3424",name:"3424 - Hugo Boss - Orange",displayName:"Hugo Boss - Orange",price:2700},
+{code:"3417",name:"3417 - Hugo Boss - Pure Purple",displayName:"Hugo Boss - Pure Purple",price:2200},
+{code:"3418",name:"3418 - Hugo Boss - Selection",displayName:"Hugo Boss - Selection",price:2300},
+{code:"3419",name:"3419 - Hugo Boss - Soul",displayName:"Hugo Boss - Soul",price:2300},
+{code:"3423",name:"3423 - Hugo Boss - Sport",displayName:"Hugo Boss - Sport",price:2200},
+{code:"3421",name:"3421 - Hugo Boss - XX",displayName:"Hugo Boss - XX",price:2700},
+{code:"3420",name:"3420 - Hugo Boss - XY",displayName:"Hugo Boss - XY",price:2300},
+{code:"6101",name:"6101 - Ice Berg - Man",displayName:"Ice Berg - Man",price:2200},
+{code:"6102",name:"6102 - Ice Berg - Twice Man",displayName:"Ice Berg - Twice Man",price:2200},
+{code:"3501",name:"3501 - Issey Miyake - Blue",displayName:"Issey Miyake - Blue",price:3400},
+{code:"3502",name:"3502 - Issey Miyake - Man",displayName:"Issey Miyake - Man",price:3500},
+{code:"3503",name:"3503 - Issey Miyake - Woman",displayName:"Issey Miyake - Woman",price:2600},
+{code:"3601",name:"3601 - Jaguar",displayName:"Jaguar",price:2300},
 {code:"3602",name:"3602 - Jaguar - Blue",displayName:"Jaguar - Blue",price:3500},
+{code:"3603",name:"3603 - Jaguar - Blue B",displayName:"Jaguar - Blue B",price:2400},
+{code:"3604",name:"3604 - Jaguar - Vission",displayName:"Jaguar - Vission",price:2900},
+{code:"9901",name:"9901 - Jaifaron",displayName:"Jaifaron",price:2900},
+{code:"9108",name:"9108 - James Bond",displayName:"James Bond",price:2600},
+{code:"3701",name:"3701 - Jean Paul Gautlier Man",displayName:"Jean Paul Gautlier Man",price:2400},
+{code:"3702",name:"3702 - Jean Paul Gautlier Woman",displayName:"Jean Paul Gautlier Woman",price:2200},
+{code:"3804",name:"3804 - Jenifer Lopez - After Dark",displayName:"Jenifer Lopez - After Dark",price:2200},
+{code:"3805",name:"3805 - Jenifer Lopez - First At Glow (Pink)",displayName:"Jenifer Lopez - First At Glow (Pink)",price:2200},
+{code:"3807",name:"3807 - Jennifer Lopez - Glow Sunkiss",displayName:"Jennifer Lopez - Glow Sunkiss",price:2300},
+{code:"3808",name:"3808 - Jennifer Lopez - Live Platinum",displayName:"Jennifer Lopez - Live Platinum",price:2200},
+{code:"3802",name:"3802 - Jennifer Lopez - Miami Glow",displayName:"Jennifer Lopez - Miami Glow",price:2200},
+{code:"3803",name:"3803 - Jennifer Lopez - Still A",displayName:"Jennifer Lopez - Still A",price:3500},
+{code:"3806",name:"3806 - Jennifer Lopez - Still B",displayName:"Jennifer Lopez - Still B",price:2400},
+{code:"3901",name:"3901 - Jesica Parker - Lovely Sarah A",displayName:"Jesica Parker - Lovely Sarah A",price:3500},
+{code:"3903",name:"3903 - Jesica Parker - Lovely Sarah B",displayName:"Jesica Parker - Lovely Sarah B",price:2400},
+{code:"3904",name:"3904 - Jesica Parker - New York City",displayName:"Jesica Parker - New York City",price:2300},
+{code:"3902",name:"3902 - Jesica Parker- Covet",displayName:"Jesica Parker- Covet",price:2300},
+{code:"9203",name:"9203 - Jimmy Co - Jimmy Blossom",displayName:"Jimmy Co - Jimmy Blossom",price:2800},
 {code:"9204",name:"9204 - JO Malone-engles spear",displayName:"JO Malone-engles spear",price:2700},
+{code:"9205",name:"9205 - JO Malone-peony",displayName:"JO Malone-peony",price:2500},
+{code:"9206",name:"9206 - jo malone-vanise gold",displayName:"jo malone-vanise gold",price:2800},
+{code:"9902",name:"9902 - Jovan",displayName:"Jovan",price:2700},
+{code:"9102",name:"9102 - Justin Bieber - Key",displayName:"Justin Bieber - Key",price:2300},
+{code:"9805",name:"9805 - Kasturi kijang",displayName:"Kasturi kijang",price:2600},
+{code:"4001",name:"4001 - Kayali-Mars",displayName:"Kayali-Mars",price:2900},
+{code:"4002",name:"4002 - Kenzo - Amor",displayName:"Kenzo - Amor",price:2400},
+{code:"4013",name:"4013 - Kenzo - Bali",displayName:"Kenzo - Bali",price:2800},
+{code:"4003",name:"4003 - Kenzo - Bambu / Batang A",displayName:"Kenzo - Bambu / Batang A",price:3400},
+{code:"4004",name:"4004 - Kenzo - Bambu / Batang B",displayName:"Kenzo - Bambu / Batang B",price:2600},
+{code:"4005",name:"4005 - Kenzo - Daun",displayName:"Kenzo - Daun",price:3000},
+{code:"4006",name:"4006 - Kenzo - Flower",displayName:"Kenzo - Flower",price:2500},
+{code:"4015",name:"4015 - Kenzo - India",displayName:"Kenzo - India",price:2300},
+{code:"4007",name:"4007 - Kenzo - Jungle",displayName:"Kenzo - Jungle",price:2200},
+{code:"4016",name:"4016 - Kenzo - L Eau Par 2 Man",displayName:"Kenzo - L Eau Par 2 Man",price:2300},
+{code:"4008",name:"4008 - Kenzo - L Eau Par Man",displayName:"Kenzo - L Eau Par Man",price:2500},
+{code:"4009",name:"4009 - Kenzo - L Eau Par Woman",displayName:"Kenzo - L Eau Par Woman",price:2500},
+{code:"4010",name:"4010 - Kenzo - Oriental",displayName:"Kenzo - Oriental",price:2800},
+{code:"4107",name:"4107 - Lacoste - Black",displayName:"Lacoste - Black",price:2300},
+{code:"4101",name:"4101 - Lacoste - Eccential",displayName:"Lacoste - Eccential",price:2400},
+{code:"4103",name:"4103 - Lacoste - Man",displayName:"Lacoste - Man",price:2300},
+{code:"4102",name:"4102 - Lacoste - Touch On Pink",displayName:"Lacoste - Touch On Pink",price:2200},
+{code:"8906",name:"8906 - Lady Gaga",displayName:"Lady Gaga",price:2400},
+{code:"8903",name:"8903 - Lalique - Amatist",displayName:"Lalique - Amatist",price:2200},
+{code:"4201",name:"4201 - Lancome - Miracle So Magic",displayName:"Lancome - Miracle So Magic",price:2900},
+{code:"4202",name:"4202 - Lancome - Miracle Woman",displayName:"Lancome - Miracle Woman",price:2200},
+{code:"4203",name:"4203 - Lancome - Tressor",displayName:"Lancome - Tressor",price:2200},
+{code:"7302",name:"7302 - Lanvin - Marry Me",displayName:"Lanvin - Marry Me",price:2300},
+{code:"7301",name:"7301 - Lanvin - Rose",displayName:"Lanvin - Rose",price:2200},
+{code:"4301",name:"4301 - Lido - Lux",displayName:"Lido - Lux",price:2800},
+{code:"4303",name:"4303 - Louis vuitton-Ombre",displayName:"Louis vuitton-Ombre",price:2700},
+{code:"Lc",name:"Lc - lupa catat",displayName:"lupa catat",price:1000},
+{code:"8904",name:"8904 - Madonna - Truth Of Date",displayName:"Madonna - Truth Of Date",price:2200},
+{code:"6204",name:"6204 - Maher zein",displayName:"Maher zein",price:2500},
+{code:"6206",name:"6206 - Maher zein B",displayName:"Maher zein B",price:2700},
+{code:"9903",name:"9903 - Malaikat Subuh",displayName:"Malaikat Subuh",price:2500},
+{code:"9909",name:"9909 - Malaikat Subuh A",displayName:"Malaikat Subuh A",price:2900},
+{code:"8901",name:"8901 - Manchester",displayName:"Manchester",price:2500},
+{code:"6207",name:"6207 - Marcedes-Benz Black",displayName:"Marcedes-Benz Black",price:3000},
+{code:"6208",name:"6208 - Marfa-Sotb Saff And Co",displayName:"Marfa-Sotb Saff And Co",price:3200},
+{code:"4401",name:"4401 - Mont Blanc - Individual Man",displayName:"Mont Blanc - Individual Man",price:3600},
+{code:"4403",name:"4403 - Mont Blanc - Legend",displayName:"Mont Blanc - Legend",price:2900},
+{code:"4402",name:"4402 - Mont Blanc - Star Walker",displayName:"Mont Blanc - Star Walker",price:2300},
+{code:"4404",name:"4404 - Montale-fruit musk",displayName:"Montale-fruit musk",price:3400},
+{code:"4503",name:"4503 - Moshino - Glamour",displayName:"Moshino - Glamour",price:2200},
+{code:"4501",name:"4501 - Moshino - I Love Love",displayName:"Moshino - I Love Love",price:3200},
+{code:"6205",name:"6205 - Mount Guer",displayName:"Mount Guer",price:2500},
+{code:"6201",name:"6201 - My Valentine",displayName:"My Valentine",price:2800},
+{code:"4405",name:"4405 - mykonos Calivornia",displayName:"mykonos Calivornia",price:2900},
+{code:"4406",name:"4406 - mykonos-monaco",displayName:"mykonos-monaco",price:3000},
+{code:"9904",name:"9904 - Mysik Hitam",displayName:"Mysik Hitam",price:3700},
+{code:"9905",name:"9905 - Mysik Putih",displayName:"Mysik Putih",price:2900},
+{code:"9007",name:"9007 - Nagita slavina",displayName:"Nagita slavina",price:2600},
+{code:"9004",name:"9004 - Nautica - Aqua Rush",displayName:"Nautica - Aqua Rush",price:2400},
+{code:"4601",name:"4601 - Nina Ricci - Love In Paris",displayName:"Nina Ricci - Love In Paris",price:3200},
+{code:"4602",name:"4602 - Nina Ricci - Premier Jour",displayName:"Nina Ricci - Premier Jour",price:2900},
+{code:"6901",name:"6901 - Oceanica",displayName:"Oceanica",price:2500},
+{code:"8401",name:"8401 - Olla Ramlan - For Woman",displayName:"Olla Ramlan - For Woman",price:2500},
+{code:"8602",name:"8602 - One Direction",displayName:"One Direction",price:3000},
+{code:"9103",name:"9103 - Oriflame - Eclat sport",displayName:"Oriflame - Eclat sport",price:2300},
+{code:"4705",name:"4705 - Paco Rabane - Black L'Exces",displayName:"Paco Rabane - Black L'Exces",price:2300},
+{code:"4709",name:"4709 - Paco Rabane - Milion Girl",displayName:"Paco Rabane - Milion Girl",price:2400},
+{code:"4710",name:"4710 - Paco Rabane - Milion lucky",displayName:"Paco Rabane - Milion lucky",price:2700},
+{code:"4706",name:"4706 - Paco Rabane - Of Invictus",displayName:"Paco Rabane - Of Invictus",price:2400},
 {code:"4708",name:"4708 - Paco Rabane - One Million",displayName:"Paco Rabane - One Million",price:2600},
+{code:"4701",name:"4701 - Paco Rabane - Ultra Violet Man",displayName:"Paco Rabane - Ultra Violet Man",price:3000},
+{code:"4702",name:"4702 - Paco Rabane - Ultra Violet Woman",displayName:"Paco Rabane - Ultra Violet Woman",price:2900},
+{code:"4703",name:"4703 - Paco Rabane - XS",displayName:"Paco Rabane - XS",price:2400},
+{code:"4704",name:"4704 - Paco Rabane - XS Black",displayName:"Paco Rabane - XS Black",price:2700},
+{code:"4707",name:"4707 - Paco Rabane - Xs Gentleman Aphrodite",displayName:"Paco Rabane - Xs Gentleman Aphrodite",price:2300},
+{code:"4806",name:"4806 - Paris Hilton - Can-Can",displayName:"Paris Hilton - Can-Can",price:2700},
+{code:"4805",name:"4805 - Paris Hilton - Haires",displayName:"Paris Hilton - Haires",price:2600},
+{code:"4802",name:"4802 - Paris Hilton - Just Me",displayName:"Paris Hilton - Just Me",price:2200},
+{code:"4803",name:"4803 - Paris Hilton - Man",displayName:"Paris Hilton - Man",price:2400},
+{code:"4804",name:"4804 - Paris Hilton - Purple",displayName:"Paris Hilton - Purple",price:2300},
+{code:"4808",name:"4808 - Paris Hilton - Siren",displayName:"Paris Hilton - Siren",price:2700},
+{code:"4809",name:"4809 - Paris Hilton - Teaste",displayName:"Paris Hilton - Teaste",price:2900},
+{code:"4801",name:"4801 - Paris Hilton - Woman A",displayName:"Paris Hilton - Woman A",price:3100},
+{code:"4807",name:"4807 - Paris Hilton - Woman B",displayName:"Paris Hilton - Woman B",price:2200},
+{code:"4901",name:"4901 - Perry Ellis - Man",displayName:"Perry Ellis - Man",price:2600},
+{code:"4902",name:"4902 - Perry Ellis - Woman",displayName:"Perry Ellis - Woman",price:2300},
+{code:"5005",name:"5005 - Pink Ciffon",displayName:"Pink Ciffon",price:2900},
+{code:"9202",name:"9202 - Prada - Luna",displayName:"Prada - Luna",price:2200},
+{code:"4810",name:"4810 - Pramugari",displayName:"Pramugari",price:2800},
+{code:"7001",name:"7001 - Pure Coffee",displayName:"Pure Coffee",price:2200},
+{code:"8702",name:"8702 - raffi ahmad",displayName:"raffi ahmad",price:2600},
+{code:"8703",name:"8703 - Raisa",displayName:"Raisa",price:2400},
+{code:"5009",name:"5009 - Ralp Lauren - Big Pony",displayName:"Ralp Lauren - Big Pony",price:2200},
+{code:"5001",name:"5001 - Ralp Lauren - Polo Black",displayName:"Ralp Lauren - Polo Black",price:3100},
+{code:"5002",name:"5002 - Ralp Lauren - Polo Blue",displayName:"Ralp Lauren - Polo Blue",price:2400},
+{code:"5006",name:"5006 - Ralp Lauren - Polo Sport Extreme",displayName:"Ralp Lauren - Polo Sport Extreme",price:2800},
+{code:"5003",name:"5003 - Ralp Lauren - Polo Sport Man",displayName:"Ralp Lauren - Polo Sport Man",price:2700},
+{code:"5004",name:"5004 - Ralp Lauren - Romance Silver",displayName:"Ralp Lauren - Romance Silver",price:2900},
+{code:"8704",name:"8704 - Ranluxe-Rania luxe",displayName:"Ranluxe-Rania luxe",price:2900},
+{code:"8907",name:"8907 - Reminiscene - Rern & Bow",displayName:"Reminiscene - Rern & Bow",price:2200},
+{code:"8905",name:"8905 - Remy Latour - Cigar",displayName:"Remy Latour - Cigar",price:2300},
+{code:"8601",name:"8601 - Rihanna - Woman Fleur",displayName:"Rihanna - Woman Fleur",price:2300},
+{code:"8301",name:"8301 - Rizzano Pour Home",displayName:"Rizzano Pour Home",price:2500},
+{code:"8701",name:"8701 - Rooney World Cup",displayName:"Rooney World Cup",price:3200},
+{code:"7401",name:"7401 - Salvatore Ferragamo - Incanto Shine",displayName:"Salvatore Ferragamo - Incanto Shine",price:2700},
+{code:"6502",name:"6502 - Samsara - Guerlin",displayName:"Samsara - Guerlin",price:2200},
+{code:"8801",name:"8801 - Scarlett - Cacharel",displayName:"Scarlett - Cacharel",price:3100},
+{code:"8201",name:"8201 - Sean Jhon - Unforgivable",displayName:"Sean Jhon - Unforgivable",price:2200},
+{code:"8902",name:"8902 - Selena Gomes",displayName:"Selena Gomes",price:2900},
+{code:"8900",name:"8900 - Selena Gomes - Buble Gum",displayName:"Selena Gomes - Buble Gum",price:2600},
+{code:"9104",name:"9104 - Shahrini - woman",displayName:"Shahrini - woman",price:2300},
+{code:"9112",name:"9112 - Sheva-Sheva Blue",displayName:"Sheva-Sheva Blue",price:3100},
+{code:"9906",name:"9906 - Silver",displayName:"Silver",price:2700},
+{code:"9908",name:"9908 - Sulton",displayName:"Sulton",price:2700},
+{code:"5201",name:"5201 - Swiss Army",displayName:"Swiss Army",price:2200},
+{code:"5301",name:"5301 - Tachini - Still Donna",displayName:"Tachini - Still Donna",price:3200},
+{code:"5401",name:"5401 - Thierry Mugler - Alien",displayName:"Thierry Mugler - Alien",price:2900},
+{code:"5404",name:"5404 - Thierry Mugler - Angel Heart",displayName:"Thierry Mugler - Angel Heart",price:2700},
+{code:"5402",name:"5402 - Thierry Mugler - Angel Man",displayName:"Thierry Mugler - Angel Man",price:3000},
+{code:"5403",name:"5403 - Thierry Mugler - Angel Women",displayName:"Thierry Mugler - Angel Women",price:2800},
+{code:"5503",name:"5503 - Tommy Hilfiger - Tommy Boy",displayName:"Tommy Hilfiger - Tommy Boy",price:2400},
+{code:"5504",name:"5504 - Tommy Hilfiger - Tommy Girl",displayName:"Tommy Hilfiger - Tommy Girl",price:2200},
+{code:"5505",name:"5505 - Tommy Hilfiger - Tommy Jeans",displayName:"Tommy Hilfiger - Tommy Jeans",price:2200},
+{code:"5506",name:"5506 - Tommy Hilfiger - True Star",displayName:"Tommy Hilfiger - True Star",price:2200},
+{code:"5607",name:"5607 - Tylor Swift - Tarini",displayName:"Tylor Swift - Tarini",price:2800},
+{code:"5605",name:"5605 - Vanila-popcron",displayName:"Vanila-popcron",price:2500},
+{code:"5601",name:"5601 - Vercase - Blue Jeans",displayName:"Vercase - Blue Jeans",price:2700},
+{code:"5604",name:"5604 - Vercase - Eros Flame",displayName:"Vercase - Eros Flame",price:3100},
+{code:"5602",name:"5602 - Vercase - Red Jeans",displayName:"Vercase - Red Jeans",price:2300},
+{code:"5603",name:"5603 - Vercase - Versus",displayName:"Vercase - Versus",price:2900},
+{code:"5703",name:"5703 - Victoria Secret - Amber Romance",displayName:"Victoria Secret - Amber Romance",price:2200},
+{code:"5706",name:"5706 - Victoria Secret - Angel",displayName:"Victoria Secret - Angel",price:2500},
+{code:"5710",name:"5710 - Victoria Secret - Aqua kiss",displayName:"Victoria Secret - Aqua kiss",price:2900},
+{code:"5711",name:"5711 - Victoria Secret - Bombsell intense",displayName:"Victoria Secret - Bombsell intense",price:2900},
 {code:"5704",name:"5704 - Victoria Secret - Bombshell",displayName:"Victoria Secret - Bombshell",price:3500},
+{code:"5702",name:"5702 - Victoria Secret - Love Spell",displayName:"Victoria Secret - Love Spell",price:2300},
 {code:"5705",name:"5705 - Victoria Secret - Romantic Wish",displayName:"Victoria Secret - Romantic Wish",price:2900},
 {code:"5708",name:"5708 - Victoria Secret - Scandalos",displayName:"Victoria Secret - Scandalos",price:3600},
+{code:"5701",name:"5701 - Victoria Secret - Sexy",displayName:"Victoria Secret - Sexy",price:3500},
+{code:"5707",name:"5707 - Victoria Secret - So Sexy",displayName:"Victoria Secret - So Sexy",price:2900},
+{code:"5709",name:"5709 - Victoria Secret - vanila lace",displayName:"Victoria Secret - vanila lace",price:2800},
+{code:"8908",name:"8908 - Virgin Water",displayName:"Virgin Water",price:2400},
+{code:"9109",name:"9109 - White Tea",displayName:"White Tea",price:2400},
+{code:"5801",name:"5801 - YSL - Baby Doll",displayName:"YSL - Baby Doll",price:2200},
+{code:"5802",name:"5802 - YSL - Paris",displayName:"YSL - Paris",price:2300},
 {code:"5803",name:"5803 - YSL -Black Opium",displayName:"YSL -Black Opium",price:2700},
 {code:"5806",name:"5806 - YSL -Libre",displayName:"YSL -Libre",price:2700},
-{code:"304",name:"304 - Afnan-Nine PM",displayName:"Afnan-Nine PM",price:2800},
-{code:"6208",name:"6208 - Marfa-Sotb Saff And Co",displayName:"Marfa-Sotb Saff And Co",price:3200}
+{code:"5804",name:"5804 - Zara black",displayName:"Zara black",price:2900},
+{code:"5805",name:"5805 - Zara red vanila",displayName:"Zara red vanila",price:2600}
 ],
 mixes:[
-{code:"Et",name:"Et - Etanol",displayName:"Etanol",price:200},
-{code:"Eta",name:"Eta - Etanol Jerman",displayName:"Etanol Jerman",price:400},
-{code:"Al",name:"Al - Alkohol",displayName:"Alkohol",price:0}
+{code:"ET",name:"ET - Etanol",displayName:"Etanol",price:200},
+{code:"ETA",name:"ETA - Etanol Jerman",displayName:"Etanol Jerman",price:400}
 ],
 capacities:defaultCaps,
 purchases:[
-{name:"Refill",displayName:"Refill",price:0},
-{name:"P25 - SP 25",displayName:"P25 - SP 25",price:3000},
-{name:"P40 - SP 40",displayName:"P40 - SP 40",price:3000},
-{name:"P60 - SP 60",displayName:"P60 - SP 60",price:3000},
-{name:"R10 - Roll On Es 10",displayName:"R10 - Roll On Es 10",price:3000},
-{name:"K15 - SK 15",displayName:"K15 - SK 15",price:5000},
-{name:"K35 - SK 35",displayName:"K35 - SK 35",price:8000},
-{name:"K60 - SK 60",displayName:"K60 - SK 60",price:8000},
-{name:"H43 - H 443",displayName:"H43 - H 443",price:10000},
-{name:"GT30 - Gradasi Tabung 30",displayName:"GT30 - Gradasi Tabung 30",price:10000},
-{name:"GT50 - Gradasi Tabung 50",displayName:"GT50 - Gradasi Tabung 50",price:10000},
-{name:"V35 - Oval 35",displayName:"V35 - Oval 35",price:10000},
-{name:"C35 - Clasic 35",displayName:"C35 - Clasic 35",price:10000},
-{name:"CJ50 - Cristian Dior Joy",displayName:"CJ50 - Cristian Dior Joy",price:10000},
-{name:"mc35 - Marcedes",displayName:"mc35 - Marcedes",price:10000},
-{name:"HG50 - Hugo 50",displayName:"HG50 - Hugo 50",price:10000},
-{name:"HG30 - Hugo 30",displayName:"HG30 - Hugo 30",price:10000},
-{name:"GK50 - Gradasi Kotak 50",displayName:"GK50 - Gradasi Kotak 50",price:10000},
-{name:"GE35 - Gradasi Elips 35",displayName:"GE35 - Gradasi Elips 35",price:10000},
-{name:"HM30 - Gradasi Hermes 30",displayName:"HM30 - Gradasi Hermes 30",price:10000},
-{name:"STP50 - Stik 50 Polos",displayName:"STP50 - Stik 50 Polos",price:10000},
-{name:"GK100 - Gradasi Kotak 100",displayName:"GK100 - Gradasi Kotak 100",price:13000}
+{code:"R",name:"R - refill",displayName:"refill",price:0},
+{code:"C35",name:"C35 - Clasic35",displayName:"Clasic35",price:10000},
+{code:"CJ50",name:"CJ50 - Cristian dior joy",displayName:"Cristian dior joy",price:10000},
+{code:"GE35",name:"GE35 - Gradasi Elips 35",displayName:"Gradasi Elips 35",price:10000},
+{code:"HM30",name:"HM30 - Gradasi Hermes 30",displayName:"Gradasi Hermes 30",price:10000},
+{code:"GK100",name:"GK100 - Gradasi Kotak 100",displayName:"Gradasi Kotak 100",price:13000},
+{code:"GK50",name:"GK50 - Gradasi Kotak 50",displayName:"Gradasi Kotak 50",price:10000},
+{code:"GT30",name:"GT30 - Gradasi Tabung 30",displayName:"Gradasi Tabung 30",price:10000},
+{code:"GT50",name:"GT50 - Gradasi Tabung 50",displayName:"Gradasi Tabung 50",price:10000},
+{code:"H43",name:"H43 - H 443",displayName:"H 443",price:10000},
+{code:"HG30",name:"HG30 - Hugo 30",displayName:"Hugo 30",price:10000},
+{code:"HG50",name:"HG50 - Hugo 50",displayName:"Hugo 50",price:10000},
+{code:"mc35",name:"mc35 - Marcedes",displayName:"Marcedes",price:10000},
+{code:"V35",name:"V35 - Oval35",displayName:"Oval35",price:10000},
+{code:"R10",name:"R10 - Roll On Es 10",displayName:"Roll On Es 10",price:3000},
+{code:"K15",name:"K15 - SK 15",displayName:"SK 15",price:5000},
+{code:"K35",name:"K35 - SK 35",displayName:"SK 35",price:8000},
+{code:"K60",name:"K60 - SK 60",displayName:"SK 60",price:8000},
+{code:"P25",name:"P25 - SP 25",displayName:"SP 25",price:3000},
+{code:"P40",name:"P40 - SP 40",displayName:"SP 40",price:3000},
+{code:"P60",name:"P60 - SP 60",displayName:"SP 60",price:3000},
+{code:"STP50",name:"STP50 - Stik 50 Polos",displayName:"Stik 50 Polos",price:10000}
 ],
 additionals:[
-{code:"TS",name:"TS - Tisu",displayName:"Tisu",price:0}
+{code:"AL",name:"AL - Alkohol 96% (Liter)",displayName:"Alkohol 96% (Liter)",price:0},
+{code:"GLOW",name:"GLOW - Glow",displayName:"Glow",price:0},
+{code:"lp45",name:"lp45 - Lampu Hannoch 45 watt",displayName:"Lampu Hannoch 45 watt",price:0},
+{code:"leds",name:"leds - Lampu in lite spot",displayName:"Lampu in lite spot",price:0},
+{code:"MT",name:"MT - Metanol",displayName:"Metanol",price:0},
+{code:"PAB",name:"PAB - Paper Bag Aura Besar",displayName:"Paper Bag Aura Besar",price:0},
+{code:"PAK",name:"PAK - Paper Bag Aura Kecil",displayName:"Paper Bag Aura Kecil",price:0},
+{code:"PH",name:"PH - Plastik Hitam",displayName:"Plastik Hitam",price:0},
+{code:"PC",name:"PC - Plastik Klip",displayName:"Plastik Klip",price:0},
+{code:"SB10",name:"SB10 - Suntikan 10ml",displayName:"Suntikan 10ml",price:0},
+{code:"SB25",name:"SB25 - Suntikan 25ml",displayName:"Suntikan 25ml",price:0},
+{code:"TS",name:"TS - Tissue",displayName:"Tissue",price:0}
 ],
 rounding:1000,
 stokMin:{}
@@ -2186,7 +2585,7 @@ function renderLoginOutlets(){
   var isAdminDevice=(sesiHp.tipe==="ADMIN");
   if(!isAdminDevice)adminTestMode=false;
   if(el("homeTestShortcutBtn")){
-    el("homeTestShortcutBtn").classList.toggle("hide",!isAdminDevice);
+    el("homeTestShortcutBtn").classList.remove("hide");
     el("homeTestShortcutBtn").textContent=adminTestMode?"💼 Kasir: ON":"💼 Kasir";
     el("homeTestShortcutBtn").style.background=adminTestMode?"#16a34a":"rgba(255,255,255,.14)";
     el("homeTestShortcutBtn").style.color="#fff";
@@ -2194,7 +2593,7 @@ function renderLoginOutlets(){
   if(el("homeAdminBtn")){
     el("homeAdminBtn").textContent=(sesiHp.tipe==="TES")?"🧪 Akun Tes":"Admin";
   }
-  if(el("homeMgmtBtn"))el("homeMgmtBtn").style.display=(sesiHp.tipe==="KARYAWAN")?"none":"inline-block";
+  if(el("homeMgmtBtn"))el("homeMgmtBtn").style.display="inline-block";
 
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
@@ -2230,6 +2629,37 @@ function renderLoginOutlets(){
         el("spPhotoBox").innerHTML=(kry&&kry.fotoProfil)?'<img src="'+esc(kry.fotoProfil)+'" alt="">':'<span>'+esc(ini)+'</span>';
         el("spNameText").textContent=nm;
         el("spBranchText").textContent="🏪 "+o;
+        var sNow=getSesiPerangkat();
+        var canEdit=(sNow&&sNow.tipe==="ADMIN"&&kry);
+        if(el("spAdminEditWrap"))el("spAdminEditWrap").classList.toggle("hide",!canEdit);
+        if(canEdit){
+          el("spChangePhotoBtn").onclick=function(){el("spPhotoFileInput").click();};
+          el("spRemovePhotoBtn").onclick=function(){
+            kry.fotoProfil="";saveMaster();pushCloudMaster();renderLoginOutlets();
+            el("spPhotoBox").innerHTML='<span>'+esc(ini)+'</span>';
+            toast("🗑️ Foto profil dihapus.","warn");
+          };
+          el("spPhotoFileInput").onchange=function(ev){
+            var f=ev.target.files[0];if(!f)return;
+            var rd=new FileReader();
+            rd.onload=function(e2){
+              var img=new Image();
+              img.onload=function(){
+                var cv=document.createElement("canvas");
+                var sz=180;cv.width=sz;cv.height=sz;
+                var ctx=cv.getContext("2d");
+                var minS=Math.min(img.width,img.height);
+                ctx.drawImage(img,(img.width-minS)/2,(img.height-minS)/2,minS,minS,0,0,sz,sz);
+                kry.fotoProfil=cv.toDataURL("image/jpeg",0.74);
+                saveMaster();pushCloudMaster();renderLoginOutlets();
+                el("spPhotoBox").innerHTML='<img src="'+esc(kry.fotoProfil)+'" alt="">';
+                toast("✅ Foto profil "+kry.name+" diperbarui!","ok");
+              };
+              img.src=e2.target.result;
+            };
+            rd.readAsDataURL(f);this.value="";
+          };
+        }
         el("staffPhotoModal").classList.remove("hide");
       };
     });
@@ -2292,27 +2722,17 @@ if(el("homeSyncBtn"))el("homeSyncBtn").onclick=async function(){
 };
 if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
   var sHp=getSesiPerangkat();
-  if(sHp&&sHp.tipe==="TES"){
-    modal("🧪 Akun Tes (PIN 0000)","<p class='note'>Anda sedang memakai <strong>Akun Tes</strong>. Ingin melepas sesi tes ini dan kembali ke layar Aktivasi?</p>",function(){setSesiPerangkat(null);renderLoginOutlets();});
-    return;
-  }
-  if(sHp&&sHp.tipe==="ADMIN"){startUserSession(data.outlets[0]||"1. Kampung Utan","admin","");return;}
-  openPinPadModal("⚙️ MASUK ADMIN","Ketuk 4 angka PIN rahasia Admin",function(pin){
-    if(pin!==String(data.shop.devPass||"9999")){toast("❌ PIN Admin salah!","err");return false;}
-    startUserSession(data.outlets[0]||"1. Kampung Utan","admin","");
-    return true;
-  });
+  if(!sHp||sHp.tipe!=="ADMIN"){toast("⛔ Khusus Admin Pusat.","err");return;}
+  startUserSession(data.outlets[0]||"1. Kampung Utan","admin","");
 };
 if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
   var sHp=getSesiPerangkat();
-  if(sHp&&(sHp.tipe==="MANAGEMENT"||sHp.tipe==="ADMIN"||sHp.tipe==="TES")){startUserSession(data.outlets[0]||"1. Kampung Utan","management","");return;}
-  openPinPadModal("📊 MASUK MANAGEMENT","Ketuk 4 angka PIN Management",function(pin){
-    if(pin!==String(data.shop.mgmtPass||"2222")){toast("❌ PIN Management salah!","err");return false;}
-    startUserSession(data.outlets[0]||"1. Kampung Utan","management","");
-    return true;
-  });
+  if(!sHp||(sHp.tipe!=="MANAGEMENT"&&sHp.tipe!=="ADMIN")){toast("⛔ Khusus Management / Admin.","err");return;}
+  startUserSession(data.outlets[0]||"1. Kampung Utan","management","");
 };
 if(el("homeTestShortcutBtn"))el("homeTestShortcutBtn").onclick=function(){
+  var sHp=getSesiPerangkat();
+  if(!sHp||sHp.tipe!=="ADMIN"){toast("⛔ Khusus Admin Pusat.","err");return;}
   adminTestMode=!adminTestMode;
   renderLoginOutlets();
   toast(adminTestMode?"💼 Mode Kasir AKTIF! Ketuk cabang untuk transaksi.":"👑 Kembali ke Mode Pantau Admin.","ok");
@@ -5137,9 +5557,7 @@ function all(){
   if(el("autoRetainYearsInput"))el("autoRetainYearsInput").value=ac.retainYears;
   renderSelects();renderOutletList();renderEmployeeSetting();renderExpCatSetting();
   listRender("perfumes","perfumeList",el("filterMasterParfum")?el("filterMasterParfum").value:"");
-  listRender("mixes","mixList");
-  listRender("purchases","purchaseList");
-  listRender("additionals","additionalList");
+  renderUnifiedAdditionalMaster();
   renderCapacityList();
   renderDistQtyMasterList();
   if(el("rounding"))el("rounding").value=data.rounding;
@@ -5223,6 +5641,24 @@ Object.keys(TAB_MAP).forEach(function(id){if(el(id))el(id).onclick=function(){se
 
 /* ================== INPUT BINDING & INIT ================== */
 el("searchParfum").oninput=function(){renderPerfumeOptions(this.value);};
+function renderUnifiedAdditionalMaster(){
+  if(!el("additionalUnifiedList"))return;
+  var q=(el("filterMasterAdditional")?el("filterMasterAdditional").value:"").toLowerCase().trim();
+  var items=[];
+  (data.purchases||[]).forEach(function(x,i){items.push({k:"purchases",i:i,grp:"Botol (pcs)",unit:"",x:x});});
+  (data.mixes||[]).forEach(function(x,i){items.push({k:"mixes",i:i,grp:"Campuran (ml)",unit:"/ml",x:x});});
+  (data.additionals||[]).forEach(function(x,i){items.push({k:"additionals",i:i,grp:"Operasional (pcs)",unit:"",x:x});});
+  items.sort(function(a,b){return String(a.x.displayName||a.x.name).localeCompare(String(b.x.displayName||b.x.name));});
+  el("additionalUnifiedList").innerHTML=items.filter(function(o){
+    if(!q)return true;
+    return ((o.x.code||"")+" "+(o.x.displayName||o.x.name)+" "+o.grp).toLowerCase().indexOf(q)>=0;
+  }).map(function(o){
+    var lbl=(o.x.code?o.x.code+" - ":"")+(o.x.displayName||o.x.name);
+    var pr=(o.k==="additionals")?"Rp0 (Operasional)":(fmt(o.x.price)+o.unit);
+    return '<div class="item"><div class="row"><div><strong>'+esc(lbl)+'</strong> <span class="badge info">'+o.grp+'</span><div class="small">'+pr+'</div></div><div class="item-actions"><button type="button" onclick="window._ed(\''+o.k+'\','+o.i+')">Edit</button><button type="button" onclick="window._dl(\''+o.k+'\','+o.i+')" style="background:#fee2e2;color:#b91c1c">Hapus</button></div></div></div>';
+  }).join("")||'<p class="note">Belum ada data additional.</p>';
+}
+if(el("filterMasterAdditional"))el("filterMasterAdditional").oninput=renderUnifiedAdditionalMaster;
 el("filterMasterParfum").oninput=function(){listRender("perfumes","perfumeList",this.value);};
 ["perfumeSelect","mixSelect","purchaseSelect"].forEach(function(id){el(id).onchange=calcCurrentItem;});
 el("reportDate").value=todayStr();
@@ -5282,33 +5718,22 @@ el("addPerfume").onclick=function(){
   el("newPerfumeCode").value="";el("newPerfumeName").value="";el("newPerfumePrice").value="";saveMaster();all();
   toast("Parfum ditambahkan.","ok");
 };
-el("addMix").onclick=function(){
-  var c=el("newMixCode").value.trim(),n=el("newMixName").value.trim(),v=+el("newMixPrice").value;
-  if(!n){toast("Nama campuran wajib diisi.","err");return;}
-  var fullName=c?(c+" - "+n):n;
-  data.mixes.push({code:c,name:fullName,displayName:n,price:v});
-  el("newMixCode").value="";el("newMixName").value="";el("newMixPrice").value="";saveMaster();all();
-  toast("Campuran ditambahkan.","ok");
-};
-el("addPurchase").onclick=function(){
-  var n=el("newPurchaseName").value.trim(),v=+el("newPurchasePrice").value;
-  if(!n){toast("Nama botol wajib diisi.","err");return;}
-  data.purchases.push({code:"",name:n,displayName:n,price:v});
-  el("newPurchaseName").value="";el("newPurchasePrice").value="";saveMaster();all();
-  toast("Botol ditambahkan.","ok");
-};
 if(el("importStokAwalBtn"))el("importStokAwalBtn").onclick=function(){el("importStokAwalInput").click();};
 if(el("importAuditCsvBtn"))el("importAuditCsvBtn").onclick=function(){el("importAuditCsvInput").click();};
 if(el("importMasterBtn"))el("importMasterBtn").onclick=function(){el("importMasterInput").click();};
 
 el("addAdditional").onclick=function(){
+  var tipe=el("newAddUnifiedType")?el("newAddUnifiedType").value:"additionals";
   var c=el("newAddCode").value.trim(),n=el("newAddName").value.trim();
-  if(!n){toast("Nama additional wajib diisi.","err");return;}
+  var v=tipe==="additionals"?0:(+el("newAddUnifiedPrice").value||0);
+  if(!n){toast("Nama item wajib diisi.","err");return;}
   var fullName=c?(c+" - "+n):n;
-  if(!data.additionals)data.additionals=[];
-  data.additionals.push({code:c,name:fullName,displayName:n,price:0});
-  el("newAddCode").value="";el("newAddName").value="";saveMaster();all();
-  toast("Additional ditambahkan (Rp0).","ok");
+  if(!data[tipe])data[tipe]=[];
+  data[tipe].push({code:c,name:fullName,displayName:n,price:v});
+  el("newAddCode").value="";el("newAddName").value="";
+  if(el("newAddUnifiedPrice"))el("newAddUnifiedPrice").value="0";
+  saveMaster();all();
+  toast("✅ Item Additional ditambahkan.","ok");
 };
 
 var DEFAULT_DIST_QTYS={
