@@ -24,13 +24,14 @@ body, .card, .btn, .kasir-sticky {
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45}
 .wrap{max-width:640px;margin:auto;padding:12px 12px 60px}
 .hero{
-  background:#8c6239;color:#fff;border-radius:16px;
-  padding:14px 16px;margin-bottom:10px;display:flex;
-  justify-content:space-between;align-items:center;gap:8px;
-  box-shadow:0 4px 14px rgba(140,98,57,.28);
+  background:linear-gradient(135deg,#8c6239,#6b4826);color:#fff;border-radius:18px;
+  padding:16px 16px 14px;margin-bottom:12px;
+  box-shadow:0 4px 14px rgba(140,98,57,.25);
 }
-.hero h1{margin:0;font-size:17px;color:#fff;letter-spacing:.5px;font-weight:900}
-.hero p{margin:2px 0 0;color:#f3e5d8;font-size:11.5px}
+.hero-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero h1{margin:0;font-size:20px;color:#fff;letter-spacing:1.2px;font-weight:900;line-height:1.2}
+.hero p{margin:3px 0 0;color:#f3e5d8;font-size:12px}
+.hero-capsules{display:flex;gap:8px;margin-top:12px}
 .sticky-head{
   position:sticky;top:0;z-index:20;
   background:linear-gradient(135deg,#faf6f0,#f3e5d8);
@@ -185,13 +186,17 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 }
 .outlet-avatar-circle img{width:100%;height:100%;object-fit:cover}
 .btn-admin-gold{
-  background:#2c2520;color:#f5d08a;border:1px solid #f5d08a;
-  border-radius:99px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;
+  flex:1;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32);
+  border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;
+  text-align:center;backdrop-filter:blur(4px);transition:background .15s,transform .1s;
 }
+.btn-admin-gold:active{background:rgba(255,255,255,.26);transform:scale(.98)}
 .btn-sync-top{
-  background:#2980b9;color:#fff;border:0;
-  border-radius:99px;padding:6px 11px;font-size:11.5px;font-weight:800;cursor:pointer;
+  background:rgba(255,255,255,.16);color:#f3e5d8;border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;padding:4px 9px;font-size:10.5px;font-weight:700;cursor:pointer;
+  flex-shrink:0;
 }
+.btn-sync-top:active{background:rgba(255,255,255,.28)}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin:16px 0}
 .pin-dot{
   width:18px;height:18px;border-radius:50%;border:2px solid #8c6239;
@@ -545,15 +550,17 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <!-- ================= HALAMAN UTAMA 19 CABANG TOKO ================= -->
 <section id="loginScreen" class="hide">
   <div class="hero" id="loginHero">
-    <div>
-      <h1>AURA PERFUME</h1>
-      <p id="shopSub">Pilih Cabang Toko untuk Masuk</p>
-    </div>
-    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+    <div class="hero-top-row">
+      <div style="flex:1;min-width:0">
+        <h1>AURA PERFUME</h1>
+        <p id="shopSub">Pilih Cabang Toko untuk Masuk</p>
+      </div>
       <button type="button" class="btn-sync-top" id="homeSyncBtn">🔄 Data</button>
-      <button type="button" class="btn-admin-gold hide" id="homeTestShortcutBtn">🧪 Tes</button>
-      <button type="button" class="btn-admin-gold" id="homeMgmtBtn">📊 Mgmt</button>
-      <button type="button" class="btn-admin-gold" id="homeAdminBtn">⚙️ Admin</button>
+    </div>
+    <div class="hero-capsules">
+      <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Management</button>
+      <button type="button" class="btn-admin-gold" id="homeAdminBtn">Admin</button>
+      <button type="button" class="btn-admin-gold hide" id="homeTestShortcutBtn" style="flex:0 0 auto;padding:8px 14px">🧪 Tes</button>
     </div>
   </div>
 
@@ -2181,11 +2188,11 @@ function renderLoginOutlets(){
   if(el("homeTestShortcutBtn")){
     el("homeTestShortcutBtn").classList.toggle("hide",!isAdminDevice);
     el("homeTestShortcutBtn").textContent=adminTestMode?"🧪 Tes: ON":"🧪 Tes";
-    el("homeTestShortcutBtn").style.background=adminTestMode?"#16a34a":"#2c2520";
-    el("homeTestShortcutBtn").style.color=adminTestMode?"#fff":"#f5d08a";
+    el("homeTestShortcutBtn").style.background=adminTestMode?"#16a34a":"rgba(255,255,255,.14)";
+    el("homeTestShortcutBtn").style.color="#fff";
   }
   if(el("homeAdminBtn")){
-    el("homeAdminBtn").textContent=(sesiHp.tipe==="TES")?"🧪 Akun Tes":(isAdminDevice?"👑 Admin":"⚙️ Admin");
+    el("homeAdminBtn").textContent=(sesiHp.tipe==="TES")?"🧪 Akun Tes":"Admin";
   }
   if(el("homeMgmtBtn"))el("homeMgmtBtn").style.display=(sesiHp.tipe==="KARYAWAN")?"none":"inline-block";
 
