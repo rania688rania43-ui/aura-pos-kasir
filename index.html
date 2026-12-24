@@ -3556,8 +3556,19 @@ el("importMasterInput").onchange=function(e){
 
 el("rounding").onchange=function(){markDirty();calcCurrentItem();};
 el("resetBtn").onclick=function(){
-  modal("Reset","<p class='note'>Kembalikan semua data ke bawaan awal? Data transaksi & stok akan hilang.</p>",
-    function(){data=clone(def);saveMaster();all();pushCloudMaster();toast("Data dikembalikan ke bawaan.","warn");});
+  modal("🔒 Konfirmasi Reset Data Bawaan",
+    "<p class='note'>Semua perubahan manual akan dikembalikan ke data awal kode. Masukkan <strong>PIN Admin Utama</strong> untuk melanjutkan:</p>"+
+    "<label>PIN Admin Utama</label><input id='mResetPinInput' type='password' inputmode='numeric' placeholder='Masukkan PIN Admin'>",
+    function(){
+      var pinIn=(el("mResetPinInput")?el("mResetPinInput").value:"").trim();
+      var validPin=String(data.shop.devPass||"9999").trim();
+      if(pinIn!==validPin){
+        toast("❌ PIN Admin salah! Reset dibatalkan.","err");
+        return false;
+      }
+      data=clone(def);saveMaster();all();pushCloudMaster();
+      toast("✅ Data dikembalikan ke bawaan awal.","warn");
+    });
 };
 
 /* ================== MASTER LIST RENDER ================== */
