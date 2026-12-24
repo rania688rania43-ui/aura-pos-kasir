@@ -557,7 +557,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div class="hero-top-row">
       <div style="flex:1;min-width:0">
         <h1>AURA PERFUME</h1>
-        <p id="shopSub">Pilih Cabang Toko untuk Masuk</p>
       </div>
       <button type="button" class="btn-sync-top" id="homeSyncBtn">🔄 Data</button>
     </div>
@@ -5126,7 +5125,6 @@ function all(){
   if(el("pusatWaInput"))el("pusatWaInput").value=data.shop.pusatWa||"";
   if(el("mgmtPassInput"))el("mgmtPassInput").value=data.shop.mgmtPass||"2222";
   if(el("devPassInput"))el("devPassInput").value=data.shop.devPass||"9999";
-  if(el("shopSub"))el("shopSub").textContent=data.shop.name||"AURA International Perfume";
   var ac=getAutoCfg();
   if(el("autoSusutDistInput"))el("autoSusutDistInput").value=ac.susutDist;
   if(el("autoSusutKasirInput"))el("autoSusutKasirInput").value=ac.susutKasir;
