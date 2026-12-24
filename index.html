@@ -1530,7 +1530,48 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 (function(){
 "use strict";
 /* ================== DEFAULT DATA ================== */
-var defaultOutlets=[];for(var o=1;o<=19;o++)defaultOutlets.push("Outlet "+String(o).padStart(2,"0"));
+var defaultOutlets=[
+  "1. Kampung Utan",
+  "2. Rempoa",
+  "3. Meruya",
+  "4. Legoso",
+  "5. Pamulang Sasak",
+  "6. Pahlawan",
+  "7. P. Pinang",
+  "8. Duren Sawit",
+  "9. Pamulang 2",
+  "10. KPS",
+  "11. Cinere",
+  "12. Kompas",
+  "13. P. Ranji",
+  "14. Kedaung",
+  "15. Gelagah",
+  "16. Dago",
+  "17. Basko",
+  "18. Ps Bawah",
+  "19. Viktor"
+];
+var defaultOutletAddresses={
+  "1. Kampung Utan":"Jl. WR. Supratman No. 106, Perapatan Kampung Utan (Dekat UIN), Ciputat, Tangerang Selatan",
+  "2. Rempoa":"Jl. H. Djabir No. 9, Rempoa (Depan Alfamidi)",
+  "3. Meruya":"Jl. Meruya Utara No. 53 (Pertigaan Polsek Meruya), Jakarta Barat",
+  "4. Legoso":"Jl. Ir. H. Juanda (Pertigaan Masuk Jl. Legoso), Ciputat",
+  "5. Pamulang Sasak":"Jl. Otista Raya, Pertigaan Sasak Tinggi, Pamulang",
+  "6. Pahlawan":"Jl. Pahlawan No. 8 (Samping Triwijaya), Ciputat",
+  "7. P. Pinang":"Jl. Pondok Pinang RT 05/02, Kebayoran Lama (Samping Domino Pizza), Jakarta Selatan",
+  "8. Duren Sawit":"Jl. Buaran Raya, Duren Sawit, Jakarta Timur",
+  "9. Pamulang 2":"Jl. Parakan RT 01/01 No. 1, Pondok Benda (Seberang SPBU), Pamulang",
+  "10. KPS":"Jl. Kihajar Dewantara, RW 6 (Samping Yayasan Islamiyah), Ciputat",
+  "11. Cinere":"Jl. Cinere Raya No. 16 (Seberang Tamani Cafe / Sate Khas Senayan), Depok",
+  "12. Kompas":"Jl. WR Supratman, Samping Masjid Al-Istiqomah, Cempaka Putih (Samping Martabak Orient)",
+  "13. P. Ranji":"Jl. WR Supratman, Pondok Ranji (Samping Komplek DPR), Ciputat",
+  "14. Kedaung":"Jl. Aria Putra, Pertigaan H. Taip, Kedaung",
+  "15. Gelagah":"Jl. Cirendeu Raya, Pisangan (Pertigaan Masuk Jl. Gelagah)",
+  "16. Dago":"Jl. Siliwangi, Villa Dago Pamulang (Samping SPBU / Depan RS Buah Hati)",
+  "17. Basko":"Jl. Merak No. 1 Air Tawar (Simpang Puskesmas / Depan Basko), Padang",
+  "18. Ps Bawah":"Jl. Syech Ibrahim Musa No. 8 (Depan SMKN 2), Tengah Sawah, Bukittinggi",
+  "19. Viktor":"Jl. Raya Puspitek No. 23, Buaran, Kec. Serpong, Depan Kampus Unpam (Viktor)"
+};
 var defaultCaps=[];for(var sz=10;sz<=100;sz+=5)defaultCaps.push({size:sz});
 var defaultExpCats=[
   "Token","Transport HO","Transport Distribusi","Reward","Cling pembersih",
@@ -1540,7 +1581,7 @@ var defaultEmployees=[];
 for(var em=1;em<=20;em++){
   defaultEmployees.push({
     name:"Karyawan "+String(em).padStart(2,"0"),
-    outlet:em<=19?("Outlet "+String(em).padStart(2,"0")):"BACKUP",
+    outlet:em<=19?defaultOutlets[em-1]:"BACKUP",
     pin:String(1000+em),
     deviceId:"",
     status:"aktif"
@@ -1548,10 +1589,10 @@ for(var em=1;em<=20;em++){
 }
 
 var def={
-shop:{name:"AURA INTERNATIONAL PERFUME",addr:"Wangi Khas Pilihanmu",webhook:"https://script.google.com/macros/s/AKfycbyi9eUn3vbYcZpUmO3jPbNyYh9c3Ap4mYtUj6fe5Zuvm4Im9adnfaA9-Cb10EYo8LFTjg/exec",mgmtPass:"2222",devPass:"9999",devWa:"6281213289018",pusatWa:"6282125461606"},
+shop:{name:"AURA INTERNATIONAL PERFUME",addr:"Wangi Khas Pilihanmu",webhook:"https://google.com",mgmtPass:"2222",devPass:"9999",devWa:"6281213289018",pusatWa:"6282125461606"},
 outlets:defaultOutlets,
 outletEmails:{},
-outletAddresses:{},
+outletAddresses:defaultOutletAddresses,
 employees:defaultEmployees,
 expenseCategories:defaultExpCats,
 perfumes:[
