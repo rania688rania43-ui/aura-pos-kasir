@@ -564,7 +564,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div class="hero-capsules">
       <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Management</button>
       <button type="button" class="btn-admin-gold" id="homeAdminBtn">Admin</button>
-      <button type="button" class="btn-admin-gold hide" id="homeTestShortcutBtn" style="flex:0 0 auto;padding:8px 14px">🧪 Tes</button>
+      <button type="button" class="btn-admin-gold hide" id="homeTestShortcutBtn" style="flex:0 0 auto;padding:8px 14px">💼 Kasir</button>
     </div>
   </div>
 
@@ -2201,7 +2201,7 @@ function renderLoginOutlets(){
   if(!isAdminDevice)adminTestMode=false;
   if(el("homeTestShortcutBtn")){
     el("homeTestShortcutBtn").classList.toggle("hide",!isAdminDevice);
-    el("homeTestShortcutBtn").textContent=adminTestMode?"🧪 Tes: ON":"🧪 Tes";
+    el("homeTestShortcutBtn").textContent=adminTestMode?"💼 Kasir: ON":"💼 Kasir";
     el("homeTestShortcutBtn").style.background=adminTestMode?"#16a34a":"rgba(255,255,255,.14)";
     el("homeTestShortcutBtn").style.color="#fff";
   }
@@ -2253,8 +2253,8 @@ function renderLoginOutlets(){
         var sHp=getSesiPerangkat();
         if(!sHp){renderLoginOutlets();return;}
         if(sHp.tipe==="TES"||(sHp.tipe==="ADMIN"&&adminTestMode)){
-          startUserSession(selectedLoginOutlet,"staff","🧪 Akun Tes (Simulasi)");
-          toast("🧪 Masuk mode tes di "+selectedLoginOutlet,"ok");
+          startUserSession(selectedLoginOutlet,"staff","👑 Admin (Kasir)");
+          toast("💼 Masuk mode kasir di "+selectedLoginOutlet,"ok");
           return;
         }
         if(sHp.tipe==="ADMIN"){
@@ -2329,7 +2329,7 @@ if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
 if(el("homeTestShortcutBtn"))el("homeTestShortcutBtn").onclick=function(){
   adminTestMode=!adminTestMode;
   renderLoginOutlets();
-  toast(adminTestMode?"🧪 Mode Tes AKTIF! Ketuk cabang mana pun untuk simulasi kasir.":"👑 Kembali ke Mode Admin Normal.","ok");
+  toast(adminTestMode?"💼 Mode Kasir AKTIF! Ketuk cabang untuk transaksi.":"👑 Kembali ke Mode Pantau Admin.","ok");
 };
 function startUserSession(outlet,role,staffLabel){
   session={outlet:outlet,role:role,staff1:staffLabel,staff2:""};
