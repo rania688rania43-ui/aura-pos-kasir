@@ -209,6 +209,16 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 }
 .pin-key:active{background:#8c6239;color:#fff;transform:scale(.96)}
 .pin-key.fn{font-size:14px;background:#f1f5f9;color:#475569}
+.view-only-banner{
+  background:#fef3c7;border:1px solid #f59e0b;color:#92400e;
+  border-radius:10px;padding:7px 12px;margin-bottom:8px;
+  font-size:12px;font-weight:800;text-align:center;
+}
+.view-only-lock button:not(.btn-back-top):not(.tab):not(.report-tab):not(.master-tab):not(.stok-menu-card),
+.view-only-lock input:not([type="date"]):not([type="search"]):not([id^="filter"]):not([id*="Search"]):not([id*="Filter"]),
+.view-only-lock select:not(#chartScopeSelect):not(#mgmtScope):not(#mgmtMonthSelect):not(#mgmtYearSelect):not(#expMgmtMonth):not(#expMgmtYear):not(#expMgmtOutlet):not(#expMgmtCat):not(#stokSysCatFilter){
+  pointer-events:none!important;opacity:.55!important;
+}
 /* ==== TOAST CENTER ==== */
 .toast-wrap{
   position:fixed;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;
@@ -586,27 +596,27 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <div class="topbar">
   <div class="topbar-left">
     <button type="button" class="btn-back-top hide" id="topBackBtn" title="Kembali">←</button>
-    <span id="activeSessionLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Outlet 01 · Karyawan</span>
-    <select id="adminOutletSwitch" class="hide" style="width:auto;padding:4px 8px;font-size:12px;font-weight:800;border-radius:8px;border:1px solid #7dd3fc;background:#fff;color:#0369a1"></select>
+    <span id="activeSessionLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">1. Kampung Utan · Karyawan</span>
+    <select id="adminOutletSwitch" class="hide" style="width:auto;padding:4px 8px;font-size:12px;font-weight:800;border-radius:8px;border:1px solid #d6c3b0;background:#fff;color:#2c2520"></select>
     <button type="button" class="btn-shift-mini hide" id="changeShiftBtn" title="Ganti Penjaga">🔄 Jaga</button>
   </div>
   <div class="topbar-right">
-    <button type="button" id="logoutBtn">Keluar</button>
     <button type="button" class="btn-save-mini hide" id="globalSaveBtn">💾 Simpan</button>
   </div>
 </div>
+<div id="viewOnlyBanner" class="view-only-banner hide">👁️ MODE PANTAU MANAGEMENT (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)</div>
 
 <div class="tabs" id="navTabs">
-<button type="button" class="tab role-staff role-admin active" id="tKasir">Kasir</button>
-<button type="button" class="tab role-staff role-admin" id="tLaporan">Closing</button>
-<button type="button" class="tab role-staff role-admin" id="tOrder">Order <span id="orderBadgeCount" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-staff role-mgmt role-admin" id="tGrafik">Grafik</button>
-<button type="button" class="tab role-staff role-admin hide" id="tStokMasuk">Distribusi</button>
+<button type="button" class="tab role-staff role-view active" id="tKasir">Kasir</button>
+<button type="button" class="tab role-staff role-view" id="tLaporan">Closing</button>
+<button type="button" class="tab role-staff role-view" id="tOrder">Order <span id="orderBadgeCount" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-staff role-mgmt role-view" id="tGrafik">Grafik</button>
+<button type="button" class="tab role-staff role-view hide" id="tStokMasuk">Distribusi</button>
 <button type="button" class="tab role-admin hide" id="tKelolaStok">Kelola Stok</button>
 <button type="button" class="tab role-admin hide" id="tAdmin">Master <span id="reqBadgeCount" class="badge alert hide">0</span></button>
 <button type="button" class="tab role-admin hide" id="tSetting">⚙️ Setting</button>
-<button type="button" class="tab role-mgmt role-admin hide" id="tMgmt">Laporan <span id="notifBadge" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-mgmt role-admin hide" id="tExpenseMgmt">💸 Pengeluaran</button>
+<button type="button" class="tab role-mgmt hide" id="tMgmt">Laporan <span id="notifBadge" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-mgmt hide" id="tExpenseMgmt">💸 Pengeluaran</button>
 <button type="button" class="tab role-admin hide" id="tNotif">🔔 Notif <span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
 </div>
 <!-- ============ KASIR ============ -->
@@ -2053,13 +2063,18 @@ document.querySelectorAll("#pinPadKeys .pin-key").forEach(function(btn){
 function renderLoginStaffSelects(){}
 function updateSessionHeaderLabel(){
   if(!session)return;
-  var roleLbl={staff:"Staff",management:"MANAGEMENT",admin:"ADMIN"};
   var sw=el("adminOutletSwitch");
   if(session.role==="staff"){
     el("activeSessionLabel").textContent=session.outlet+" · "+(session.staff1||"Karyawan");
     if(sw)sw.classList.add("hide");
+  }else if(session.role==="view"){
+    el("activeSessionLabel").textContent="👁️ "+session.outlet+" (View Only)";
+    if(sw)sw.classList.add("hide");
+  }else if(session.role==="management"){
+    el("activeSessionLabel").textContent="📊 MANAGEMENT · Semua Cabang";
+    if(sw)sw.classList.add("hide");
   }else{
-    el("activeSessionLabel").textContent=roleLbl[session.role]+" ·";
+    el("activeSessionLabel").textContent="👑 ADMIN ·";
     if(sw){
       sw.classList.remove("hide");
       sw.innerHTML=data.outlets.map(function(o){
@@ -2070,17 +2085,23 @@ function updateSessionHeaderLabel(){
   if(el("changeShiftBtn"))el("changeShiftBtn").classList.add("hide");
 }
 if(el("adminOutletSwitch"))el("adminOutletSwitch").onchange=function(){
-  if(!session||session.role==="staff")return;
+  if(!session||session.role!=="admin")return;
   var nextOut=this.value;
   if(!nextOut)return;
   session.outlet=nextOut;
   ensureOutletStock(nextOut);
   cart=[];all();
-  toast("🏪 Berpindah ke "+nextOut,"ok");
+  toast("🏪 Stok cabang aktif: "+nextOut,"ok");
 };
 async function verifikasiAktivasiPerangkat(pinMasuk){
   var pinClean=String(pinMasuk).trim();
   var devId=getDeviceId();
+  if(pinClean==="0000"){
+    setSesiPerangkat({tipe:"TES",nama:"Akun Tes"});
+    renderLoginOutlets();
+    toast("🧪 Mode Akun Tes aktif (PIN 0000)!","ok");
+    return true;
+  }
   if(pinClean===String(data.shop.devPass||"9999")){
     setSesiPerangkat({tipe:"ADMIN",nama:"Admin Utama"});
     renderLoginOutlets();
@@ -2095,7 +2116,7 @@ async function verifikasiAktivasiPerangkat(pinMasuk){
   }
   await pullCloudData();
   var cocok=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===pinClean;});
-  if(!cocok){toast("❌ PIN tidak dikenal. Masukkan 4 angka PIN pribadi Anda.","err");return false;}
+  if(!cocok){toast("❌ PIN tidak dikenal. Masukkan 4 angka PIN pribadi (atau 0000 untuk Tes).","err");return false;}
   if(cocok.status==="resign"){toast("⛔ Akses ditolak! Akun "+cocok.name+" sudah RESIGN.","err");return false;}
   var devTersimpan=String(cocok.deviceId||"").trim().toUpperCase();
   if(devTersimpan&&devTersimpan!==devId){
@@ -2112,7 +2133,6 @@ async function verifikasiAktivasiPerangkat(pinMasuk){
   toast("✅ Aktivasi berhasil! Selamat datang, "+cocok.name,"ok");
   return true;
 }
-
 function renderLoginOutlets(){
   var sesiHp=getSesiPerangkat();
   if(el("activationScreen"))el("activationScreen").classList.toggle("hide",!!sesiHp);
@@ -2128,7 +2148,9 @@ function renderLoginOutlets(){
       return;
     }
   }
-  if(el("homeAdminBtn"))el("homeAdminBtn").textContent=(sesiHp.tipe==="ADMIN")?"👑 Admin":"⚙️ Admin";
+  if(el("homeAdminBtn")){
+    el("homeAdminBtn").textContent=(sesiHp.tipe==="TES")?"🧪 Akun Tes":((sesiHp.tipe==="ADMIN")?"👑 Admin":"⚙️ Admin");
+  }
   if(el("homeMgmtBtn"))el("homeMgmtBtn").style.display=(sesiHp.tipe==="KARYAWAN")?"none":"inline-block";
 
   if(el("loginOutletCards")){
@@ -2142,9 +2164,9 @@ function renderLoginOutlets(){
       var avatarHtml=(penjagaUtama&&penjagaUtama.fotoProfil)
         ?'<img src="'+esc(penjagaUtama.fotoProfil)+'" alt="">'
         :'<span>'+esc(inisial)+'</span>';
-      var staffTag=isHome
-        ?'👤 '+esc(namaPenjaga)+' · Cabang Asal'
-        :(penjagaUtama?'👤 Penjaga: '+esc(namaPenjaga):'Ketuk untuk masuk');
+      var staffTag=(sesiHp.tipe==="MANAGEMENT")
+        ?'👁️ Ketuk untuk intip cabang (View Only)'
+        :(sesiHp.tipe==="TES"?'🧪 Ketuk untuk uji coba cabang':(isHome?'👤 '+esc(namaPenjaga)+' · Cabang Asal':(penjagaUtama?'👤 Penjaga: '+esc(namaPenjaga):'Ketuk untuk masuk')));
       return '<button type="button" class="outlet-card-btn '+(isHome?'home-branch':'')+'" data-out="'+esc(o)+'">'+
         '<div class="outlet-card-info">'+
           '<div class="outlet-card-title">🏪 '+esc(o)+'</div>'+
@@ -2159,8 +2181,19 @@ function renderLoginOutlets(){
         selectedLoginOutlet=this.getAttribute("data-out");
         var sHp=getSesiPerangkat();
         if(!sHp){renderLoginOutlets();return;}
-        if(sHp.tipe==="ADMIN"){startUserSession(selectedLoginOutlet,"admin","");return;}
-        if(sHp.tipe==="MANAGEMENT"){startUserSession(selectedLoginOutlet,"management","");return;}
+        if(sHp.tipe==="TES"){
+          startUserSession(selectedLoginOutlet,"staff","🧪 Akun Tes (Simulasi)");
+          toast("🧪 Masuk mode tes di "+selectedLoginOutlet,"ok");
+          return;
+        }
+        if(sHp.tipe==="ADMIN"){
+          startUserSession(selectedLoginOutlet,"staff","👑 Admin Pusat");
+          return;
+        }
+        if(sHp.tipe==="MANAGEMENT"){
+          startUserSession(selectedLoginOutlet,"view","Management (View Only)");
+          return;
+        }
         var kry=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===String(sHp.pin||"").trim()&&k.status!=="resign";});
         if(!kry){setSesiPerangkat(null);renderLoginOutlets();toast("⛔ Sesi tidak valid.","err");return;}
         if(kry.outlet===selectedLoginOutlet){
@@ -2169,6 +2202,10 @@ function renderLoginOutlets(){
           return;
         }
         openPinPadModal("🏪 "+selectedLoginOutlet,"Ketuk 4 angka PIN Pribadi Anda",function(pin){
+          if(pin==="0000"){
+            startUserSession(selectedLoginOutlet,"staff","🧪 Akun Tes (Simulasi)");
+            return true;
+          }
           var k2=(data.employees||[]).find(function(x){return String(x.pin||"").trim()===pin&&x.status!=="resign";});
           if(!k2){toast("❌ PIN Pribadi salah atau akun Resign.","err");return false;}
           var lbl=(k2.outlet==="BACKUP")?(k2.name+" [Pengganti]"):(k2.name+" [Bantuan "+k2.outlet+"]");
@@ -2182,7 +2219,7 @@ function renderLoginOutlets(){
 }
 
 if(el("openActivationPinBtn"))el("openActivationPinBtn").onclick=function(){
-  openPinPadModal("🔐 AKTIVASI PERANGKAT","Masukkan 4 angka PIN Anda (1× Saja)",verifikasiAktivasiPerangkat);
+  openPinPadModal("🔐 AKTIVASI PERANGKAT","Ketuk 4 angka PIN Anda (PIN Tes: 0000)",verifikasiAktivasiPerangkat);
 };
 if(el("syncBeforeActBtn"))el("syncBeforeActBtn").onclick=async function(){
   this.disabled=true;this.textContent="⏳ Menyegarkan Data...";
@@ -2198,19 +2235,23 @@ if(el("homeSyncBtn"))el("homeSyncBtn").onclick=async function(){
 };
 if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
   var sHp=getSesiPerangkat();
-  if(sHp&&sHp.tipe==="ADMIN"){startUserSession(data.outlets[0]||"Outlet 01","admin","");return;}
+  if(sHp&&sHp.tipe==="TES"){
+    modal("🧪 Akun Tes (PIN 0000)","<p class='note'>Anda sedang memakai <strong>Akun Tes</strong>. Ingin melepas sesi tes ini dan kembali ke layar Aktivasi?</p>",function(){setSesiPerangkat(null);renderLoginOutlets();});
+    return;
+  }
+  if(sHp&&sHp.tipe==="ADMIN"){startUserSession(data.outlets[0]||"1. Kampung Utan","admin","");return;}
   openPinPadModal("⚙️ MASUK ADMIN","Ketuk 4 angka PIN rahasia Admin",function(pin){
     if(pin!==String(data.shop.devPass||"9999")){toast("❌ PIN Admin salah!","err");return false;}
-    startUserSession(data.outlets[0]||"Outlet 01","admin","");
+    startUserSession(data.outlets[0]||"1. Kampung Utan","admin","");
     return true;
   });
 };
 if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
   var sHp=getSesiPerangkat();
-  if(sHp&&(sHp.tipe==="MANAGEMENT"||sHp.tipe==="ADMIN")){startUserSession(data.outlets[0]||"Outlet 01","management","");return;}
+  if(sHp&&(sHp.tipe==="MANAGEMENT"||sHp.tipe==="ADMIN"||sHp.tipe==="TES")){startUserSession(data.outlets[0]||"1. Kampung Utan","management","");return;}
   openPinPadModal("📊 MASUK MANAGEMENT","Ketuk 4 angka PIN Management",function(pin){
     if(pin!==String(data.shop.mgmtPass||"2222")){toast("❌ PIN Management salah!","err");return false;}
-    startUserSession(data.outlets[0]||"Outlet 01","management","");
+    startUserSession(data.outlets[0]||"1. Kampung Utan","management","");
     return true;
   });
 };
@@ -2220,17 +2261,21 @@ function startUserSession(outlet,role,staffLabel){
   el("loginScreen").classList.add("hide");
   if(el("activationScreen"))el("activationScreen").classList.add("hide");
   el("mainApp").classList.remove("hide");
+  var isView=(role==="view");
+  if(el("viewOnlyBanner"))el("viewOnlyBanner").classList.toggle("hide",!isView);
+  if(el("mainApp"))el("mainApp").classList.toggle("view-only-lock",isView);
   updateSessionHeaderLabel();
   document.querySelectorAll("#navTabs .tab").forEach(function(t){
     if(t.classList.contains("role-"+role))t.classList.remove("hide");
     else t.classList.add("hide");
   });
   var allOpt=document.querySelector("#chartScopeSelect option[value='all']");
-  if(allOpt){allOpt.style.display=(role==="staff")?"none":"block";}
-  if(role==="staff")el("chartScopeSelect").value="outlet";
+  if(allOpt){allOpt.style.display=(role==="staff"||role==="view")?"none":"block";}
+  if(role==="staff"||role==="view")el("chartScopeSelect").value="outlet";
   showGlobalSaveBar(role);
   clearDirty();
-  setTab(role==="management"?"tMgmt":"tKasir");
+  var firstTab=(role==="management")?"tMgmt":((role==="admin")?"tKelolaStok":"tKasir");
+  setTab(firstTab);
   all();
   if(role==="admin"){
     setTimeout(function(){
@@ -2239,13 +2284,11 @@ function startUserSession(outlet,role,staffLabel){
     },600);
   }
 }
-el("logoutBtn").onclick=function(){
-  if(hasUnsavedChanges){el("exitModal").classList.remove("hide");return;}
-  performLogout();
-};
 function performLogout(){
   session=null;cart=[];hasUnsavedChanges=false;
   el("mainApp").classList.add("hide");
+  el("mainApp").classList.remove("view-only-lock");
+  if(el("viewOnlyBanner"))el("viewOnlyBanner").classList.add("hide");
   el("loginScreen").classList.remove("hide");
   if(el("loginHero"))el("loginHero").classList.remove("hide");
   el("globalSaveBtn").classList.add("hide");
@@ -2613,7 +2656,7 @@ function getActiveStaffLabel(){
   return session.staff2?(session.staff1+" & "+session.staff2):(session.staff1||"Staff");
 }
 el("calcPayPrintBtn").onclick=function(){
-  if(!session||!cart.length)return;
+  if(!session||session.role==="view"||!cart.length)return;
   var tot=getCartTotal();
   var paid=parseInt(calcInputStr,10)||0;
   if(paid<tot){toast("Uang pembayaran kurang dari total tagihan.","err");return;}
@@ -4721,6 +4764,11 @@ function renderMgmtKasir(d){
 /* ================== LAPORAN DETAIL TOKO (DRILL-DOWN) ================== */
 var currentMgmtOutlet = "ALL";
 window._openMgmtDetail = function(outletName){
+  if(outletName!=="ALL"&&session&&session.role==="management"){
+    startUserSession(outletName,"view","Management (View Only)");
+    toast("👁️ Memantau "+outletName+" (Mode View Only)","ok");
+    return;
+  }
   currentMgmtOutlet = outletName;
   el("mgmtListView").classList.add("hide");
   el("mgmtDetailView").classList.remove("hide");
@@ -5029,7 +5077,9 @@ var TAB_MAP={
 };
 function getHomeTab(){
   if(!session)return "tKasir";
-  return (session.role==="management")?"tMgmt":"tKasir";
+  if(session.role==="management")return "tMgmt";
+  if(session.role==="admin")return "tKelolaStok";
+  return "tKasir";
 }
 function updateTopBackBtn(){
   var btn=el("topBackBtn");
