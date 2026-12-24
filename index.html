@@ -549,8 +549,9 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <h1>AURA PERFUME</h1>
       <p id="shopSub">Pilih Cabang Toko untuk Masuk</p>
     </div>
-    <div style="display:flex;gap:6px;align-items:center">
+    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
       <button type="button" class="btn-sync-top" id="homeSyncBtn">🔄 Data</button>
+      <button type="button" class="btn-admin-gold hide" id="homeTestShortcutBtn">🧪 Tes</button>
       <button type="button" class="btn-admin-gold" id="homeMgmtBtn">📊 Mgmt</button>
       <button type="button" class="btn-admin-gold" id="homeAdminBtn">⚙️ Admin</button>
     </div>
@@ -1101,54 +1102,73 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 </section>
 
-<!-- ============ SETTING ============ -->
+<!-- ============ SETTING (4 SUB-TAB RAPI) ============ -->
 <section id="secSetting" class="hide">
-<div class="card">
-  <div class="adminhead">💾 Backup & Restore Master (Excel .xls)</div>
-  <div class="grid">
-    <button type="button" class="btn secondary" id="exportMasterBtn" style="margin:0">📤 Backup (.xls)</button>
-    <button type="button" class="btn secondary" id="importMasterBtn" style="margin:0">📥 Restore (.xls)</button>
+<div class="card" style="padding-bottom:10px">
+  <div class="adminhead" style="margin:0">⚙️ Pengaturan Sistem</div>
+  <div class="report-tabs" id="settingSubTabs" style="margin-bottom:0">
+    <button type="button" class="report-tab active" data-stab="toko">🏪 Toko & Cabang</button>
+    <button type="button" class="report-tab" data-stab="karyawan">👥 Karyawan & PIN</button>
+    <button type="button" class="report-tab" data-stab="sistem">🎛️ Kasir & Sistem</button>
+    <button type="button" class="report-tab" data-stab="backup">💾 Backup & Reset</button>
   </div>
-  <input type="file" id="importMasterInput" accept=".xls,.csv,application/vnd.ms-excel,text/csv" style="display:none">
 </div>
 
-<div class="card">
-  <div class="adminhead">🏪 Profil Toko</div>
-  <label>Nama Brand / Toko</label><input id="shopName">
-  <label>Slogan / Alamat Kop Struk</label><input id="shopAddr">
-  <label>Link Google Sheets Closing</label><input id="sheetWebhook" placeholder="https://google.com...">
-  <label>Nomor WA Notifikasi Admin</label><input id="devWaInput" type="tel" placeholder="628123456789">
-  <label>Nomor WA Pusat (Order & Rekap)</label><input id="pusatWaInput" type="tel" placeholder="628123456789">
+<!-- SUB-TAB 1: TOKO & CABANG -->
+<div class="setting-section" data-ssec="toko">
+  <div class="card">
+    <div class="adminhead">🏪 Profil & Kontak Brand</div>
+    <label>Nama Brand / Toko</label><input id="shopName">
+    <label>Slogan / Alamat Kop Struk</label><input id="shopAddr">
+    <label>Link Google Sheets Closing</label><input id="sheetWebhook" placeholder="https://google.com...">
+    <label>Nomor WA Notifikasi Admin</label><input id="devWaInput" type="tel" placeholder="628123456789">
+    <label>Nomor WA Pusat / Gudang (Order)</label><input id="pusatWaInput" type="tel" placeholder="628123456789">
+  </div>
+  <div class="card">
+    <div class="adminhead">🏬 Daftar 19 Cabang & Alamat Lengkap</div>
+    <p class="note">Isi atau ubah alamat cabang agar tampil pada kartu toko di halaman depan.</p>
+    <div class="grid">
+      <div><input id="newOutletName" placeholder="Nama Cabang Baru"></div>
+      <div><button type="button" class="btn" id="addOutletBtn" style="margin:0">+ Tambah Cabang</button></div>
+    </div>
+    <div id="outletList" style="margin-top:8px"></div>
+  </div>
 </div>
 
-<div class="card">
-  <div class="adminhead">🔑 Password Akses</div>
-  <div class="grid">
-    <div><label>Pass Management</label><input id="mgmtPassInput" type="text"></div>
-    <div><label>Pass Admin</label><input id="devPassInput" type="text"></div>
+<!-- SUB-TAB 2: KARYAWAN & PIN -->
+<div class="setting-section hide" data-ssec="karyawan">
+  <div class="card">
+    <div class="adminhead">🔑 PIN Utama Admin & Management</div>
+    <div class="grid">
+      <div><label>PIN Management (4 Angka)</label><input id="mgmtPassInput" type="text" inputmode="numeric"></div>
+      <div><label>PIN Admin Utama (4 Angka)</label><input id="devPassInput" type="text" inputmode="numeric"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="adminhead">👥 Daftar Karyawan, Foto Profil & Status</div>
+    <p class="note"><strong>ID HP otomatis terkunci</strong> saat karyawan masuk pertama kali. Ubah ke <strong>Resign</strong> untuk memblokir akses.</p>
+    <div class="grid">
+      <div><label>Nama Karyawan</label><input id="newEmpName" placeholder="Contoh: Rina"></div>
+      <div>
+        <label>Penempatan Cabang</label>
+        <select id="newEmpOutletSelect"></select>
+      </div>
+      <div><label>PIN Pribadi (4 Angka)</label><input id="newEmpPin" type="text" inputmode="numeric" placeholder="Contoh: 1122"></div>
+      <div>
+        <label>Status Kerja</label>
+        <select id="newEmpStatusSelect">
+          <option value="aktif">✅ Aktif</option>
+          <option value="resign">⛔ Resign (Blokir)</option>
+        </select>
+      </div>
+      <div class="full"><button type="button" class="btn" id="addEmpBtn">+ Tambah Karyawan</button></div>
+    </div>
+    <div id="empList" style="margin-top:8px"></div>
   </div>
 </div>
-<div class="card">
-  <div class="adminhead">👥 Daftar Karyawan, Penempatan & Status (Aktif / Resign)</div>
-  <p class="note">Tersedia 20 slot default. <strong>ID HP otomatis terkunci</strong> saat karyawan masuk pertama kali pakai PIN-nya. Ubah ke <strong>Resign</strong> untuk memblokir akses langsung.</p>
-  <div class="grid">
-    <div><label>Nama Karyawan</label><input id="newEmpName" placeholder="Contoh: Rina"></div>
-    <div>
-      <label>Penempatan Toko</label>
-      <select id="newEmpOutletSelect"></select>
-    </div>
-    <div><label>PIN Pribadi (Angka)</label><input id="newEmpPin" type="text" inputmode="numeric" placeholder="Contoh: 1122"></div>
-    <div>
-      <label>Status Kerja</label>
-      <select id="newEmpStatusSelect">
-        <option value="aktif">✅ Aktif</option>
-        <option value="resign">⛔ Resign (Blokir)</option>
-      </select>
-    </div>
-    <div class="full"><button type="button" class="btn" id="addEmpBtn">+ Tambah Karyawan</button></div>
-  </div>
-  <div id="empList" style="margin-top:8px"></div>
-</div>
+
+<!-- SUB-TAB 3: KASIR & SISTEM -->
+<div class="setting-section hide" data-ssec="sistem">
 
 <div class="card">
   <div class="adminhead">💸 Kategori Pengeluaran Toko (Closing)</div>
@@ -1218,21 +1238,26 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     </div>
   </div>
 </div>
-<div class="card">
-  <div class="adminhead">🏬 Daftar Outlet + PIN Toko</div>
-  <p class="note">Karyawan hanya bisa masuk menggunakan PIN Toko yang didaftarkan untuk outlet tersebut.</p>
-  <div class="grid">
-    <div><input id="newOutletName" placeholder="Outlet Baru"></div>
-    <div><button type="button" class="btn" id="addOutletBtn" style="margin:0">+ Tambah Outlet</button></div>
-  </div>
-  <div id="outletList" style="margin-top:8px"></div>
 </div>
 
-<div class="card">
-  <div class="adminhead">📱 Aktivasi Perangkat & Reset</div>
-  <p class="note">Jika HP ini ingin dipindahtangankan ke karyawan lain atau keluar dari sesi aktivasi, tekan tombol di bawah ini.</p>
-  <button type="button" class="btn secondary" id="resetDeviceSesiBtn" style="margin-bottom:8px">🔓 Lepas Aktivasi HP Ini (Ganti Akun)</button>
-  <button type="button" class="btn danger" id="resetBtn">🗑️ Reset Semua Data Bawaan</button>
+<!-- SUB-TAB 4: BACKUP & RESET -->
+<div class="setting-section hide" data-ssec="backup">
+  <div class="card">
+    <div class="adminhead">💾 Backup & Restore Master (Excel .xls)</div>
+    <p class="note">Unduh cadangan seluruh data parfum, karyawan, dan cabang ke file Excel, atau pulihkan dari file backup.</p>
+    <div class="grid">
+      <button type="button" class="btn secondary" id="exportMasterBtn" style="margin:0">📤 Backup (.xls)</button>
+      <button type="button" class="btn secondary" id="importMasterBtn" style="margin:0">📥 Restore (.xls)</button>
+    </div>
+    <input type="file" id="importMasterInput" accept=".xls,.csv,application/vnd.ms-excel,text/csv" style="display:none">
+  </div>
+
+  <div class="card">
+    <div class="adminhead">📱 Aktivasi Perangkat & Reset</div>
+    <p class="note">Jika HP ini ingin dipindahtangankan ke karyawan lain atau keluar dari sesi aktivasi, tekan tombol di bawah ini.</p>
+    <button type="button" class="btn secondary" id="resetDeviceSesiBtn" style="margin-bottom:8px">🔓 Lepas Aktivasi HP Ini (Ganti Akun)</button>
+    <button type="button" class="btn danger" id="resetBtn">🗑️ Reset Semua Data Bawaan</button>
+  </div>
 </div>
 </section>
 
@@ -2003,8 +2028,8 @@ function getAvg10Days(outlet,cat,name){
   });
   return +(totalUsed/(monthsActive*3)).toFixed(1);
 }
-/* ================== AKTIVASI PERANGKAT 1X + KEYPAD 4 ANGKA PIN (MIRIP ABSENSI) ================== */
-var DEVICE_KEY="auraPosDeviceIdV1",SESI_HP_KEY="auraPosSesiPerangkatV1",selectedLoginOutlet="";
+/* ================== AKTIVASI PERANGKAT 1X + KEYPAD 4 ANGKA PIN + SHORTCUT TES ================== */
+var DEVICE_KEY="auraPosDeviceIdV1",SESI_HP_KEY="auraPosSesiPerangkatV1",selectedLoginOutlet="",adminTestMode=false;
 var pinPadBuffer="",pinPadCallback=null;
 function getDeviceId(){
   var id=localStorage.getItem(DEVICE_KEY);
@@ -2066,6 +2091,9 @@ function updateSessionHeaderLabel(){
   var sw=el("adminOutletSwitch");
   if(session.role==="staff"){
     el("activeSessionLabel").textContent=session.outlet+" · "+(session.staff1||"Karyawan");
+    if(sw)sw.classList.add("hide");
+  }else if(session.role==="admin_branch"){
+    el("activeSessionLabel").textContent="👑 Admin · "+session.outlet;
     if(sw)sw.classList.add("hide");
   }else if(session.role==="view"){
     el("activeSessionLabel").textContent="👁️ "+session.outlet+" (View Only)";
@@ -2148,8 +2176,16 @@ function renderLoginOutlets(){
       return;
     }
   }
+  var isAdminDevice=(sesiHp.tipe==="ADMIN");
+  if(!isAdminDevice)adminTestMode=false;
+  if(el("homeTestShortcutBtn")){
+    el("homeTestShortcutBtn").classList.toggle("hide",!isAdminDevice);
+    el("homeTestShortcutBtn").textContent=adminTestMode?"🧪 Tes: ON":"🧪 Tes";
+    el("homeTestShortcutBtn").style.background=adminTestMode?"#16a34a":"#2c2520";
+    el("homeTestShortcutBtn").style.color=adminTestMode?"#fff":"#f5d08a";
+  }
   if(el("homeAdminBtn")){
-    el("homeAdminBtn").textContent=(sesiHp.tipe==="TES")?"🧪 Akun Tes":((sesiHp.tipe==="ADMIN")?"👑 Admin":"⚙️ Admin");
+    el("homeAdminBtn").textContent=(sesiHp.tipe==="TES")?"🧪 Akun Tes":(isAdminDevice?"👑 Admin":"⚙️ Admin");
   }
   if(el("homeMgmtBtn"))el("homeMgmtBtn").style.display=(sesiHp.tipe==="KARYAWAN")?"none":"inline-block";
 
@@ -2166,7 +2202,7 @@ function renderLoginOutlets(){
         :'<span>'+esc(inisial)+'</span>';
       var staffTag=(sesiHp.tipe==="MANAGEMENT")
         ?'👁️ Ketuk untuk intip cabang (View Only)'
-        :(sesiHp.tipe==="TES"?'🧪 Ketuk untuk uji coba cabang':(isHome?'👤 '+esc(namaPenjaga)+' · Cabang Asal':(penjagaUtama?'👤 Penjaga: '+esc(namaPenjaga):'Ketuk untuk masuk')));
+        :((sesiHp.tipe==="TES"||adminTestMode)?'🧪 Ketuk untuk uji coba transaksi cabang':(isAdminDevice?'👑 Ketuk untuk pantau & koreksi cabang':(isHome?'👤 '+esc(namaPenjaga)+' · Cabang Asal':(penjagaUtama?'👤 Penjaga: '+esc(namaPenjaga):'Ketuk untuk masuk'))));
       return '<button type="button" class="outlet-card-btn '+(isHome?'home-branch':'')+'" data-out="'+esc(o)+'">'+
         '<div class="outlet-card-info">'+
           '<div class="outlet-card-title">🏪 '+esc(o)+'</div>'+
@@ -2181,13 +2217,13 @@ function renderLoginOutlets(){
         selectedLoginOutlet=this.getAttribute("data-out");
         var sHp=getSesiPerangkat();
         if(!sHp){renderLoginOutlets();return;}
-        if(sHp.tipe==="TES"){
+        if(sHp.tipe==="TES"||(sHp.tipe==="ADMIN"&&adminTestMode)){
           startUserSession(selectedLoginOutlet,"staff","🧪 Akun Tes (Simulasi)");
           toast("🧪 Masuk mode tes di "+selectedLoginOutlet,"ok");
           return;
         }
         if(sHp.tipe==="ADMIN"){
-          startUserSession(selectedLoginOutlet,"staff","👑 Admin Pusat");
+          startUserSession(selectedLoginOutlet,"admin_branch","👑 Admin Pusat");
           return;
         }
         if(sHp.tipe==="MANAGEMENT"){
@@ -2255,6 +2291,11 @@ if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
     return true;
   });
 };
+if(el("homeTestShortcutBtn"))el("homeTestShortcutBtn").onclick=function(){
+  adminTestMode=!adminTestMode;
+  renderLoginOutlets();
+  toast(adminTestMode?"🧪 Mode Tes AKTIF! Ketuk cabang mana pun untuk simulasi kasir.":"👑 Kembali ke Mode Admin Normal.","ok");
+};
 function startUserSession(outlet,role,staffLabel){
   session={outlet:outlet,role:role,staff1:staffLabel,staff2:""};
   ensureOutletStock(outlet);
@@ -2262,16 +2303,21 @@ function startUserSession(outlet,role,staffLabel){
   if(el("activationScreen"))el("activationScreen").classList.add("hide");
   el("mainApp").classList.remove("hide");
   var isView=(role==="view");
-  if(el("viewOnlyBanner"))el("viewOnlyBanner").classList.toggle("hide",!isView);
+  if(el("viewOnlyBanner")){
+    el("viewOnlyBanner").textContent="👁️ MODE PANTAU MANAGEMENT (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)";
+    el("viewOnlyBanner").classList.toggle("hide",!isView);
+  }
   if(el("mainApp"))el("mainApp").classList.toggle("view-only-lock",isView);
+  if(el("secKasir"))el("secKasir").classList.toggle("view-only-lock",role==="admin_branch");
   updateSessionHeaderLabel();
   document.querySelectorAll("#navTabs .tab").forEach(function(t){
-    if(t.classList.contains("role-"+role))t.classList.remove("hide");
+    var matchRole=(role==="admin_branch")?(t.classList.contains("role-staff")||t.classList.contains("role-view")):t.classList.contains("role-"+role);
+    if(matchRole)t.classList.remove("hide");
     else t.classList.add("hide");
   });
   var allOpt=document.querySelector("#chartScopeSelect option[value='all']");
-  if(allOpt){allOpt.style.display=(role==="staff"||role==="view")?"none":"block";}
-  if(role==="staff"||role==="view")el("chartScopeSelect").value="outlet";
+  if(allOpt){allOpt.style.display=(role==="staff"||role==="view"||role==="admin_branch")?"none":"block";}
+  if(role==="staff"||role==="view"||role==="admin_branch")el("chartScopeSelect").value="outlet";
   showGlobalSaveBar(role);
   clearDirty();
   var firstTab=(role==="management")?"tMgmt":((role==="admin")?"tKelolaStok":"tKasir");
@@ -5428,6 +5474,16 @@ window._handleAndroidBack=function(){
 };
 window.addEventListener("popstate",window._handleAndroidBack);
 
+document.querySelectorAll("#settingSubTabs .report-tab").forEach(function(btn){
+  btn.onclick=function(){
+    document.querySelectorAll("#settingSubTabs .report-tab").forEach(function(b){b.classList.remove("active");});
+    this.classList.add("active");
+    var st=this.getAttribute("data-stab");
+    document.querySelectorAll("#secSetting .setting-section").forEach(function(sec){
+      sec.classList.toggle("hide",sec.getAttribute("data-ssec")!==st);
+    });
+  };
+});
 pruneOldData();
 renderLoginOutlets();
 renderMinOutletSelect();
