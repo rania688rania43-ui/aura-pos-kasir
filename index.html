@@ -1526,6 +1526,19 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <button type="button" class="btn secondary" id="waCloseBtn" style="margin-top:8px">✅ Selesai, Tutup</button>
 </div></div>
 
+<!-- MODAL KONFIRMASI KELUAR APLIKASI (TOMBOL BACK HP) -->
+<div id="appQuitModal" class="modal-bg hide" style="z-index:210">
+  <div class="modal-box" style="max-width:340px;text-align:center;border-radius:18px">
+    <div style="font-size:34px;margin-bottom:6px">🚪</div>
+    <div class="adminhead" style="font-size:17px;color:#2c2520">Keluar dari Aplikasi?</div>
+    <p class="note" style="margin-top:4px">Apakah Anda yakin ingin keluar dari aplikasi <strong>AURA PERFUME</strong>?</p>
+    <div class="grid" style="margin-top:14px">
+      <button type="button" class="btn secondary" id="appQuitCancelBtn" style="margin:0">Batal</button>
+      <button type="button" class="btn danger" id="appQuitConfirmBtn" style="margin:0">Ya, Keluar</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -5297,6 +5310,69 @@ if(el("resetDeviceSesiBtn"))el("resetDeviceSesiBtn").onclick=function(){
       toast("🔓 Aktivasi perangkat dilepas.","ok");
     });
 };
+/* ================== TOMBOL BACK ASLI HP ANDROID + POP-UP KONFIRMASI KELUAR ================== */
+var allowAppExit=false;
+try{history.pushState({auraApp:1},"");}catch(e){}
+if(el("appQuitCancelBtn"))el("appQuitCancelBtn").onclick=function(){
+  el("appQuitModal").classList.add("hide");
+  try{history.pushState({auraApp:1},"");}catch(e){}
+};
+if(el("appQuitConfirmBtn"))el("appQuitConfirmBtn").onclick=function(){
+  allowAppExit=true;
+  el("appQuitModal").classList.add("hide");
+  try{window.close();}catch(e){}
+  history.go(-2);
+};
+window.addEventListener("popstate",function(){
+  if(allowAppExit)return;
+  if(el("appQuitModal")&&!el("appQuitModal").classList.contains("hide")){
+    el("appQuitModal").classList.add("hide");
+    try{history.pushState({auraApp:1},"");}catch(e){}
+    return;
+  }
+  var modals=["pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  for(var i=0;i<modals.length;i++){
+    var m=el(modals[i]);
+    if(m&&!m.classList.contains("hide")){
+      m.classList.add("hide");
+      if(modals[i]==="pinPadModal")closePinPadModal();
+      try{history.pushState({auraApp:1},"");}catch(e){}
+      return;
+    }
+  }
+  if(session){
+    if(currentTabId==="tKelolaStok"&&activeKsSub==="secAudit"&&el("auditDetailCard").style.display==="block"){
+      el("auditDetailCard").style.display="none";updateTopBackBtn();
+      try{history.pushState({auraApp:1},"");}catch(e){}
+      return;
+    }
+    if(currentTabId==="tKelolaStok"&&activeKsSub){
+      closeKsSub();
+      try{history.pushState({auraApp:1},"");}catch(e){}
+      return;
+    }
+    if(currentTabId==="tMgmt"&&!el("mgmtDetailView").classList.contains("hide")){
+      el("mgmtDetailView").classList.add("hide");
+      el("mgmtListView").classList.remove("hide");
+      updateTopBackBtn();
+      try{history.pushState({auraApp:1},"");}catch(e){}
+      return;
+    }
+    var home=getHomeTab();
+    if(currentTabId!==home){
+      setTab(home);
+      try{history.pushState({auraApp:1},"");}catch(e){}
+      return;
+    }
+    if(hasUnsavedChanges){el("exitModal").classList.remove("hide");}
+    else{performLogout();}
+    try{history.pushState({auraApp:1},"");}catch(e){}
+    return;
+  }
+  if(el("appQuitModal"))el("appQuitModal").classList.remove("hide");
+  try{history.pushState({auraApp:1},"");}catch(e){}
+});
+
 pruneOldData();
 renderLoginOutlets();
 renderMinOutletSelect();
