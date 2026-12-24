@@ -175,16 +175,20 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .outlet-card-btn.home-branch{background:#f3e5d8;border-color:#8c6239;border-width:2px}
 .outlet-card-info{flex:1;min-width:0}
 .outlet-card-title{font-size:17px;font-weight:900;color:#2c2520;line-height:1.25}
-.outlet-card-addr{font-size:12.5px;font-weight:500;color:#64748b;margin-top:6px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.outlet-card-staff{font-size:12px;font-weight:800;color:#8c6239;margin-top:8px}
+.outlet-card-addr{font-size:12.5px;font-weight:500;color:#64748b;margin-top:6px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.outlet-avatar-wrap{display:flex;flex-direction:column;align-items:center;width:74px;flex-shrink:0}
 .outlet-avatar-circle{
-  width:64px;height:64px;border-radius:50%;flex-shrink:0;
+  width:64px;height:64px;border-radius:50%;
   background:#f3e5d8;border:2px solid #8c6239;color:#8c6239;
   display:flex;align-items:center;justify-content:center;
   font-size:24px;font-weight:900;overflow:hidden;
   box-shadow:0 3px 10px rgba(140,98,57,.16);
 }
 .outlet-avatar-circle img{width:100%;height:100%;object-fit:cover}
+.outlet-avatar-name{
+  font-size:10.5px;font-weight:800;color:#8c6239;margin-top:5px;
+  text-align:center;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .btn-admin-gold{
   flex:1;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32);
   border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;
@@ -1568,6 +1572,16 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <button type="button" class="btn secondary" id="waCloseBtn" style="margin-top:8px">✅ Selesai, Tutup</button>
 </div></div>
 
+<!-- MODAL FOTO PROFIL PENJAGA BESAR -->
+<div id="staffPhotoModal" class="modal-bg hide" style="z-index:195">
+  <div class="modal-box" style="max-width:320px;text-align:center;border-radius:20px">
+    <div id="spPhotoBox" class="outlet-avatar-circle" style="width:170px;height:170px;margin:0 auto 12px;font-size:64px;border-width:3px">👤</div>
+    <div id="spNameText" style="font-size:18px;font-weight:900;color:#2c2520">Nama Karyawan</div>
+    <div id="spBranchText" class="small" style="color:#8c6239;font-weight:700;margin-top:4px">Cabang</div>
+    <button type="button" class="btn secondary" id="spCloseBtn" style="margin-top:14px">Tutup</button>
+  </div>
+</div>
+
 <!-- MODAL KONFIRMASI KELUAR APLIKASI (TOMBOL BACK HP) -->
 <div id="appQuitModal" class="modal-bg hide" style="z-index:210">
   <div class="modal-box" style="max-width:340px;text-align:center;border-radius:18px">
@@ -2207,18 +2221,32 @@ function renderLoginOutlets(){
       var avatarHtml=(penjagaUtama&&penjagaUtama.fotoProfil)
         ?'<img src="'+esc(penjagaUtama.fotoProfil)+'" alt="">'
         :'<span>'+esc(inisial)+'</span>';
-      var staffTag=(sesiHp.tipe==="MANAGEMENT")
-        ?'👁️ Ketuk untuk intip cabang (View Only)'
-        :((sesiHp.tipe==="TES"||adminTestMode)?'🧪 Ketuk untuk uji coba transaksi cabang':(isAdminDevice?'👑 Ketuk untuk pantau & koreksi cabang':(isHome?'👤 '+esc(namaPenjaga)+' · Cabang Asal':(penjagaUtama?'👤 Penjaga: '+esc(namaPenjaga):'Ketuk untuk masuk'))));
-      return '<button type="button" class="outlet-card-btn '+(isHome?'home-branch':'')+'" data-out="'+esc(o)+'">'+
+      var shortName=penjagaUtama?esc(penjagaUtama.name):"-";
+      return '<div class="outlet-card-btn '+(isHome?'home-branch':'')+'" data-out="'+esc(o)+'">'+
         '<div class="outlet-card-info">'+
           '<div class="outlet-card-title">🏪 '+esc(o)+'</div>'+
           '<div class="outlet-card-addr">📍 '+esc(addr)+'</div>'+
-          '<div class="outlet-card-staff">'+staffTag+'</div>'+
         '</div>'+
-        '<div class="outlet-avatar-circle">'+avatarHtml+'</div>'+
-      '</button>';
+        '<div class="outlet-avatar-wrap" data-out="'+esc(o)+'">'+
+          '<div class="outlet-avatar-circle">'+avatarHtml+'</div>'+
+          '<div class="outlet-avatar-name">'+shortName+'</div>'+
+        '</div>'+
+      '</div>';
     }).join("");
+    if(el("spCloseBtn"))el("spCloseBtn").onclick=function(){el("staffPhotoModal").classList.add("hide");};
+    document.querySelectorAll("#loginOutletCards .outlet-avatar-wrap").forEach(function(av){
+      av.onclick=function(e){
+        e.stopPropagation();
+        var o=this.getAttribute("data-out");
+        var kry=(data.employees||[]).find(function(k){return k.status!=="resign"&&k.outlet===o;});
+        var nm=kry?kry.name:"Belum ada penjaga";
+        var ini=kry?String(kry.name||"A").trim().slice(0,1).toUpperCase():"👤";
+        el("spPhotoBox").innerHTML=(kry&&kry.fotoProfil)?'<img src="'+esc(kry.fotoProfil)+'" alt="">':'<span>'+esc(ini)+'</span>';
+        el("spNameText").textContent=nm;
+        el("spBranchText").textContent="🏪 "+o;
+        el("staffPhotoModal").classList.remove("hide");
+      };
+    });
     document.querySelectorAll("#loginOutletCards .outlet-card-btn").forEach(function(btn){
       btn.onclick=function(){
         selectedLoginOutlet=this.getAttribute("data-out");
@@ -5437,7 +5465,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
