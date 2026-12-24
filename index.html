@@ -803,19 +803,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 <div class="card" id="distInputCard">
   <div class="adminhead">➕ Buat Distribusi Baru</div>
-  <p class="note">Pilih kategori, cari item, lalu masukkan jumlah. Klik <strong>Fix Distribusi & Cetak Struk</strong> setelah selesai.</p>
+  <p class="note">Ketik kode atau nama barang apa saja (Parfum, Campuran, Botol, atau Additional), masukkan jumlah, lalu klik <strong>+ Tambah ke Distribusi</strong>.</p>
 
-  <label>Kategori Barang</label>
   <input type="hidden" id="distCatSelect" value="perfumes">
-  <div class="cat-pill-grid" id="distCatPills">
-    <button type="button" class="cat-pill-btn active" data-cat="perfumes">🧴 Parfum (ml)</button>
-    <button type="button" class="cat-pill-btn" data-cat="mixes">💧 Campuran (ml)</button>
-    <button type="button" class="cat-pill-btn" data-cat="purchases">🍶 Botol (pcs)</button>
-    <button type="button" class="cat-pill-btn" data-cat="additionals">📦 Additional (pcs)</button>
-  </div>
 
-  <label>Cari Kode / Nama Item</label>
-  <input id="distSearchInput" placeholder="Ketik kode atau nama barang...">
+  <label>Cari Kode / Nama Barang</label>
+  <input id="distSearchInput" placeholder="Ketik kode atau nama barang (contoh: 9110, Etanol, SP 25, Tisu)...">
 
   <label>Pilih Nama Item</label>
   <select id="distItemSelect"></select>
@@ -1026,13 +1019,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
   <div class="grid" style="margin-top:6px">
     <div>
-      <label>Filter Kategori</label>
+      <label>Filter Kelompok</label>
       <select id="stokSysCatFilter">
-        <option value="all">Semua Kategori</option>
-        <option value="perfumes">Bibit Parfum (ml)</option>
-        <option value="mixes">Campuran (ml)</option>
-        <option value="purchases">Botol (pcs)</option>
-        <option value="additionals">Additional (pcs)</option>
+        <option value="all">Semua Kelompok</option>
+        <option value="perfumes">🧴 Parfum (ml)</option>
+        <option value="additional_all">📦 Additional (Campuran, Botol & Ops)</option>
       </select>
     </div>
     <div>
@@ -3841,15 +3832,11 @@ function renderStokSystem(){
   var q=(el("stokSysSearch").value||"").toLowerCase().trim();
   var items=[];
   if(catF==="all"||catF==="perfumes"){
-    data.perfumes.forEach(function(p){items.push({cat:"Bibit Parfum",catKey:"perfumes",name:p.name,displayName:p.displayName||p.name,qty:cur.perfumes[p.name]||0,unit:"ml"});});
+    data.perfumes.forEach(function(p){items.push({cat:"Parfum",catKey:"perfumes",name:p.name,displayName:p.displayName||p.name,qty:cur.perfumes[p.name]||0,unit:"ml"});});
   }
-  if(catF==="all"||catF==="mixes"){
-    data.mixes.forEach(function(m){items.push({cat:"Campuran",catKey:"mixes",name:m.name,displayName:m.displayName||m.name,qty:cur.mixes[m.name]||0,unit:"ml"});});
-  }
-  if(catF==="all"||catF==="purchases"){
-    data.purchases.forEach(function(b){if(b.price>0)items.push({cat:"Botol",catKey:"purchases",name:b.name,displayName:b.displayName||b.name,qty:cur.purchases[b.name]||0,unit:"pcs"});});
-  }
-  if(catF==="all"||catF==="additionals"){
+  if(catF==="all"||catF==="additional_all"){
+    data.mixes.forEach(function(m){items.push({cat:"Additional (Campuran)",catKey:"mixes",name:m.name,displayName:m.displayName||m.name,qty:cur.mixes[m.name]||0,unit:"ml"});});
+    data.purchases.forEach(function(b){if(b.price>0)items.push({cat:"Additional (Botol)",catKey:"purchases",name:b.name,displayName:b.displayName||b.name,qty:cur.purchases[b.name]||0,unit:"pcs"});});
     (data.additionals||[]).forEach(function(a){items.push({cat:"Additional",catKey:"additionals",name:a.name,displayName:a.displayName||a.name,qty:cur.additionals[a.name]||0,unit:"pcs"});});
   }
   var filtered=items.filter(function(it){
@@ -3893,26 +3880,50 @@ function getSusutRate(cat){
   if(cat==="purchases"||cat==="additionals")return 0;
   return (parseFloat(getAutoCfg().susutDist)||0)/100;
 }
+function getAllUnifiedDistItems(){
+  var all=[];
+  (data.perfumes||[]).forEach(function(x){
+    all.push({cat:"perfumes",grp:"Parfum",name:x.name,code:x.code||"",displayName:x.displayName||x.name});
+  });
+  (data.mixes||[]).forEach(function(x){
+    all.push({cat:"mixes",grp:"Additional (Campuran)",name:x.name,code:x.code||"",displayName:x.displayName||x.name});
+  });
+  (data.purchases||[]).forEach(function(x){
+    if(x.price>0)all.push({cat:"purchases",grp:"Additional (Botol)",name:x.name,code:"",displayName:x.displayName||x.name});
+  });
+  (data.additionals||[]).forEach(function(x){
+    all.push({cat:"additionals",grp:"Additional",name:x.name,code:x.code||"",displayName:x.displayName||x.name});
+  });
+  return all;
+}
+function syncDetectedDistCat(){
+  var sel=el("distItemSelect");
+  var opt=sel&&sel.selectedOptions?sel.selectedOptions[0]:null;
+  var detCat=(opt&&opt.getAttribute("data-cat"))?opt.getAttribute("data-cat"):"perfumes";
+  if(el("distCatSelect"))el("distCatSelect").value=detCat;
+  renderDistQtyMenu();
+}
 function renderDistItems(){
-  var cat=el("distCatSelect").value;
   var q=(el("distSearchInput")?el("distSearchInput").value:"").toLowerCase().trim();
-  var list=(data[cat]||[]).filter(function(x){
+  var list=getAllUnifiedDistItems().filter(function(x){
     if(!q)return true;
-    var hay=((x.code||"")+" "+(x.displayName||x.name||"")).toLowerCase();
+    var hay=(x.code+" "+x.displayName+" "+x.name+" "+x.grp).toLowerCase();
     return hay.indexOf(q)>=0;
   });
   if(!list.length){
-    el("distItemSelect").innerHTML='<option value="">Tidak ditemukan</option>';
+    el("distItemSelect").innerHTML='<option value="" data-cat="perfumes">Tidak ditemukan</option>';
   }else{
-    var placeholder=!q?'<option value="">-- Pilih Item --</option>':'';
+    var placeholder=!q?'<option value="" data-cat="perfumes">-- Pilih Barang (Parfum / Additional) --</option>':'';
     el("distItemSelect").innerHTML=placeholder+list.map(function(x){
-      var lbl=(x.code?x.code+" - ":"")+(x.displayName||x.name);
-      return '<option value="'+esc(x.name)+'">'+esc(lbl)+'</option>';
+      var lbl=(x.code?x.code+" - ":"")+x.displayName+" ["+x.grp+"]";
+      return '<option value="'+esc(x.name)+'" data-cat="'+x.cat+'">'+esc(lbl)+'</option>';
     }).join("");
   }
+  syncDetectedDistCat();
   updateDistHargaBeliBox();
 }
 function updateDistHargaBeliBox(){
+  syncDetectedDistCat();
   var cat=el("distCatSelect").value,name=el("distItemSelect").value;
   if(!name){
     el("distHargaBeliBox").classList.add("hide");
@@ -3920,13 +3931,14 @@ function updateDistHargaBeliBox(){
     return;
   }
   var buy=getHargaBeli(cat,name);
+  var grpLbl=(cat==="perfumes")?"Kelompok: Parfum":"Kelompok: Additional";
   el("distHargaBeliBox").classList.remove("hide");
   if(cat==="additionals"){
-    el("distHargaBeliInfo").innerHTML="Kategori Additional: <strong>Rp0</strong> /pcs (Barang operasional gudang)";
+    el("distHargaBeliInfo").innerHTML=grpLbl+" · <strong>Rp0</strong> /pcs (Barang operasional)";
   }else if(cat==="purchases"){
-    el("distHargaBeliInfo").innerHTML="Harga: <strong>"+(buy?fmt(buy):"Rp0")+"</strong> /pcs";
+    el("distHargaBeliInfo").innerHTML=grpLbl+" · Harga: <strong>"+(buy?fmt(buy):"Rp0")+"</strong> /pcs";
   }else{
-    el("distHargaBeliInfo").innerHTML="Harga: <strong>"+(buy?fmt(buy):"Rp0")+"</strong> /ml · Susut "+(getSusutRate(cat)*100)+"%";
+    el("distHargaBeliInfo").innerHTML=grpLbl+" · Harga: <strong>"+(buy?fmt(buy):"Rp0")+"</strong> /ml · Susut "+(getSusutRate(cat)*100)+"%";
   }
   var qty=+el("distQtyInput").value||0;
   if(qty>0){
@@ -3939,18 +3951,11 @@ function updateDistHargaBeliBox(){
     el("distPreviewInfo").textContent="—";
   }
 }
-
-document.querySelectorAll("#distCatPills .cat-pill-btn").forEach(function(btn){
-  btn.onclick=function(){
-    document.querySelectorAll("#distCatPills .cat-pill-btn").forEach(function(b){b.classList.remove("active");});
-    this.classList.add("active");
-    el("distCatSelect").value=this.getAttribute("data-cat");
-    if(el("distSearchInput"))el("distSearchInput").value="";
-    setDistQtyValue("");
-    renderDistQtyMenu();
-    renderDistItems();
-  };
-});
+if(el("distSearchInput"))el("distSearchInput").oninput=renderDistItems;
+el("distItemSelect").onchange=function(){
+  setDistQtyValue("");
+  updateDistHargaBeliBox();
+};
 if(el("distSearchInput"))el("distSearchInput").oninput=renderDistItems;
 el("distItemSelect").onchange=updateDistHargaBeliBox;
 function setDistQtyValue(val){
@@ -4227,10 +4232,12 @@ el("distExportRekapBtn").onclick=function(){
     return d.outlet===session.outlet&&(!from||d.date>=from)&&(!to||d.date<=to);
   });
   if(!list.length){toast("Tidak ada data.","err");return;}
-  var rows=[["OUTLET","TANGGAL","DOKUMEN","KATEGORI","NAMA_ITEM","QTY_IN","QTY_NET","SATUAN","HARGA","NILAI_NORMAL","NILAI_NETTO"]];
+  var rows=[["OUTLET","TANGGAL","DOKUMEN","KELOMPOK","SUB_JENIS","NAMA_ITEM","QTY_IN","QTY_NET","SATUAN","HARGA","NILAI_NORMAL","NILAI_NETTO"]];
   list.forEach(function(d){
     d.items.forEach(function(it){
-      rows.push([d.outlet,d.date,d.doc,it.cat,it.name,it.qtyIn,it.qtyNet,it.unit,it.hargaBeli,it.nilaiNormal,it.nilaiNetto]);
+      var grp=(it.cat==="perfumes")?"Parfum":"Additional";
+      var sub=(it.cat==="perfumes")?"Bibit Parfum":(it.cat==="mixes"?"Campuran":(it.cat==="purchases"?"Botol":"Operasional"));
+      rows.push([d.outlet,d.date,d.doc,grp,sub,it.name,it.qtyIn,it.qtyNet,it.unit,it.hargaBeli,it.nilaiNormal,it.nilaiNetto]);
     });
   });
   downloadXls("RekapDistribusi_"+session.outlet.replace(/\s+/g,"_")+"_"+todayStr()+".xls",rows);
@@ -4774,17 +4781,18 @@ function renderMgmtBelanja(d){
   el("rpBulananTable").innerHTML=mhtml;
 }
 function renderMgmtStok(d){
-  var rows='<tr><th>Outlet</th><th class="right">Nilai Parfum</th><th class="right">Nilai Campuran</th><th class="right">Total</th></tr>';
+  var rows='<tr><th>Outlet</th><th class="right">Nilai Parfum</th><th class="right">Nilai Additional</th><th class="right">Total</th></tr>';
   var grandTotal=0;
   data.outlets.forEach(function(o){
     if(d.scope==="outlet"&&o!==session.outlet)return;
     ensureOutletStock(o);
     var cur=stocks[o].current;
-    var valP=0,valM=0;
+    var valP=0,valAdd=0;
     data.perfumes.forEach(function(p){var q=cur.perfumes[p.name]||0;valP+=q*(p.price||0);});
-    data.mixes.forEach(function(m){var q=cur.mixes[m.name]||0;valM+=q*(m.price||0);});
-    var tot=valP+valM;grandTotal+=tot;
-    rows+='<tr><td>'+esc(o)+'</td><td class="right">'+fmt(valP)+'</td><td class="right">'+fmt(valM)+'</td><td class="right">'+fmt(tot)+'</td></tr>';
+    data.mixes.forEach(function(m){var q=cur.mixes[m.name]||0;valAdd+=q*(m.price||0);});
+    data.purchases.forEach(function(b){if(b.price>0){var q=cur.purchases[b.name]||0;valAdd+=q*(b.price||0);}});
+    var tot=valP+valAdd;grandTotal+=tot;
+    rows+='<tr><td>'+esc(o)+'</td><td class="right">'+fmt(valP)+'</td><td class="right">'+fmt(valAdd)+'</td><td class="right">'+fmt(tot)+'</td></tr>';
   });
   rows+='<tr class="total-row"><td>TOTAL</td><td colspan="2"></td><td class="right">'+fmt(grandTotal)+'</td></tr>';
   el("rpNilaiStokTable").innerHTML=rows;
