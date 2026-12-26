@@ -573,9 +573,9 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="hero" id="loginHero" style="text-align:center">
     <h1 style="text-align:center;width:100%">AURA PERFUME</h1>
     <div class="hero-capsules">
+      <button type="button" class="btn-admin-gold" id="homeKasirBtn" style="background:rgba(255,255,255,.26);border-color:#fff">Kasir</button>
       <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Management</button>
       <button type="button" class="btn-admin-gold" id="homeAdminBtn">Admin</button>
-      <button type="button" class="btn-admin-gold" id="homeTestShortcutBtn">💼 Kasir</button>
     </div>
   </div>
 
@@ -624,10 +624,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <button type="button" class="btn-shift-mini hide" id="changeShiftBtn" title="Ganti Penjaga">🔄 Jaga</button>
   </div>
   <div class="topbar-right">
+    <button type="button" class="btn-shift-mini hide" id="adminBranchEditBtn" style="background:#f8fafc;color:#475569;border-color:#cbd5e1;padding:5px 9px;font-size:11.5px">✏️ Edit: OFF</button>
     <button type="button" class="btn-save-mini hide" id="globalSaveBtn">💾 Simpan</button>
   </div>
 </div>
-<div id="viewOnlyBanner" class="view-only-banner hide">👁️ MODE PANTAU MANAGEMENT (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)</div>
+<div id="viewOnlyBanner" class="view-only-banner hide">👁️ MODE PANTAU (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)</div>
 
 <div class="tabs" id="navTabs">
 <button type="button" class="tab role-staff role-view active" id="tKasir">Kasir</button>
@@ -2444,8 +2445,8 @@ function getAvg10Days(outlet,cat,name){
   });
   return +(totalUsed/(monthsActive*3)).toFixed(1);
 }
-/* ================== AKTIVASI PERANGKAT 1X + KEYPAD 4 ANGKA PIN + SHORTCUT TES ================== */
-var DEVICE_KEY="auraPosDeviceIdV1",SESI_HP_KEY="auraPosSesiPerangkatV1",selectedLoginOutlet="",adminTestMode=false;
+/* ================== AKTIVASI PERANGKAT 1X + KEYPAD 4 ANGKA PIN ================== */
+var DEVICE_KEY="auraPosDeviceIdV1",SESI_HP_KEY="auraPosSesiPerangkatV1",selectedLoginOutlet="",adminBranchEditMode=false;
 var pinPadBuffer="",pinPadCallback=null;
 function getDeviceId(){
   var id=localStorage.getItem(DEVICE_KEY);
@@ -2509,7 +2510,7 @@ function updateSessionHeaderLabel(){
     el("activeSessionLabel").textContent=session.outlet+" · "+(session.staff1||"Karyawan");
     if(sw)sw.classList.add("hide");
   }else if(session.role==="admin_branch"){
-    el("activeSessionLabel").textContent="👑 Admin · "+session.outlet;
+    el("activeSessionLabel").textContent=(adminBranchEditMode?"👑 Admin (Edit) · ":"👁️ Admin · ")+session.outlet;
     if(sw)sw.classList.add("hide");
   }else if(session.role==="view"){
     el("activeSessionLabel").textContent="👁️ "+session.outlet+" (View Only)";
@@ -2540,12 +2541,6 @@ if(el("adminOutletSwitch"))el("adminOutletSwitch").onchange=function(){
 async function verifikasiAktivasiPerangkat(pinMasuk){
   var pinClean=String(pinMasuk).trim();
   var devId=getDeviceId();
-  if(pinClean==="0000"){
-    setSesiPerangkat({tipe:"TES",nama:"Akun Tes"});
-    renderLoginOutlets();
-    toast("🧪 Mode Akun Tes aktif (PIN 0000)!","ok");
-    return true;
-  }
   if(pinClean===String(data.shop.devPass||"9999")){
     setSesiPerangkat({tipe:"ADMIN",nama:"Admin Utama"});
     renderLoginOutlets();
@@ -2592,18 +2587,9 @@ function renderLoginOutlets(){
       return;
     }
   }
-  var isAdminDevice=(sesiHp.tipe==="ADMIN");
-  if(!isAdminDevice)adminTestMode=false;
-  if(el("homeTestShortcutBtn")){
-    el("homeTestShortcutBtn").classList.remove("hide");
-    el("homeTestShortcutBtn").textContent=adminTestMode?"💼 Kasir: ON":"💼 Kasir";
-    el("homeTestShortcutBtn").style.background=adminTestMode?"#16a34a":"rgba(255,255,255,.14)";
-    el("homeTestShortcutBtn").style.color="#fff";
-  }
-  if(el("homeAdminBtn")){
-    el("homeAdminBtn").textContent=(sesiHp.tipe==="TES")?"🧪 Akun Tes":"Admin";
-  }
-  if(el("homeMgmtBtn"))el("homeMgmtBtn").style.display="inline-block";
+  if(el("homeAdminBtn"))el("homeAdminBtn").textContent="Admin";
+  if(el("homeMgmtBtn"))el("homeMgmtBtn").textContent="Management";
+  if(el("homeKasirBtn"))el("homeKasirBtn").textContent="Kasir";
 
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
@@ -2678,34 +2664,29 @@ function renderLoginOutlets(){
         selectedLoginOutlet=this.getAttribute("data-out");
         var sHp=getSesiPerangkat();
         if(!sHp){renderLoginOutlets();return;}
-        if(sHp.tipe==="TES"||(sHp.tipe==="ADMIN"&&adminTestMode)){
-          startUserSession(selectedLoginOutlet,"staff","👑 Admin (Kasir)");
-          toast("💼 Masuk mode kasir di "+selectedLoginOutlet,"ok");
-          return;
-        }
         if(sHp.tipe==="ADMIN"){
+          adminBranchEditMode=false;
           startUserSession(selectedLoginOutlet,"admin_branch","👑 Admin Pusat");
           return;
         }
-        if(sHp.tipe==="MANAGEMENT"){
-          startUserSession(selectedLoginOutlet,"view","Management (View Only)");
-          return;
+        if(sHp.tipe==="KARYAWAN"){
+          var kry=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===String(sHp.pin||"").trim()&&k.status!=="resign";});
+          if(!kry){setSesiPerangkat(null);renderLoginOutlets();toast("⛔ Sesi tidak valid.","err");return;}
+          if(kry.outlet===selectedLoginOutlet){
+            startUserSession(selectedLoginOutlet,"staff",kry.name);
+            toast("✅ Selamat bertugas, "+kry.name,"ok");
+            return;
+          }
         }
-        var kry=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===String(sHp.pin||"").trim()&&k.status!=="resign";});
-        if(!kry){setSesiPerangkat(null);renderLoginOutlets();toast("⛔ Sesi tidak valid.","err");return;}
-        if(kry.outlet===selectedLoginOutlet){
-          startUserSession(selectedLoginOutlet,"staff",kry.name);
-          toast("✅ Selamat bertugas, "+kry.name,"ok");
-          return;
-        }
-        openPinPadModal("🏪 "+selectedLoginOutlet,"Ketuk 4 angka PIN Pribadi Anda",function(pin){
-          if(pin==="0000"){
-            startUserSession(selectedLoginOutlet,"staff","🧪 Akun Tes (Simulasi)");
+        openPinPadModal("🏪 "+selectedLoginOutlet,"Ketuk 4 angka PIN (Karyawan / Management)",function(pin){
+          if(pin===String(data.shop.mgmtPass||"2222")){
+            startUserSession(selectedLoginOutlet,"view","Management (View Only)");
+            toast("👁️ Masuk "+selectedLoginOutlet+" (Mode View Only)","ok");
             return true;
           }
           var k2=(data.employees||[]).find(function(x){return String(x.pin||"").trim()===pin&&x.status!=="resign";});
-          if(!k2){toast("❌ PIN Pribadi salah atau akun Resign.","err");return false;}
-          var lbl=(k2.outlet==="BACKUP")?(k2.name+" [Pengganti]"):(k2.name+" [Bantuan "+k2.outlet+"]");
+          if(!k2){toast("❌ PIN tidak dikenal atau akun Resign.","err");return false;}
+          var lbl=(k2.outlet===selectedLoginOutlet)?k2.name:((k2.outlet==="BACKUP")?(k2.name+" [Pengganti]"):(k2.name+" [Bantuan "+k2.outlet+"]"));
           startUserSession(selectedLoginOutlet,"staff",lbl);
           toast("✅ Selamat bertugas, "+lbl,"ok");
           return true;
@@ -2716,7 +2697,7 @@ function renderLoginOutlets(){
 }
 
 if(el("openActivationPinBtn"))el("openActivationPinBtn").onclick=function(){
-  openPinPadModal("🔐 AKTIVASI PERANGKAT","Ketuk 4 angka PIN Anda (PIN Tes: 0000)",verifikasiAktivasiPerangkat);
+  openPinPadModal("🔐 AKTIVASI PERANGKAT","Ketuk 4 angka PIN Pribadi Anda (1× Saja)",verifikasiAktivasiPerangkat);
 };
 if(el("syncBeforeActBtn"))el("syncBeforeActBtn").onclick=async function(){
   this.disabled=true;this.textContent="⏳ Menyegarkan Data...";
@@ -2724,11 +2705,9 @@ if(el("syncBeforeActBtn"))el("syncBeforeActBtn").onclick=async function(){
   this.disabled=false;this.textContent="🔄 Segarkan Data dari Server";
   toast("✅ Data diperbarui dari server.","ok");
 };
-if(el("homeSyncBtn"))el("homeSyncBtn").onclick=async function(){
-  this.disabled=true;this.textContent="⏳";
-  await pullCloudData();
-  this.disabled=false;this.textContent="🔄 Data";
-  toast("✅ Data cabang & karyawan diperbarui.","ok");
+if(el("homeKasirBtn"))el("homeKasirBtn").onclick=function(){
+  renderLoginOutlets();
+  if(el("loginOutletCards"))el("loginOutletCards").scrollIntoView({behavior:"smooth"});
 };
 if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
   var sHp=getSesiPerangkat();
@@ -2740,12 +2719,38 @@ if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
   if(!sHp||(sHp.tipe!=="MANAGEMENT"&&sHp.tipe!=="ADMIN")){toast("⛔ Khusus Management / Admin.","err");return;}
   startUserSession(data.outlets[0]||"1. Kampung Utan","management","");
 };
-if(el("homeTestShortcutBtn"))el("homeTestShortcutBtn").onclick=function(){
-  var sHp=getSesiPerangkat();
-  if(!sHp||sHp.tipe!=="ADMIN"){toast("⛔ Khusus Admin Pusat.","err");return;}
-  adminTestMode=!adminTestMode;
-  renderLoginOutlets();
-  toast(adminTestMode?"💼 Mode Kasir AKTIF! Ketuk cabang untuk transaksi.":"👑 Kembali ke Mode Pantau Admin.","ok");
+function refreshAdminBranchEditState(){
+  if(!session)return;
+  var isAdminBr=(session.role==="admin_branch");
+  var editBtn=el("adminBranchEditBtn");
+  if(editBtn){
+    editBtn.classList.toggle("hide",!isAdminBr);
+    editBtn.textContent=adminBranchEditMode?"✏️ Edit: ON":"✏️ Edit: OFF";
+    editBtn.style.background=adminBranchEditMode?"#16a34a":"#f8fafc";
+    editBtn.style.color=adminBranchEditMode?"#fff":"#475569";
+    editBtn.style.borderColor=adminBranchEditMode?"#16a34a":"#cbd5e1";
+  }
+  var lockAll=(session.role==="view")||(isAdminBr&&!adminBranchEditMode);
+  if(el("viewOnlyBanner")){
+    if(session.role==="view"){
+      el("viewOnlyBanner").textContent="👁️ MODE PANTAU MANAGEMENT (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)";
+      el("viewOnlyBanner").classList.remove("hide");
+    }else if(isAdminBr&&!adminBranchEditMode){
+      el("viewOnlyBanner").textContent="👁️ MODE PANTAU ADMIN (Ketuk '✏️ Edit: OFF' di pojok kanan atas untuk mengedit)";
+      el("viewOnlyBanner").classList.remove("hide");
+    }else{
+      el("viewOnlyBanner").classList.add("hide");
+    }
+  }
+  if(el("mainApp"))el("mainApp").classList.toggle("view-only-lock",lockAll);
+  if(el("secKasir"))el("secKasir").classList.remove("view-only-lock");
+  updateSessionHeaderLabel();
+}
+if(el("adminBranchEditBtn"))el("adminBranchEditBtn").onclick=function(){
+  if(!session||session.role!=="admin_branch")return;
+  adminBranchEditMode=!adminBranchEditMode;
+  refreshAdminBranchEditState();
+  toast(adminBranchEditMode?"✏️ Mode Edit Admin AKTIF! Semua aksi tercatat atas nama Admin Pusat.":"👁️ Mode Edit dimatikan (Kembali View Only).","ok");
 };
 function startUserSession(outlet,role,staffLabel){
   session={outlet:outlet,role:role,staff1:staffLabel,staff2:""};
@@ -2753,14 +2758,7 @@ function startUserSession(outlet,role,staffLabel){
   el("loginScreen").classList.add("hide");
   if(el("activationScreen"))el("activationScreen").classList.add("hide");
   el("mainApp").classList.remove("hide");
-  var isView=(role==="view");
-  if(el("viewOnlyBanner")){
-    el("viewOnlyBanner").textContent="👁️ MODE PANTAU MANAGEMENT (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)";
-    el("viewOnlyBanner").classList.toggle("hide",!isView);
-  }
-  if(el("mainApp"))el("mainApp").classList.toggle("view-only-lock",isView);
-  if(el("secKasir"))el("secKasir").classList.toggle("view-only-lock",role==="admin_branch");
-  updateSessionHeaderLabel();
+  refreshAdminBranchEditState();
   document.querySelectorAll("#navTabs .tab").forEach(function(t){
     var matchRole=(role==="admin_branch")?(t.classList.contains("role-staff")||t.classList.contains("role-view")):t.classList.contains("role-"+role);
     if(matchRole)t.classList.remove("hide");
@@ -3840,7 +3838,7 @@ function renderReport(){
         var detail=(ex.employee?("👤 "+esc(ex.employee)+(ex.note?" · "+esc(ex.note):"")):(ex.note?esc(ex.note):""));
         var pendExp=delReqs.some(function(r){return r.type==="expense"&&r.targetId===ex.id&&r.status==="pending";});
         var actBtn="";
-        if(session.role==="admin"){
+    if(session.role==="admin"||(session.role==="admin_branch"&&adminBranchEditMode)){
           actBtn='<button type="button" onclick="window._delExpense(\''+ex.id+'\')" class="btn danger sm" style="margin:0">Hapus</button>';
         }else if(isStaffLocked){
           if(pendExp){
@@ -3890,7 +3888,7 @@ window._reprint=function(id){
 };
 window._editSale=function(id){
   var trx=sales.find(function(s){return s.id===id;});
-  if(!trx||session.role!=="admin")return;
+  if(!trx||(session.role!=="admin"&&!(session.role==="admin_branch"&&adminBranchEditMode)))return;
   modal("Edit Penjualan "+trx.id,
     '<label>Tanggal Transaksi</label><input type="date" id="mSaleDate" value="'+trx.date+'">'+
     '<label>Metode Bayar</label><select id="mSaleMethod"><option value="Tunai"'+(trx.method==="Tunai"?" selected":"")+'>Tunai</option><option value="QRIS"'+(trx.method==="QRIS"?" selected":"")+'>QRIS</option><option value="Transfer"'+(trx.method==="Transfer"?" selected":"")+'>Transfer</option></select>'+
@@ -3904,7 +3902,7 @@ window._editSale=function(id){
 };
 window._devDelSale=function(id){
   var idx=sales.findIndex(function(s){return s.id===id;});
-  if(idx<0||session.role!=="admin")return;
+  if(idx<0||(session.role!=="admin"&&!(session.role==="admin_branch"&&adminBranchEditMode)))return;
   var trx=sales[idx];
   modal("Hapus Nota "+trx.id,
     '<p class="note">Hapus transaksi <strong>'+trx.id+' ('+fmt(trx.total)+')</strong> dan kembalikan stok?</p>',
@@ -4546,11 +4544,11 @@ el("distFixBtn").onclick=async function(){
   var date=el("distDateInput").value||todayStr();
   var doc=el("distDocInput").value.trim()||("Distribusi "+date);
   var now=new Date();
-  var totalN=0,totalNet=0,extraCount=0;
-  itemsToSave.forEach(function(x){
-    totalN+=x.nilaiNormal;totalNet+=x.nilaiNetto;
-    if(x.fromOrder===false)extraCount++;
-  });
+  var draft={
+    id:"AUD-"+now.getTime().toString().slice(-6),
+    outlet:session.outlet,staff:getActiveStaffLabel(),createdAt:nowTime(),date:todayStr(),
+    status:"draft",items:items
+  };
   var dist={
     id:"DIST-"+now.getTime().toString().slice(-6),
     outlet:session.outlet,staff:getActiveStaffLabel(),
@@ -4874,7 +4872,7 @@ function renderAuditHistoryNew(){
     var st=s.stats||{lose:0,gain:0,same:0,total:s.items.length};
     return '<div class="audit-session-card" data-id="'+s.id+'">'+
       '<div class="as-head"><div class="as-id">'+s.id+'</div><span class="badge ok">Final</span></div>'+
-      '<div class="as-meta">📅 '+s.date+' · '+s.createdAt+' · '+st.total+' item</div>'+
+      '<div class="as-meta">📅 '+s.date+' · '+s.createdAt+(s.staff?' · 👤 '+esc(s.staff):'')+' · '+st.total+' item</div>'+
       '<div class="as-stat"><span style="color:#16a34a">✅ '+st.same+' sesuai</span><span style="color:#dc2626">❌ '+st.lose+' lose</span><span style="color:#0284c7">➕ '+st.gain+' lebih</span></div></div>';
   }).join("");
   document.querySelectorAll(".audit-session-card").forEach(function(c){
