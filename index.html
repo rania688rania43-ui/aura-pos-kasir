@@ -573,7 +573,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="hero" id="loginHero" style="text-align:center">
     <h1 style="text-align:center;width:100%">AURA PERFUME</h1>
     <div class="hero-capsules">
-      <button type="button" class="btn-admin-gold" id="homeKasirBtn" style="background:rgba(255,255,255,.26);border-color:#fff">Kasir</button>
       <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Management</button>
       <button type="button" class="btn-admin-gold" id="homeAdminBtn">Admin</button>
     </div>
@@ -2589,8 +2588,6 @@ function renderLoginOutlets(){
   }
   if(el("homeAdminBtn"))el("homeAdminBtn").textContent="Admin";
   if(el("homeMgmtBtn"))el("homeMgmtBtn").textContent="Management";
-  if(el("homeKasirBtn"))el("homeKasirBtn").textContent="Kasir";
-
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
       var isHome=(krySesi&&krySesi.outlet===o);
@@ -2704,10 +2701,6 @@ if(el("syncBeforeActBtn"))el("syncBeforeActBtn").onclick=async function(){
   await pullCloudData();
   this.disabled=false;this.textContent="🔄 Segarkan Data dari Server";
   toast("✅ Data diperbarui dari server.","ok");
-};
-if(el("homeKasirBtn"))el("homeKasirBtn").onclick=function(){
-  renderLoginOutlets();
-  if(el("loginOutletCards"))el("loginOutletCards").scrollIntoView({behavior:"smooth"});
 };
 if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
   var sHp=getSesiPerangkat();
