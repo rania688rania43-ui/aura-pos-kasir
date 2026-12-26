@@ -106,8 +106,25 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .hide{display:none!important}
 .admin-section{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
 .item{border:1px solid var(--line);border-radius:11px;padding:10px;margin:7px 0;background:#f8fafc;position:relative}
-.item-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.item-actions button{border:0;border-radius:8px;padding:6px 10px;background:#dbeafe;color:#1d4ed8;font-weight:600;font-size:12px;cursor:pointer}
+.item > .row > div:first-child{flex:1;min-width:0;padding-right:6px}
+.item-actions{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;flex-shrink:0}
+.item-actions button{border:0;border-radius:8px;padding:6px 10px;background:#dbeafe;color:#1d4ed8;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+.dist-pick-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 12px;border:1.5px solid #e2e8f0;border-radius:12px;margin:6px 0;
+  background:#fff;cursor:pointer;transition:.12s;
+}
+.dist-pick-row.checked{background:#eff6ff;border-color:#0d6efd}
+.dist-pick-chk{
+  width:22px;height:22px;border-radius:6px;border:2px solid #94a3b8;
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;
+  color:#fff;flex-shrink:0;background:#fff;
+}
+.dist-pick-row.checked .dist-pick-chk{background:#0d6efd;border-color:#0d6efd}
+.dist-qty-inline{
+  width:84px!important;padding:6px 8px!important;font-size:13.5px!important;
+  font-weight:800;text-align:right;border:1.5px solid #93c5fd!important;border-radius:8px!important;
+}
 .menu-wrap{position:relative;display:inline-block}
 .btn-dots{
   border:1px solid var(--line);background:#fff;border-radius:8px;
@@ -796,50 +813,25 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <span id="distHargaBeliWarnTxt">⚠️ Ada parfum dengan harga 0.</span>
   <button type="button" id="distHargaBeliFixBtn">Perbaiki</button>
 </div>
-<div class="card" id="distInputCard">
-  <div class="adminhead">➕ Buat Distribusi Baru</div>
-  <p class="note">Ketik kode atau nama barang apa saja (Parfum, Campuran, Botol, atau Additional), masukkan jumlah, lalu klik <strong>+ Tambah ke Distribusi</strong>.</p>
-
-  <input type="hidden" id="distCatSelect" value="perfumes">
-
-  <label>Cari Kode / Nama Barang</label>
-  <input id="distSearchInput" placeholder="Ketik kode atau nama barang (contoh: 9110, Etanol, SP 25, Tisu)...">
-
-  <label>Pilih Nama Item</label>
-  <select id="distItemSelect"></select>
-
-  <div id="distHargaBeliBox" class="hide" style="margin-top:6px">
-    <div class="small" id="distHargaBeliInfo">Harga: —</div>
-  </div>
-
-  <div class="grid">
-    <div>
-      <label>Jumlah Masuk</label>
-      <div class="cap-wrap" id="distQtyWrap">
-        <div class="cap-input-display empty" id="distQtyDisplay">
-          <span id="distQtyDisplayText">Masukan jumlah</span>
-          <span style="font-size:11px;color:var(--blue)">▼</span>
-        </div>
-        <input type="hidden" id="distQtyInput" value="">
-        <div class="cap-menu hide" id="distQtyMenu"></div>
-      </div>
-    </div>
-    <div><label>Keterangan (Optional)</label><input id="distNoteInput" placeholder="Kiriman Pusat"></div>
-  </div>
-
-  <div class="small" style="margin-top:8px" id="distPreviewInfo">—</div>
-
-  <button type="button" class="btn secondary" id="distAddBtn">+ Tambah ke Distribusi</button>
-</div>
-
 <div class="card" id="distCartCard">
   <div class="row">
-    <div class="adminhead" style="margin:0">📋 Daftar Item Distribusi (<span id="distCartCount">0</span>)</div>
-    <button type="button" class="btn danger sm" id="distClearBtn">Kosongkan</button>
+    <div class="adminhead" style="margin:0">📦 Barang dari Order (<span id="distOrderCount">0</span>)</div>
+    <button type="button" class="btn secondary sm" id="distReloadOrderBtn">🔄 Muat Ulang Order</button>
   </div>
-  <div id="distCartList" style="margin-top:8px"><p class="note">Belum ada item.</p></div>
+  <p class="note">Centang barang yang datang masuk dan sesuaikan jumlahnya.</p>
+  <div id="distOrderList" style="margin-top:6px"><p class="note">Tidak ada barang wajib order.</p></div>
+
+  <div class="admin-section">
+    <div class="row">
+      <div class="adminhead" style="margin:0;color:#b45309">⚠️ Barang di Luar Order (<span id="distExtraCount">0</span>)</div>
+      <button type="button" class="btn sm" id="openDistPickerBtn" style="background:#d97706">+ Tambah di Luar Order</button>
+    </div>
+    <p class="note">Khusus barang yang dipesan di luar daftar order stok minim (tercatat untuk analisa pusat).</p>
+    <div id="distExtraList" style="margin-top:6px"><p class="note">Belum ada tambahan di luar order.</p></div>
+  </div>
 
   <div class="dist-summary">
+    <div class="ds-row"><span>Total Item Masuk</span><strong id="distCartCount">0 item</strong></div>
     <div class="ds-row"><span>Total Belanja (Normal)</span><strong id="distTotalNormal">Rp0</strong></div>
     <div class="ds-row"><span>Total Belanja (Setelah Susut)</span><strong id="distTotalNetto">Rp0</strong></div>
     <div class="ds-row total"><span>Selisih Susut</span><strong id="distTotalSusut">Rp0</strong></div>
@@ -853,6 +845,24 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <button type="button" class="btn" id="distFixBtn" style="margin-top:12px">✅ Fix Distribusi & Cetak Struk</button>
 </div>
 
+<!-- POP-UP PILIH BARANG DI LUAR ORDER (PENCARIAN DI ATAS) -->
+<div id="distPickerModal" class="calc-full-screen hide" style="z-index:165">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="distPickerCloseBtn">←</button>
+    <div class="calc-title">Tambah Barang di Luar Order</div>
+  </div>
+  <div style="padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0">
+    <input id="distPickerSearch" placeholder="🔍 Cari kode atau nama barang..." style="margin-bottom:8px">
+    <div class="grid" id="distPickerTabs">
+      <button type="button" class="cat-pill-btn active" data-pgrp="perfumes">🧴 Parfum</button>
+      <button type="button" class="cat-pill-btn" data-pgrp="additional_all">📦 Additional</button>
+    </div>
+  </div>
+  <div id="distPickerList" style="flex:1;overflow-y:auto;padding:10px 14px"></div>
+  <div class="calc-footer">
+    <button type="button" class="calc-submit-btn" id="distPickerNextBtn">Masukkan ke Daftar (0 item) →</button>
+  </div>
+</div>
 <div class="card">
   <div class="adminhead">📤 Antrian Pengiriman Cloud</div>
   <p class="note">Distribusi yang sudah di-Fix akan dikirim otomatis saat online. Kalau gagal, akan dicoba ulang tiap 2 menit.</p>
@@ -4311,6 +4321,7 @@ function getSusutRate(cat){
   if(cat==="purchases"||cat==="additionals")return 0;
   return (parseFloat(getAutoCfg().susutDist)||0)/100;
 }
+var distOrderDraft=[],distExtraDraft=[],distPickerSelected={},distPickerGrp="perfumes",distLoadedOutlet="";
 function getAllUnifiedDistItems(){
   var all=[];
   (data.perfumes||[]).forEach(function(x){
@@ -4327,139 +4338,183 @@ function getAllUnifiedDistItems(){
   });
   return all;
 }
-function syncDetectedDistCat(){
-  var sel=el("distItemSelect");
-  var opt=sel&&sel.selectedOptions?sel.selectedOptions[0]:null;
-  var detCat=(opt&&opt.getAttribute("data-cat"))?opt.getAttribute("data-cat"):"perfumes";
-  if(el("distCatSelect"))el("distCatSelect").value=detCat;
-  renderDistQtyMenu();
-}
-function renderDistItems(){
-  var q=(el("distSearchInput")?el("distSearchInput").value:"").toLowerCase().trim();
-  var list=getAllUnifiedDistItems().filter(function(x){
-    if(!q)return true;
-    var hay=(x.code+" "+x.displayName+" "+x.name+" "+x.grp).toLowerCase();
-    return hay.indexOf(q)>=0;
-  });
-  if(!list.length){
-    el("distItemSelect").innerHTML='<option value="" data-cat="perfumes">Tidak ditemukan</option>';
-  }else{
-    var placeholder=!q?'<option value="" data-cat="perfumes">-- Pilih Barang (Parfum / Additional) --</option>':'';
-    el("distItemSelect").innerHTML=placeholder+list.map(function(x){
-      var lbl=(x.code?x.code+" - ":"")+x.displayName+" ["+x.grp+"]";
-      return '<option value="'+esc(x.name)+'" data-cat="'+x.cat+'">'+esc(lbl)+'</option>';
-    }).join("");
-  }
-  syncDetectedDistCat();
-  updateDistHargaBeliBox();
-}
-function updateDistHargaBeliBox(){
-  syncDetectedDistCat();
-  var cat=el("distCatSelect").value,name=el("distItemSelect").value;
-  if(!name){
-    el("distHargaBeliBox").classList.add("hide");
-    el("distPreviewInfo").textContent="—";
-    return;
-  }
-  var buy=getHargaBeli(cat,name);
-  var grpLbl=(cat==="perfumes")?"Kelompok: Parfum":"Kelompok: Additional";
-  el("distHargaBeliBox").classList.remove("hide");
-  if(cat==="additionals"){
-    el("distHargaBeliInfo").innerHTML=grpLbl+" · <strong>Rp0</strong> /pcs (Barang operasional)";
-  }else if(cat==="purchases"){
-    el("distHargaBeliInfo").innerHTML=grpLbl+" · Harga: <strong>"+(buy?fmt(buy):"Rp0")+"</strong> /pcs";
-  }else{
-    el("distHargaBeliInfo").innerHTML=grpLbl+" · Harga: <strong>"+(buy?fmt(buy):"Rp0")+"</strong> /ml · Susut "+(getSusutRate(cat)*100)+"%";
-  }
-  var qty=+el("distQtyInput").value||0;
-  if(qty>0){
-    var susut=getSusutRate(cat);
-    var net=qty*(1-susut);
-    var totalN=qty*buy,totalNet=net*buy;
-    var unit=(cat==="purchases"||cat==="additionals")?"pcs":"ml";
-    el("distPreviewInfo").innerHTML="Masuk: <strong>"+qty+" "+unit+"</strong> · Netto: <strong>"+net.toFixed(unit==="ml"?2:0)+" "+unit+"</strong><br>Nilai Normal: <strong>"+fmt(totalN)+"</strong> · Nilai Netto: <strong>"+fmt(totalNet)+"</strong>";
-  }else{
-    el("distPreviewInfo").textContent="—";
-  }
-}
-if(el("distSearchInput"))el("distSearchInput").oninput=renderDistItems;
-el("distItemSelect").onchange=function(){
-  setDistQtyValue("");
-  updateDistHargaBeliBox();
-};
-if(el("distSearchInput"))el("distSearchInput").oninput=renderDistItems;
-el("distItemSelect").onchange=updateDistHargaBeliBox;
-function setDistQtyValue(val){
-  el("distQtyInput").value=val||"";
-  var activeCat=el("distCatSelect")?el("distCatSelect").value:"perfumes";
-  if(val>0){
-    el("distQtyDisplayText").textContent=val+" "+getCatUnit(activeCat);
-    el("distQtyDisplay").classList.remove("empty");
-  }else{
-    el("distQtyDisplayText").textContent="Masukan jumlah";
-    el("distQtyDisplay").classList.add("empty");
-  }
-  updateDistHargaBeliBox();
-}
-el("distQtyDisplay").onclick=function(e){
-  e.stopPropagation();
-  el("distQtyMenu").classList.toggle("hide");
-};
-document.addEventListener("click",function(e){
-  if(!e.target.closest("#distQtyWrap")&&el("distQtyMenu"))el("distQtyMenu").classList.add("hide");
-});
-
-el("distAddBtn").onclick=function(){
+function renderDistItems(forceReload){
   if(!session)return;
-  var cat=el("distCatSelect").value,name=el("distItemSelect").value;
-  var qty=+el("distQtyInput").value||0;
-  var note=el("distNoteInput").value.trim();
-  if(!name){toast("Pilih nama item terlebih dahulu.","err");return;}
-  if(qty<=0){toast("Masukkan jumlah masuk.","err");return;}
-  var buy=getHargaBeli(cat,name);
-  var susut=getSusutRate(cat);
-  var net=qty*(1-susut);
-  var unit=(cat==="purchases"||cat==="additionals")?"pcs":"ml";
-  var totalNormal=qty*buy,totalNetto=net*buy;
-  distCart.push({
-    cat:cat,name:name,qtyIn:qty,qtyNet:+net.toFixed(3),unit:unit,
-    hargaBeli:buy,susut:susut,
-    nilaiNormal:totalNormal,nilaiNetto:totalNetto,note:note
-  });
-  if(el("distSearchInput"))el("distSearchInput").value="";
-  renderDistItems();
-  el("distItemSelect").value="";
-  setDistQtyValue("");
-  el("distNoteInput").value="";
-  updateDistHargaBeliBox();
-  renderDistCart();
-  toast("✅ Item ditambahkan ke distribusi.","ok");
-};
-
-function renderDistCart(){
-  el("distCartCount").textContent=distCart.length;
-  if(!distCart.length){
-    el("distCartList").innerHTML='<p class="note">Belum ada item.</p>';
-    el("distTotalNormal").textContent="Rp0";el("distTotalNetto").textContent="Rp0";el("distTotalSusut").textContent="Rp0";
-    return;
+  if(forceReload||distLoadedOutlet!==session.outlet){
+    distLoadedOutlet=session.outlet;
+    var low=getLowStockItems(session.outlet);
+    distOrderDraft=low.map(function(it){
+      var suggest=Math.max(1,Math.ceil((it.min||0)-(it.qty||0)));
+      if(it.catKey==="perfumes"||it.catKey==="mixes")suggest=Math.max(100,Math.ceil(suggest/50)*50);
+      return {
+        checked:true,cat:it.catKey,name:it.name,displayName:it.displayName||it.name,
+        unit:it.unit,sisa:+it.qty.toFixed(1),min:it.min,qtyIn:suggest,fromOrder:true
+      };
+    });
   }
-  var totN=0,totNet=0;
-  el("distCartList").innerHTML=distCart.map(function(it,i){
-    totN+=it.nilaiNormal;totNet+=it.nilaiNetto;
-    var isAdd=(it.cat==="additionals");
-    var warn=(!isAdd&&it.hargaBeli===0)?'<span class="badge alert">⚠️ Harga 0</span>':(isAdd?'<span class="badge info">Operasional Rp0</span>':'');
-    var subTxt=isAdd?(it.qtyIn+' '+it.unit+' · Rp0'):(it.qtyIn+' → '+it.qtyNet+' '+it.unit+' · @'+fmt(it.hargaBeli));
-    return '<div class="dist-item"><div><div class="di-name">'+esc(it.name)+' '+warn+'</div><div class="di-sub">'+subTxt+(it.note?' · '+esc(it.note):'')+'</div></div><div class="di-qty"><div class="di-val">'+fmt(it.nilaiNetto)+'</div><button type="button" onclick="window._rmDist('+i+')" class="btn danger sm" style="margin-top:4px">Hapus</button></div></div>';
-  }).join("");
-  el("distTotalNormal").textContent=fmt(totN);
-  el("distTotalNetto").textContent=fmt(totNet);
-  el("distTotalSusut").textContent=fmt(totN-totNet);
+  renderDistCart();
 }
-window._rmDist=function(i){distCart.splice(i,1);renderDistCart();};
-el("distClearBtn").onclick=function(){
-  if(!distCart.length)return;
-  modal("Kosongkan Distribusi","<p class='note'>Hapus semua item dari daftar distribusi?</p>",
-    function(){distCart=[];renderDistCart();});
+function updateDistHargaBeliBox(){}
+function calcActiveDistItems(){
+  var active=[];
+  distOrderDraft.forEach(function(it){
+    if(it.checked&&(+it.qtyIn||0)>0){
+      var buy=getHargaBeli(it.cat,it.name);
+      var susut=getSusutRate(it.cat);
+      var qty=+it.qtyIn||0;
+      var net=qty*(1-susut);
+      active.push({
+        cat:it.cat,name:it.name,qtyIn:qty,qtyNet:+net.toFixed(3),unit:it.unit,
+        hargaBeli:buy,susut:susut,nilaiNormal:qty*buy,nilaiNetto:net*buy,
+        note:"Sesuai Order",fromOrder:true
+      });
+    }
+  });
+  distExtraDraft.forEach(function(it){
+    if((+it.qtyIn||0)>0){
+      var buy=getHargaBeli(it.cat,it.name);
+      var susut=getSusutRate(it.cat);
+      var qty=+it.qtyIn||0;
+      var net=qty*(1-susut);
+      active.push({
+        cat:it.cat,name:it.name,qtyIn:qty,qtyNet:+net.toFixed(3),unit:it.unit,
+        hargaBeli:buy,susut:susut,nilaiNormal:qty*buy,nilaiNetto:net*buy,
+        note:"⚠️ Di Luar Order",fromOrder:false
+      });
+    }
+  });
+  return active;
+}
+function recalcDistTotalsOnly(){
+  var active=calcActiveDistItems();
+  var totN=0,totNet=0;
+  active.forEach(function(x){totN+=x.nilaiNormal;totNet+=x.nilaiNetto;});
+  if(el("distCartCount"))el("distCartCount").textContent=active.length+" item";
+  if(el("distTotalNormal"))el("distTotalNormal").textContent=fmt(totN);
+  if(el("distTotalNetto"))el("distTotalNetto").textContent=fmt(totNet);
+  if(el("distTotalSusut"))el("distTotalSusut").textContent=fmt(totN-totNet);
+}
+function renderDistCart(){
+  if(el("distOrderCount"))el("distOrderCount").textContent=distOrderDraft.length;
+  if(el("distExtraCount"))el("distExtraCount").textContent=distExtraDraft.length;
+  if(el("distOrderList")){
+    el("distOrderList").innerHTML=distOrderDraft.map(function(it,idx){
+      return '<div class="dist-pick-row '+(it.checked?'checked':'')+'" style="cursor:default">'+
+        '<div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer" onclick="window._tglDistOrd('+idx+')">'+
+          '<div class="dist-pick-chk">'+(it.checked?'✓':'')+'</div>'+
+          '<div style="min-width:0"><div class="di-name">'+esc(it.displayName)+'</div>'+
+          '<div class="di-sub">Sisa: '+it.sisa+' '+it.unit+' (Min '+it.min+')</div></div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
+          '<input type="number" min="0" step="1" class="dist-qty-inline" value="'+(it.qtyIn||"")+'" placeholder="0" data-oidx="'+idx+'" '+(it.checked?'':'disabled')+'>'+
+          '<span class="small" style="font-weight:700">'+it.unit+'</span>'+
+        '</div>'+
+      '</div>';
+    }).join("")||'<p class="note">✅ Tidak ada barang wajib order (semua stok aman).</p>';
+    document.querySelectorAll("#distOrderList .dist-qty-inline").forEach(function(inp){
+      inp.oninput=function(){
+        var i=+this.getAttribute("data-oidx");
+        distOrderDraft[i].qtyIn=parseFloat(this.value)||0;
+        recalcDistTotalsOnly();
+      };
+    });
+  }
+  if(el("distExtraList")){
+    el("distExtraList").innerHTML=distExtraDraft.map(function(it,idx){
+      return '<div class="dist-pick-row checked" style="cursor:default;background:#fffbeb;border-color:#fcd34d">'+
+        '<div style="flex:1;min-width:0;padding-right:6px">'+
+          '<div class="di-name">'+esc(it.displayName)+' <span class="badge wait">Di Luar Order</span></div>'+
+          '<div class="di-sub">'+(it.cat==="perfumes"?"Parfum":"Additional")+'</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
+          '<input type="number" min="1" step="1" class="dist-qty-inline" value="'+(it.qtyIn||"")+'" placeholder="Qty" data-eidx="'+idx+'">'+
+          '<span class="small" style="font-weight:700">'+it.unit+'</span>'+
+          '<button type="button" onclick="window._rmDistExtra('+idx+')" class="btn danger sm" style="margin:0;padding:5px 8px">✕</button>'+
+        '</div>'+
+      '</div>';
+    }).join("")||'<p class="note">Belum ada tambahan di luar order.</p>';
+    document.querySelectorAll("#distExtraList .dist-qty-inline").forEach(function(inp){
+      inp.oninput=function(){
+        var i=+this.getAttribute("data-eidx");
+        distExtraDraft[i].qtyIn=parseFloat(this.value)||0;
+        recalcDistTotalsOnly();
+      };
+    });
+  }
+  recalcDistTotalsOnly();
+}
+window._tglDistOrd=function(idx){
+  distOrderDraft[idx].checked=!distOrderDraft[idx].checked;
+  renderDistCart();
+};
+window._rmDistExtra=function(idx){
+  distExtraDraft.splice(idx,1);
+  renderDistCart();
+};
+if(el("distReloadOrderBtn"))el("distReloadOrderBtn").onclick=function(){
+  renderDistItems(true);
+  toast("🔄 Daftar barang dari Order diperbarui.","ok");
+};
+function renderDistPickerList(){
+  var q=(el("distPickerSearch")?el("distPickerSearch").value:"").toLowerCase().trim();
+  var all=getAllUnifiedDistItems().filter(function(x){
+    if(distPickerGrp==="perfumes"&&x.cat!=="perfumes")return false;
+    if(distPickerGrp==="additional_all"&&x.cat==="perfumes")return false;
+    if(!q)return true;
+    return (x.code+" "+x.displayName+" "+x.name).toLowerCase().indexOf(q)>=0;
+  });
+  var selCount=Object.keys(distPickerSelected).length;
+  if(el("distPickerNextBtn"))el("distPickerNextBtn").textContent="Masukkan ke Daftar ("+selCount+" item) →";
+  if(!el("distPickerList"))return;
+  el("distPickerList").innerHTML=all.map(function(x){
+    var key=x.cat+"|"+x.name;
+    var isSel=!!distPickerSelected[key];
+    var lbl=(x.code?x.code+" - ":"")+x.displayName;
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-pkey="'+esc(key)+'">'+
+      '<div style="flex:1;min-width:0"><div class="di-name">'+esc(lbl)+'</div><div class="di-sub">'+esc(x.grp)+'</div></div>'+
+      '<div class="dist-pick-chk">'+(isSel?'✓':'')+'</div>'+
+    '</div>';
+  }).join("")||'<p class="note">Tidak ada barang ditemukan.</p>';
+  document.querySelectorAll("#distPickerList .dist-pick-row").forEach(function(row){
+    row.onclick=function(){
+      var k=this.getAttribute("data-pkey");
+      if(distPickerSelected[k])delete distPickerSelected[k];
+      else{
+        var parts=k.split("|");
+        var found=getAllUnifiedDistItems().find(function(u){return u.cat===parts[0]&&u.name===parts.slice(1).join("|");});
+        if(found)distPickerSelected[k]=found;
+      }
+      renderDistPickerList();
+    };
+  });
+}
+if(el("openDistPickerBtn"))el("openDistPickerBtn").onclick=function(){
+  distPickerSelected={};
+  if(el("distPickerSearch"))el("distPickerSearch").value="";
+  el("distPickerModal").classList.remove("hide");
+  renderDistPickerList();
+};
+if(el("distPickerCloseBtn"))el("distPickerCloseBtn").onclick=function(){el("distPickerModal").classList.add("hide");};
+if(el("distPickerSearch"))el("distPickerSearch").oninput=renderDistPickerList;
+document.querySelectorAll("#distPickerTabs .cat-pill-btn").forEach(function(btn){
+  btn.onclick=function(){
+    document.querySelectorAll("#distPickerTabs .cat-pill-btn").forEach(function(b){b.classList.remove("active");});
+    this.classList.add("active");
+    distPickerGrp=this.getAttribute("data-pgrp");
+    renderDistPickerList();
+  };
+});
+if(el("distPickerNextBtn"))el("distPickerNextBtn").onclick=function(){
+  Object.keys(distPickerSelected).forEach(function(k){
+    var u=distPickerSelected[k];
+    var unit=(u.cat==="purchases"||u.cat==="additionals")?"pcs":"ml";
+    var defQty=(unit==="ml")?250:10;
+    if(!distExtraDraft.some(function(x){return x.cat===u.cat&&x.name===u.name;})){
+      distExtraDraft.push({cat:u.cat,name:u.name,displayName:u.displayName,unit:unit,qtyIn:defQty,fromOrder:false});
+    }
+  });
+  el("distPickerModal").classList.add("hide");
+  renderDistCart();
 };
 
 function getHargaBeliZeroList(){
@@ -4481,7 +4536,8 @@ function updateDistHargaBeliWarn(){
 el("distHargaBeliFixBtn").onclick=function(){setTab("tNotif");};
 el("distFixBtn").onclick=async function(){
   if(!session)return;
-  if(!distCart.length){toast("Daftar distribusi masih kosong.","err");return;}
+  var itemsToSave=calcActiveDistItems();
+  if(!itemsToSave.length){toast("Centang minimal 1 barang dan isi jumlahnya terlebih dahulu.","err");return;}
   var zero=getHargaBeliZeroList();
   if(zero.length>0){
     toast("❌ "+zero.length+" parfum harga 0. Lengkapi dulu di Master.","err");
@@ -4490,13 +4546,17 @@ el("distFixBtn").onclick=async function(){
   var date=el("distDateInput").value||todayStr();
   var doc=el("distDocInput").value.trim()||("Distribusi "+date);
   var now=new Date();
-  var totalN=0,totalNet=0;
-  distCart.forEach(function(x){totalN+=x.nilaiNormal;totalNet+=x.nilaiNetto;});
+  var totalN=0,totalNet=0,extraCount=0;
+  itemsToSave.forEach(function(x){
+    totalN+=x.nilaiNormal;totalNet+=x.nilaiNetto;
+    if(x.fromOrder===false)extraCount++;
+  });
   var dist={
     id:"DIST-"+now.getTime().toString().slice(-6),
     outlet:session.outlet,staff:getActiveStaffLabel(),
     date:date,time:nowTime(),doc:doc,
-    items:clone(distCart),
+    items:clone(itemsToSave),
+    extraCount:extraCount,
     totalNormal:totalN,totalNetto:totalNet,
     status:"pending",attempts:0,lastError:""
   };
@@ -4509,10 +4569,10 @@ el("distFixBtn").onclick=async function(){
   saveStocks();
   distHistory.unshift(dist);saveDistHistory();
   distQueue.push(dist);saveDistQueue();
-  distCart=[];el("distDocInput").value="";
-  renderDistCart();renderDistQueue();renderDistHistory();renderDistRekap();
+  distExtraDraft=[];el("distDocInput").value="";
+  renderDistItems(true);renderDistQueue();renderDistHistory();renderDistRekap();
   showReceiptPreview(buildDistReceipt58(dist));
-  toast("✅ Distribusi "+dist.id+" disimpan & struk siap cetak.","ok");
+  toast("✅ Distribusi "+dist.id+" disimpan"+(extraCount>0?" ("+extraCount+" item di luar order)":".") ,"ok");
   trySendDist(dist.id);
 };
 function renderDistQueue(){
@@ -4569,9 +4629,11 @@ function renderDistHistory(){
   el("distHistoryList").innerHTML=list.map(function(d){
     var st=d.status||"pending";
     var badge=st==="sent"?'<span class="badge ok">Terkirim</span>':'<span class="badge wait">Menunggu</span>';
+    var extraCnt=(d.items||[]).filter(function(x){return x.fromOrder===false||String(x.note||"").indexOf("Di Luar Order")>=0;}).length;
+    var extraBadge=extraCnt>0?' <span class="badge wait">⚠️ '+extraCnt+' Di Luar Order</span>':'';
     var hasPending=delReqs.some(function(r){return r.type==="distItem"&&r.targetId===d.id&&r.status==="pending";});
     var pendBadge=hasPending?' <span class="badge alert">⏳ Ajuan Hapus</span>':'';
-    return '<div class="item"><div class="row"><div><strong>'+d.id+' · '+esc(d.doc)+'</strong> '+badge+pendBadge+'<div class="small">📅 '+d.date+' · '+d.items.length+' item'+(d.staff?' · 👤 '+esc(d.staff):'')+'</div><div class="small">Normal: '+fmt(d.totalNormal)+' · Netto: '+fmt(d.totalNetto)+'</div></div><div class="item-actions"><button type="button" onclick="window._printDist(\''+d.id+'\')">🖨️ Struk</button><button type="button" onclick="window._viewDist(\''+d.id+'\')">Detail</button></div></div></div>';
+    return '<div class="item"><div class="row"><div><strong>'+d.id+' · '+esc(d.doc)+'</strong> '+badge+extraBadge+pendBadge+'<div class="small">📅 '+d.date+' · '+d.items.length+' item'+(d.staff?' · 👤 '+esc(d.staff):'')+'</div><div class="small">Normal: '+fmt(d.totalNormal)+' · Netto: '+fmt(d.totalNetto)+'</div></div><div class="item-actions"><button type="button" onclick="window._printDist(\''+d.id+'\')">🖨️ Struk</button><button type="button" onclick="window._viewDist(\''+d.id+'\')">Detail</button></div></div></div>';
   }).join("");
 }
 window._printDist=function(id){
@@ -4663,12 +4725,13 @@ el("distExportRekapBtn").onclick=function(){
     return d.outlet===session.outlet&&(!from||d.date>=from)&&(!to||d.date<=to);
   });
   if(!list.length){toast("Tidak ada data.","err");return;}
-  var rows=[["OUTLET","TANGGAL","DOKUMEN","KELOMPOK","SUB_JENIS","NAMA_ITEM","QTY_IN","QTY_NET","SATUAN","HARGA","NILAI_NORMAL","NILAI_NETTO"]];
+  var rows=[["OUTLET","TANGGAL","DOKUMEN","SUMBER_ORDER","KELOMPOK","SUB_JENIS","NAMA_ITEM","QTY_IN","QTY_NET","SATUAN","HARGA","NILAI_NORMAL","NILAI_NETTO"]];
   list.forEach(function(d){
     d.items.forEach(function(it){
       var grp=(it.cat==="perfumes")?"Parfum":"Additional";
       var sub=(it.cat==="perfumes")?"Bibit Parfum":(it.cat==="mixes"?"Campuran":(it.cat==="purchases"?"Botol":"Operasional"));
-      rows.push([d.outlet,d.date,d.doc,grp,sub,it.name,it.qtyIn,it.qtyNet,it.unit,it.hargaBeli,it.nilaiNormal,it.nilaiNetto]);
+      var src=(it.fromOrder===false||String(it.note||"").indexOf("Di Luar Order")>=0)?"DI LUAR ORDER":"Sesuai Order";
+      rows.push([d.outlet,d.date,d.doc,src,grp,sub,it.name,it.qtyIn,it.qtyNet,it.unit,it.hargaBeli,it.nilaiNormal,it.nilaiNetto]);
     });
   });
   downloadXls("RekapDistribusi_"+session.outlet.replace(/\s+/g,"_")+"_"+todayStr()+".xls",rows);
@@ -5903,7 +5966,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
