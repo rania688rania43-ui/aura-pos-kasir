@@ -1511,18 +1511,14 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 </div></div>
 
-<!-- ============ MODAL PREVIEW STRUK UNIVERSAL BLUETOOTH ============ -->
-<div id="strukModal" class="modal-bg hide"><div class="modal-box">
-<div class="adminhead">🧾 Preview Struk 58mm</div>
+<!-- ============ MODAL STRUK 58MM (1 TOMBOL CETAK UNIVERSAL BLUETOOTH) ============ -->
+<div id="strukModal" class="modal-bg hide"><div class="modal-box" style="max-width:340px">
+<div class="row" style="margin-bottom:8px">
+  <div class="adminhead" style="margin:0">🧾 Struk 58mm</div>
+  <span id="btStatusPill" class="badge alert">🔴 Belum Terhubung</span>
+</div>
 <div class="receipt-preview" id="strukPreview"></div>
-<div class="grid" style="margin-top:10px">
-  <button type="button" class="btn" id="strukBrowserBtn" style="margin:0">🖨️ Print Browser</button>
-  <button type="button" class="btn purple" id="strukRawBtBtn" style="margin:0">📱 RawBT Android</button>
-</div>
-<div class="grid" style="margin-top:8px">
-  <button type="button" class="btn secondary" id="strukBleBtn" style="margin:0">🔵 Direct Bluetooth</button>
-  <button type="button" class="btn secondary" id="strukShareBtn" style="margin:0">📤 App Printer Lain</button>
-</div>
+<button type="button" class="btn" id="strukPrintBtn" style="margin-top:10px;padding:13px;font-size:15px">🖨️ Cetak</button>
 <button type="button" class="btn secondary" id="strukCloseBtn" style="margin-top:8px">Tutup</button>
 </div></div>
 <!-- MODAL KONFIRMASI KELUAR -->
@@ -3080,61 +3076,78 @@ function buildDistReceipt58(d){
   out+="================================\nTOTAL NORMAL: "+fmt(d.totalNormal)+"\nTOTAL NETTO : "+fmt(d.totalNetto)+"\n================================\n  Tanda Terima Gudang / Toko    \n\n\n";
   return out;
 }
-var currentReceiptText="";
-function showReceiptPreview(txt){
-  currentReceiptText=txt;el("strukPreview").textContent=txt;el("strukModal").classList.remove("hide");
+var currentReceiptText="",btSavedName=localStorage.getItem("auraBtPrinterName")||"";
+function updateBtStatusUI(connected,devName){
+  var pill=el("btStatusPill");
+  if(!pill)return;
+  if(connected){
+    pill.className="badge ok";
+    pill.textContent="🟢 Terhubung"+(devName?" ("+devName+")":"");
+  }else{
+    pill.className="badge alert";
+    pill.textContent="🔴 Belum Terhubung";
+  }
 }
+function showReceiptPreview(txt){
+  currentReceiptText=txt;
+  el("strukPreview").textContent=txt;
+  if(window.AndroidBridge&&window.AndroidBridge.checkBtStatus){
+    var st=window.AndroidBridge.checkBtStatus();
+    updateBtStatusUI(st&&st.indexOf("OK:")===0,st?st.replace("OK:",""):"");
+  }else{
+    updateBtStatusUI(!!btSavedName,btSavedName);
+  }
+  el("strukModal").classList.remove("hide");
+}
+window._onAndroidBtResult=function(status,info){
+  if(status==="OK"){
+    btSavedName=info||"WP58D";
+    localStorage.setItem("auraBtPrinterName",btSavedName);
+    updateBtStatusUI(true,btSavedName);
+    toast("✅ Struk dicetak ke "+btSavedName,"ok");
+  }else{
+    updateBtStatusUI(false,"");
+    toast("⚠️ "+info,"warn");
+  }
+};
 el("strukCloseBtn").onclick=function(){el("strukModal").classList.add("hide");};
-el("strukBrowserBtn").onclick=function(){
-  var area=el("printArea");area.textContent=currentReceiptText;area.style.display="block";
-  window.print();setTimeout(function(){area.style.display="none";area.textContent="";},500);
-};
-el("strukRawBtBtn").onclick=function(){
-  try{var b64=btoa(unescape(encodeURIComponent(currentReceiptText)));window.location.href="rawbt:base64,"+b64;}
-  catch(e){toast("Gagal membuka RawBT.","err");}
-};
-el("strukBleBtn").onclick=async function(){
-  if(!navigator.bluetooth){
-    toast("Browser ini belum mendukung Direct Bluetooth. Gunakan Print Browser atau RawBT.","warn");
+el("strukPrintBtn").onclick=async function(){
+  if(!currentReceiptText)return;
+  if(window.AndroidBridge&&window.AndroidBridge.printBluetooth){
+    window.AndroidBridge.printBluetooth(currentReceiptText);
     return;
   }
-  try{
-    toast("🔍 Mencari printer Bluetooth...","warn");
-    var dev=await navigator.bluetooth.requestDevice({
-      acceptAllDevices:true,
-      optionalServices:["000018f0-0000-1000-8000-00805f9b34fb","49535343-fe7d-4ae5-8fa9-9fafd205e455","e7810a71-73ae-499d-8c15-faa9aef0c3f2"]
-    });
-    var server=await dev.gatt.connect();
-    var services=await server.getPrimaryServices();
-    var targetChar=null;
-    for(var i=0;i<services.length;i++){
-      var chars=await services[i].getCharacteristics();
-      for(var j=0;j<chars.length;j++){
-        if(chars[j].properties.write||chars[j].properties.writeWithoutResponse){targetChar=chars[j];break;}
+  if(navigator.bluetooth){
+    try{
+      var dev=await navigator.bluetooth.requestDevice({
+        acceptAllDevices:true,
+        optionalServices:["000018f0-0000-1000-8000-00805f9b34fb","49535343-fe7d-4ae5-8fa9-9fafd205e455","e7810a71-73ae-499d-8c15-faa9aef0c3f2"]
+      });
+      var srv=await dev.gatt.connect();
+      var svcs=await srv.getPrimaryServices();
+      var wChar=null;
+      for(var i=0;i<svcs.length;i++){
+        var chars=await svcs[i].getCharacteristics();
+        for(var j=0;j<chars.length;j++){
+          if(chars[j].properties.write||chars[j].properties.writeWithoutResponse){wChar=chars[j];break;}
+        }
+        if(wChar)break;
       }
-      if(targetChar)break;
-    }
-    if(!targetChar){toast("Karakteristik cetak tidak ditemukan di printer ini.","err");return;}
-    var enc=new TextEncoder();
-    var bytes=enc.encode("\x1B\x40"+currentReceiptText+"\n\n\x1D\x56\x41\x10");
-    var chunk=100;
-    for(var pos=0;pos<bytes.length;pos+=chunk){
-      var slice=bytes.slice(pos,pos+chunk);
-      if(targetChar.properties.writeWithoutResponse)await targetChar.writeValueWithoutResponse(slice);
-      else await targetChar.writeValue(slice);
-    }
-    toast("✅ Berhasil dicetak ke "+dev.name,"ok");
-  }catch(e){
-    if(e&&e.name!=="NotFoundError")toast("Gagal Bluetooth: "+(e.message||"Error"),"err");
+      var enc=new TextEncoder().encode("\x1B\x40"+currentReceiptText+"\n\n\n");
+      for(var pos=0;pos<enc.length;pos+=100){
+        var slice=enc.slice(pos,pos+100);
+        if(wChar.properties.writeWithoutResponse)await wChar.writeValueWithoutResponse(slice);
+        else await wChar.writeValue(slice);
+      }
+      btSavedName=dev.name||"WP58D";
+      localStorage.setItem("auraBtPrinterName",btSavedName);
+      updateBtStatusUI(true,btSavedName);
+      toast("✅ Struk dicetak ke "+btSavedName,"ok");
+      return;
+    }catch(e){}
   }
-};
-el("strukShareBtn").onclick=async function(){
-  if(navigator.share){
-    try{await navigator.share({title:"Struk AURA POS",text:currentReceiptText});return;}
-    catch(e){if(e&&e.name==="AbortError")return;}
-  }
-  try{await navigator.clipboard.writeText(currentReceiptText);toast("✅ Teks struk disalin. Tempel di aplikasi printer Bluetooth.","ok");}
-  catch(e){toast("Salin teks struk secara manual dari kotak preview.","warn");}
+  try{var b64=btoa(unescape(encodeURIComponent(currentReceiptText)));window.location.href="rawbt:base64,"+b64;}
+  catch(e){window.print();}
 };
 
 /* ================== CHECKOUT DARI KALKULATOR ================== */
@@ -4537,11 +4550,11 @@ el("distFixBtn").onclick=async function(){
   var date=el("distDateInput").value||todayStr();
   var doc=el("distDocInput").value.trim()||("Distribusi "+date);
   var now=new Date();
-  var draft={
-    id:"AUD-"+now.getTime().toString().slice(-6),
-    outlet:session.outlet,staff:getActiveStaffLabel(),createdAt:nowTime(),date:todayStr(),
-    status:"draft",items:items
-  };
+  var totalN=0,totalNet=0,extraCount=0;
+  itemsToSave.forEach(function(x){
+    totalN+=x.nilaiNormal;totalNet+=x.nilaiNetto;
+    if(x.fromOrder===false)extraCount++;
+  });
   var dist={
     id:"DIST-"+now.getTime().toString().slice(-6),
     outlet:session.outlet,staff:getActiveStaffLabel(),
