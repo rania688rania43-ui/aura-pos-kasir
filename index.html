@@ -793,25 +793,72 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <p class="note">Wajib diisi sebelum melakukan Closing. Jika tidak ada uang keluar hari ini, tekan tombol <strong>Tidak Ada Pengeluaran Hari Ini</strong>.</p>
     <button type="button" class="btn secondary" id="noExpenseTodayBtn" style="margin-bottom:10px;border-color:#86efac;background:#f0fdf4;color:#15803d">✅ Tidak Ada Pengeluaran Hari Ini</button>
 
-    <label>Kategori Pengeluaran</label>
-    <select id="expCategorySelect"></select>
+    <label>Pengeluaran</label>
+    <div class="cap-input-display empty" id="expCatPickDisplay">
+      <span id="expCatPickText">-- Pilih Pengeluaran --</span>
+      <span style="font-size:11px;color:var(--blue)">▼</span>
+    </div>
+    <input type="hidden" id="expCategorySelect" value="">
 
     <div id="expKasbonWrap" class="hide">
       <label>Pilih Nama Karyawan (Kasbon)</label>
       <select id="expKasbonEmpSelect"></select>
     </div>
 
-    <div id="expNoteWrap">
-      <label id="expNoteLabel">Keterangan (Optional)</label>
-      <input id="expNoteInput" placeholder="Catatan pengeluaran...">
-    </div>
-
     <label>Nominal Pengeluaran (Rp)</label>
-    <input id="expAmountInput" type="number" min="1" placeholder="Contoh: 50000">
+    <div class="cap-input-display empty" id="expAmountDisplay">
+      <span id="expAmountDisplayText">Masukan nominal (Rp)</span>
+      <span style="font-size:11px;color:var(--blue)">🔢</span>
+    </div>
+    <input type="hidden" id="expAmountInput" value="">
 
     <button type="button" class="btn" id="addExpenseBtn">+ Simpan Pengeluaran</button>
   </div>
 
+<!-- POP-UP PILIH PENGELUARAN (PENCARIAN PINTAR DI ATAS) -->
+<div id="expCatPickerModal" class="calc-full-screen hide" style="z-index:162">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="expCatPickerCloseBtn">←</button>
+    <div class="calc-title">Pilih Pengeluaran</div>
+  </div>
+  <div style="padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0">
+    <input id="expCatPickerSearch" placeholder="🔍 Ketik nama pengeluaran (misal: Token, Kasbon, Aqua)...">
+  </div>
+  <div id="expCatPickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
+</div>
+
+<!-- POP-UP KEYPAD NOMINAL PENGELUARAN (KALKULATOR + OK) -->
+<div id="expNumPadModal" class="calc-full-screen hide" style="z-index:164">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="expNumPadCloseBtn">←</button>
+    <div class="calc-title">Nominal Pengeluaran</div>
+  </div>
+  <div class="calc-body">
+    <div class="calc-tagihan-box" style="text-align:center">
+      <div class="ct-lbl" id="expNumPadSub">Masukkan Nominal Pengeluaran</div>
+      <div class="ct-val" id="expNumPadVal" style="font-size:30px;color:var(--blue);margin-top:6px">Rp 0</div>
+    </div>
+    <div class="calc-numpad" id="expNumPadKeys">
+      <button type="button" class="calc-key" data-ekey="1">1</button>
+      <button type="button" class="calc-key" data-ekey="2">2</button>
+      <button type="button" class="calc-key" data-ekey="3">3</button>
+      <button type="button" class="calc-key" data-ekey="4">4</button>
+      <button type="button" class="calc-key" data-ekey="5">5</button>
+      <button type="button" class="calc-key" data-ekey="6">6</button>
+      <button type="button" class="calc-key" data-ekey="7">7</button>
+      <button type="button" class="calc-key" data-ekey="8">8</button>
+      <button type="button" class="calc-key" data-ekey="9">9</button>
+      <button type="button" class="calc-key" data-ekey="0">0</button>
+      <button type="button" class="calc-key" data-ekey="00">00</button>
+      <button type="button" class="calc-key" data-ekey="000">000</button>
+      <button type="button" class="calc-key fn" data-ekey="BACK">⌫</button>
+      <button type="button" class="calc-key fn" data-ekey="RESET" style="grid-column:span 2">Reset</button>
+    </div>
+  </div>
+  <div class="calc-footer">
+    <button type="button" class="calc-submit-btn" id="expNumPadOkBtn">✅ OK</button>
+  </div>
+</div>
   <div class="card">
     <div class="row">
       <div class="adminhead" style="margin:0">📋 Daftar Pengeluaran Hari Ini</div>
@@ -3889,15 +3936,38 @@ document.querySelectorAll("#secLaporan .report-tab").forEach(function(btn){
   btn.onclick=function(){setClosingTab(this.getAttribute("data-ctab"));};
 });
 
+function setSelectedExpenseCat(val){
+  if(el("expCategorySelect"))el("expCategorySelect").value=val||"";
+  var disp=el("expCatPickDisplay"),txt=el("expCatPickText");
+  if(val){
+    if(txt)txt.textContent=val;
+    if(disp){disp.classList.remove("empty");disp.classList.add("field-filled");}
+  }else{
+    if(txt)txt.textContent="-- Pilih Pengeluaran --";
+    if(disp){disp.classList.add("empty");disp.classList.remove("field-filled");}
+  }
+  updateExpenseFormFields();
+}
+function setSelectedExpenseAmount(num){
+  var v=parseInt(num,10)||0;
+  if(el("expAmountInput"))el("expAmountInput").value=v>0?String(v):"";
+  var disp=el("expAmountDisplay"),txt=el("expAmountDisplayText");
+  if(v>0){
+    if(txt)txt.textContent=fmtSp(v);
+    if(disp){disp.classList.remove("empty");disp.classList.add("field-filled");}
+  }else{
+    if(txt)txt.textContent="Masukan nominal (Rp)";
+    if(disp){disp.classList.add("empty");disp.classList.remove("field-filled");}
+  }
+}
 function renderExpenseFormOptions(){
   if(!el("expCategorySelect"))return;
   var prevCat=el("expCategorySelect").value;
   var prevEmp=el("expKasbonEmpSelect")?el("expKasbonEmpSelect").value:"";
   var cats=data.expenseCategories||defaultExpCats;
-  el("expCategorySelect").innerHTML=cats.map(function(c){
-    return '<option value="'+esc(c)+'">'+esc(c)+'</option>';
-  }).join("");
-  if(prevCat&&cats.indexOf(prevCat)>=0)el("expCategorySelect").value=prevCat;
+  if(prevCat&&cats.indexOf(prevCat)<0)prevCat="";
+  setSelectedExpenseCat(prevCat);
+  setSelectedExpenseAmount(el("expAmountInput")?el("expAmountInput").value:0);
   if(el("expKasbonEmpSelect")){
     var emps=data.employees||[];
     el("expKasbonEmpSelect").innerHTML='<option value="">-- Pilih Nama Karyawan --</option>'+emps.map(function(e){
@@ -3910,18 +3980,8 @@ function renderExpenseFormOptions(){
 function updateExpenseFormFields(){
   if(!el("expCategorySelect"))return;
   var cat=(el("expCategorySelect").value||"").toLowerCase();
-  if(cat==="kasbon"){
-    el("expKasbonWrap").classList.remove("hide");
-    el("expNoteLabel").textContent="Keterangan Kasbon (Optional)";
-    el("expNoteInput").placeholder="Misal: Kasbon tengah bulan";
-  }else if(cat==="lain-lain"){
-    el("expKasbonWrap").classList.add("hide");
-    el("expNoteLabel").textContent="Sebutkan Pengeluaran (Wajib Diisi)";
-    el("expNoteInput").placeholder="Wajib sebutkan jenis pengeluaran...";
-  }else{
-    el("expKasbonWrap").classList.add("hide");
-    el("expNoteLabel").textContent="Keterangan (Optional)";
-    el("expNoteInput").placeholder="Catatan pengeluaran...";
+  if(el("expKasbonWrap")){
+    el("expKasbonWrap").classList.toggle("hide",cat!=="kasbon");
   }
 }
 function cancelNoExpenseIfActive(){
@@ -3935,14 +3995,86 @@ function cancelNoExpenseIfActive(){
     toast("🔄 Status nihil dibatalkan. Silakan isi pengeluaran.","ok");
   }
 }
-if(el("expCategorySelect")){
-  el("expCategorySelect").onfocus=cancelNoExpenseIfActive;
-  el("expCategorySelect").onclick=cancelNoExpenseIfActive;
-  el("expCategorySelect").onchange=function(){
-    cancelNoExpenseIfActive();
-    updateExpenseFormFields();
-  };
+function renderExpCatPickerList(filter){
+  var listEl=el("expCatPickerList");
+  if(!listEl)return;
+  var q=(filter||"").trim();
+  var cats=(data.expenseCategories||defaultExpCats).slice();
+  var scored=cats.map(function(c){
+    return {name:c,score:q?fuzzyScoreParfum(c,q):100};
+  }).filter(function(o){return o.score>0;});
+  scored.sort(function(a,b){
+    if(q&&b.score!==a.score)return b.score-a.score;
+    return a.name.localeCompare(b.name,"id",{sensitivity:"base"});
+  });
+  var cur=el("expCategorySelect")?el("expCategorySelect").value:"";
+  listEl.innerHTML=scored.map(function(o){
+    var isSel=(o.name===cur);
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-ecat="'+esc(o.name)+'">'+
+      '<div style="font-weight:700;font-size:14.5px;color:#3b312a">'+esc(o.name)+'</div>'+
+      (isSel?'<span class="badge ok">✓ Dipilih</span>':'')+
+    '</div>';
+  }).join("")||'<p class="note" style="text-align:center;margin-top:20px">Pengeluaran tidak ditemukan.</p>';
+  listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
+    row.onclick=function(){
+      setSelectedExpenseCat(this.getAttribute("data-ecat"));
+      el("expCatPickerModal").classList.add("hide");
+    };
+  });
 }
+if(el("expCatPickDisplay"))el("expCatPickDisplay").onclick=function(){
+  if(!session)return;
+  var d=(session.role==="staff")?todayStr():(el("reportDate").value||todayStr());
+  if(session.role==="staff"&&isDateClosed(session.outlet,d)){toast("🔒 Sudah di-Closing.","err");return;}
+  cancelNoExpenseIfActive();
+  if(el("expCatPickerSearch"))el("expCatPickerSearch").value="";
+  renderExpCatPickerList("");
+  el("expCatPickerModal").classList.remove("hide");
+  setTimeout(function(){if(el("expCatPickerSearch"))el("expCatPickerSearch").focus();},80);
+};
+if(el("expCatPickerCloseBtn"))el("expCatPickerCloseBtn").onclick=function(){
+  el("expCatPickerModal").classList.add("hide");
+};
+if(el("expCatPickerSearch"))el("expCatPickerSearch").oninput=function(){
+  renderExpCatPickerList(this.value);
+};
+var expNumStr="0";
+function refreshExpNumPad(){
+  var val=parseInt(expNumStr,10)||0;
+  if(el("expNumPadVal"))el("expNumPadVal").textContent=fmtSp(val);
+}
+if(el("expAmountDisplay"))el("expAmountDisplay").onclick=function(){
+  if(!session)return;
+  var d=(session.role==="staff")?todayStr():(el("reportDate").value||todayStr());
+  if(session.role==="staff"&&isDateClosed(session.outlet,d)){toast("🔒 Sudah di-Closing.","err");return;}
+  cancelNoExpenseIfActive();
+  var curVal=parseInt(el("expAmountInput").value,10)||0;
+  expNumStr=curVal>0?String(curVal):"0";
+  var catNm=el("expCategorySelect")?el("expCategorySelect").value:"";
+  if(el("expNumPadSub"))el("expNumPadSub").textContent=catNm?("Nominal: "+catNm):"Masukkan Nominal Pengeluaran";
+  refreshExpNumPad();
+  el("expNumPadModal").classList.remove("hide");
+};
+if(el("expNumPadCloseBtn"))el("expNumPadCloseBtn").onclick=function(){
+  el("expNumPadModal").classList.add("hide");
+};
+document.querySelectorAll("#expNumPadKeys .calc-key").forEach(function(btn){
+  btn.onclick=function(){
+    var k=this.getAttribute("data-ekey");
+    if(k==="RESET")expNumStr="0";
+    else if(k==="BACK")expNumStr=expNumStr.length>1?expNumStr.slice(0,-1):"0";
+    else{
+      if(expNumStr==="0")expNumStr=(k==="0"||k==="00"||k==="000")?"0":k;
+      else if(expNumStr.length<11)expNumStr+=k;
+    }
+    refreshExpNumPad();
+  };
+});
+if(el("expNumPadOkBtn"))el("expNumPadOkBtn").onclick=function(){
+  var val=parseInt(expNumStr,10)||0;
+  setSelectedExpenseAmount(val);
+  el("expNumPadModal").classList.add("hide");
+};
 function getDailyExpenses(outlet,dateStr){
   return (expenses||[]).filter(function(x){return x.outlet===outlet&&x.date===dateStr;});
 }
@@ -3985,17 +4117,14 @@ if(el("addExpenseBtn"))el("addExpenseBtn").onclick=function(){
     toast("🔒 Data tanggal "+d+" sudah di-Closing. Hubungi Admin jika ada perubahan.","err");
     return;
   }
-  var cat=el("expCategorySelect").value||"Lain-lain";
+  var cat=(el("expCategorySelect")?el("expCategorySelect").value:"").trim();
+  if(!cat){toast("Pilih pengeluaran terlebih dahulu.","err");return;}
   var catLow=cat.toLowerCase();
   var empName="";
-  var note=el("expNoteInput").value.trim();
   var amount=parseInt(el("expAmountInput").value,10)||0;
   if(catLow==="kasbon"){
     empName=el("expKasbonEmpSelect")?el("expKasbonEmpSelect").value:"";
     if(!empName){toast("Pilih nama karyawan yang mengambil kasbon.","err");return;}
-  }
-  if(catLow==="lain-lain"&&!note){
-    toast("Wajib sebutkan keterangan untuk kategori Lain-lain.","err");return;
   }
   if(amount<=0){toast("Masukkan nominal pengeluaran lebih dari 0.","err");return;}
 
@@ -4017,13 +4146,14 @@ if(el("addExpenseBtn"))el("addExpenseBtn").onclick=function(){
     time:nowTime(),
     category:cat,
     employee:empName,
-    note:note,
+    note:"",
     amount:amount,
     staff:getActiveStaffLabel()
   });
   delete noExpenseFlags[session.outlet+"|"+d];
   saveExpenses();saveNoExpenseFlags();
-  el("expNoteInput").value="";el("expAmountInput").value="";
+  setSelectedExpenseCat("");
+  setSelectedExpenseAmount(0);
   if(el("expKasbonEmpSelect"))el("expKasbonEmpSelect").value="";
   renderReport();
   if(session.role!=="staff")renderExpenseMgmt();
@@ -4092,7 +4222,7 @@ function renderReport(){
   }
 
   var noExpBtn=el("noExpenseTodayBtn");
-  var expFormEls=["expCategorySelect","expKasbonEmpSelect","expNoteInput","expAmountInput","addExpenseBtn"];
+  var expFormEls=["expKasbonEmpSelect","addExpenseBtn"];
   if(noExpBtn){
     if(isStaffLocked || dayExps.length>0){
       noExpBtn.classList.add("hide");
@@ -4103,9 +4233,8 @@ function renderReport(){
       noExpBtn.style.background="#fef3c7";
       noExpBtn.style.borderColor="#fcd34d";
       noExpBtn.style.color="#92400e";
-      expFormEls.forEach(function(fid){if(el(fid))el(fid).disabled=(fid!=="expCategorySelect");});
+      expFormEls.forEach(function(fid){if(el(fid))el(fid).disabled=true;});
     }else{
-
       noExpBtn.classList.remove("hide");
       noExpBtn.textContent="✅ Tidak Ada Pengeluaran Hari Ini";
       noExpBtn.style.background="#f0fdf4";
@@ -4114,7 +4243,6 @@ function renderReport(){
       expFormEls.forEach(function(fid){if(el(fid))el(fid).disabled=false;});
     }
   }
-
   if(el("expListTotalBadge"))el("expListTotalBadge").textContent=fmt(expTot);
   if(el("dailyExpenseList")){
     if(dayExps.length>0){
@@ -6349,7 +6477,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["expCatPickerModal","expNumPadModal","perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
