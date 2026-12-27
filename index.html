@@ -3027,6 +3027,8 @@ if(el("perfumePickerSearch"))el("perfumePickerSearch").oninput=function(){
 };
 
 function renderSelects(){
+  var prevMix=el("mixSelect")?el("mixSelect").value:"-1";
+  var prevBot=el("purchaseSelect")?el("purchaseSelect").value:"-1";
   setSelectedPerfume(+el("perfumeSelect").value);
   var outSel=session?session.outlet:"";
   el("mixSelect").innerHTML='<option value="-1">-- Pilih Campuran --</option>'+data.mixes.map(function(x,i){
@@ -3034,6 +3036,7 @@ function renderSelects(){
     var lbl=x.displayName||String(x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
     return '<option value="'+i+'">'+esc(lbl)+' ('+(x.price===0?"Gratis":fmt(x.price)+"/ml")+')</option>';
   }).join("");
+  if(prevMix!=="-1"&&el("mixSelect").querySelector('option[value="'+prevMix+'"]'))el("mixSelect").value=prevMix;
   var caps=data.capacities.slice().sort(function(a,b){return a.size-b.size;});
   var capHtml=caps.map(function(x){
     return '<div class="cap-opt" data-val="'+x.size+'"><span>'+x.size+' ml</span><span class="small">Pilih</span></div>';
@@ -3072,6 +3075,7 @@ function renderSelects(){
     var labelB=o.cleanB.toLowerCase()==="refill"?"Refill":o.cleanB;
     return '<option value="'+o.i+'">'+esc(labelB)+'</option>';
   }).join("");
+  if(prevBot!=="-1"&&el("purchaseSelect").querySelector('option[value="'+prevBot+'"]'))el("purchaseSelect").value=prevBot;
 }
 function setCapacityValue(val){
   el("capacityInput").value=val||"";
@@ -3887,15 +3891,19 @@ document.querySelectorAll("#secLaporan .report-tab").forEach(function(btn){
 
 function renderExpenseFormOptions(){
   if(!el("expCategorySelect"))return;
+  var prevCat=el("expCategorySelect").value;
+  var prevEmp=el("expKasbonEmpSelect")?el("expKasbonEmpSelect").value:"";
   var cats=data.expenseCategories||defaultExpCats;
   el("expCategorySelect").innerHTML=cats.map(function(c){
     return '<option value="'+esc(c)+'">'+esc(c)+'</option>';
   }).join("");
+  if(prevCat&&cats.indexOf(prevCat)>=0)el("expCategorySelect").value=prevCat;
   if(el("expKasbonEmpSelect")){
     var emps=data.employees||[];
     el("expKasbonEmpSelect").innerHTML='<option value="">-- Pilih Nama Karyawan --</option>'+emps.map(function(e){
       return '<option value="'+esc(e.name)+'">'+esc(e.name)+' ('+(e.outlet==="BACKUP"?"Pengganti Libur":esc(e.outlet))+')</option>';
     }).join("");
+    if(prevEmp)el("expKasbonEmpSelect").value=prevEmp;
   }
   updateExpenseFormFields();
 }
