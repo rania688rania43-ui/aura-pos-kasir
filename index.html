@@ -82,8 +82,13 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .tab:hover:not(.active){border-color:#93c5fd}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:10px 0;box-shadow:var(--shadow)}
 label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px;color:#1e3a8a}
-select,input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #bfdbfe;border-radius:var(--radius-sm);background:#fff;color:var(--text);font-size:14px;transition:border .15s}
+select,input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #bfdbfe;border-radius:var(--radius-sm);background:#fff;color:var(--text);font-size:14px;transition:border .15s,background .15s}
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(13,110,253,.12)}
+.field-filled{background:#f0fdf4!important;border:1.5px solid #16a34a!important;color:#14532d!important;font-weight:700}
+.swipe-indicator{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 8px}
+.swipe-dot{width:7px;height:7px;border-radius:99px;background:#cbd5e1;transition:.2s}
+.swipe-dot.active{width:20px;background:var(--blue)}
+.swipe-title-pill{font-size:11px;font-weight:800;color:var(--blue);background:#eef3ec;padding:2px 9px;border-radius:99px;margin-left:4px}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .small{font-size:12px;color:var(--muted)}
 .pct{font-size:22px;font-weight:800;color:var(--blue)}
@@ -629,7 +634,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 <div id="viewOnlyBanner" class="view-only-banner hide">👁️ MODE PANTAU (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)</div>
 
-<div class="tabs" id="navTabs">
+<div class="tabs hide" id="navTabs">
 <button type="button" class="tab role-staff role-view active" id="tKasir">Kasir</button>
 <button type="button" class="tab role-staff role-view" id="tLaporan">Closing</button>
 <button type="button" class="tab role-staff role-view" id="tOrder">Order <span id="orderBadgeCount" class="badge alert hide">0</span></button>
@@ -642,6 +647,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <button type="button" class="tab role-mgmt hide" id="tExpenseMgmt">💸 Pengeluaran</button>
 <button type="button" class="tab role-admin hide" id="tNotif">🔔 Notif <span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
 </div>
+<div class="swipe-indicator" id="swipeIndicatorWrap"></div>
 <!-- ============ KASIR ============ -->
 <section id="secKasir">
 <div class="kasir-sticky">
@@ -2817,7 +2823,7 @@ el("exitSaveBtn").onclick=async function(){
 /* ================== KASIR: POP-UP PARFUM CERDAS URUT ABJAD + SELECTS ================== */
 function normPerfumeQuery(s){
   return String(s||"").toLowerCase()
-    .replace(/ph/g,"f").replace(/ck/g,"k").replace(/cc/g,"k").replace(/c(?=[aou])/g,"k")
+    .replace(/bv/g,"bu").replace(/ph/g,"f").replace(/ck/g,"k").replace(/cc/g,"k").replace(/c(?=[aou])/g,"k")
     .replace(/v/g,"b").replace(/y/g,"i").replace(/z/g,"s").replace(/oo/g,"u").replace(/ee/g,"i")
     .replace(/([a-z])\1+/g,"$1").replace(/[^a-z0-9]/g,"");
 }
@@ -2975,13 +2981,23 @@ window.addEventListener("pointerup",function(){dragging=false;});
 wrap.addEventListener("click", function(e) { moveKnob(e.clientX); });
 
 /* ================== CALC ITEM ================== */
+function refreshKasirFieldColors(){
+  var pOk=(+el("perfumeSelect").value)>=0;
+  var cOk=(parseFloat(el("capacityInput").value)||0)>0;
+  var mOk=(+el("mixSelect").value)>=0;
+  var bOk=(+el("purchaseSelect").value)>=0;
+  if(el("perfumePickDisplay"))el("perfumePickDisplay").classList.toggle("field-filled",pOk);
+  if(el("capDisplay"))el("capDisplay").classList.toggle("field-filled",cOk);
+  if(el("mixSelect"))el("mixSelect").classList.toggle("field-filled",mOk);
+  if(el("purchaseSelect"))el("purchaseSelect").classList.toggle("field-filled",bOk);
+}
 function calcCurrentItem(){
+  refreshKasirFieldColors();
   var idx=+el("perfumeSelect").value;
   var mixIdx=+el("mixSelect").value;
   var botIdx=+el("purchaseSelect").value;
   var vol=parseFloat(el("capacityInput").value)||0;
   if(idx<0 || isNaN(idx) || mixIdx<0 || isNaN(mixIdx) || botIdx<0 || isNaN(botIdx) || vol<=0 || !data.perfumes[idx] || !data.mixes[mixIdx] || !data.purchases[botIdx]){
-    el("itemSubtotal").textContent="Rp0";
     el("itemFormula").textContent="—";
     if(el("ksItemVal"))el("ksItemVal").textContent="Rp0";
     if(el("ksItemDesc"))el("ksItemDesc").textContent="—";
@@ -5803,8 +5819,55 @@ function setTab(id){
   if(id==="tExpenseMgmt"){initExpenseMgmtFilters();renderExpenseMgmt();}
   if(id==="tNotif"){renderAdminNotif();renderDevRequests();}
   updateTopBackBtn();
+  renderSwipeIndicator();
 }
 Object.keys(TAB_MAP).forEach(function(id){if(el(id))el(id).onclick=function(){setTab(id);};});
+
+var TAB_LABELS={
+  tKasir:"Kasir",tLaporan:"Closing",tOrder:"Order",tStokMasuk:"Distribusi",tGrafik:"Grafik",
+  tKelolaStok:"Kelola Stok",tAdmin:"Master",tSetting:"Setting",tMgmt:"Laporan",tExpenseMgmt:"Pengeluaran",tNotif:"Notif"
+};
+function getVisibleTabIds(){
+  return Array.from(document.querySelectorAll("#navTabs .tab:not(.hide)")).map(function(t){return t.id;});
+}
+function renderSwipeIndicator(){
+  var wrap=el("swipeIndicatorWrap");
+  if(!wrap||!session)return;
+  var ids=getVisibleTabIds();
+  if(!ids.length){wrap.innerHTML="";return;}
+  var dots=ids.map(function(tid){
+    return '<span class="swipe-dot'+(tid===currentTabId?' active':'')+'" data-tid="'+tid+'"></span>';
+  }).join("");
+  wrap.innerHTML=dots+'<span class="swipe-title-pill">'+(TAB_LABELS[currentTabId]||"")+' · Geser ↔</span>';
+  wrap.querySelectorAll(".swipe-dot").forEach(function(d){
+    d.onclick=function(){setTab(this.getAttribute("data-tid"));};
+  });
+}
+(function initSwipeNav(){
+  var sx=0,sy=0,st=0,ignore=false,appEl=el("mainApp");
+  if(!appEl)return;
+  appEl.addEventListener("touchstart",function(e){
+    if(!session||e.touches.length!==1){ignore=true;return;}
+    var t=e.target;
+    if(t.closest("#scWrap")||t.closest(".min-table-wrap")||t.closest("table")||t.closest(".report-tabs")||t.closest(".master-tabs")||t.tagName==="INPUT"||t.tagName==="SELECT"){
+      ignore=true;return;
+    }
+    ignore=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();
+  },{passive:true});
+  appEl.addEventListener("touchend",function(e){
+    if(ignore||!session||!e.changedTouches.length)return;
+    var dx=e.changedTouches[0].clientX-sx;
+    var dy=e.changedTouches[0].clientY-sy;
+    var dt=Date.now()-st;
+    if(dt<650&&Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){
+      var ids=getVisibleTabIds();
+      var idx=ids.indexOf(currentTabId);
+      if(idx<0)return;
+      if(dx<0&&idx<ids.length-1){setTab(ids[idx+1]);window.scrollTo(0,0);}
+      else if(dx>0&&idx>0){setTab(ids[idx-1]);window.scrollTo(0,0);}
+    }
+  },{passive:true});
+})();
 
 /* ================== INPUT BINDING & INIT ================== */
 function renderUnifiedAdditionalMaster(){
