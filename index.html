@@ -670,11 +670,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 <div class="card">
-  <div class="row">
-    <div class="adminhead" style="margin:0">Daftar Stok Minim — <span id="minOutletLabel">-</span></div>
-    <button type="button" class="btn sm" id="toggleAutoMinParfumBtn" style="background:#5c6e58">🤖 Auto Parfum: ON</button>
-  </div>
-  <p class="note"><strong>Parfum otomatis</strong> menyesuaikan penjualan (min <strong>50 ml</strong> jika &lt;50 ml, atau <strong>Rata2 10Hr × 1,2</strong> jika ≥50 ml; toko &lt;10 hari menjaga input awal). Campuran, Botol &amp; Additional tetap manual.</p>
+<label>Pilih Parfum</label>
+<div class="cap-input-display empty" id="perfumePickDisplay">
   <span id="perfumePickText">-- Pilih Parfum --</span>
   <span style="font-size:11px;color:var(--blue)">▼</span>
 </div>
@@ -1035,8 +1032,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 
 <div class="card">
-  <div class="adminhead">Daftar Stok Minim — <span id="minOutletLabel">-</span></div>
-  <p class="note">Kolom <strong>Rata2 10Hr</strong> dihitung otomatis dari penjualan maksimal 4 bulan ke belakang.</p>
+  <div class="row">
+    <div class="adminhead" style="margin:0">Daftar Stok Minim — <span id="minOutletLabel">-</span></div>
+    <button type="button" class="btn sm" id="toggleAutoMinParfumBtn" style="background:#5c6e58">🤖 Auto Parfum: ON</button>
+  </div>
+  <p class="note"><strong>Parfum otomatis</strong> menyesuaikan penjualan (min <strong>50 ml</strong> jika &lt;50 ml, atau <strong>Rata2 10Hr × 1,2</strong> jika ≥50 ml; toko &lt;10 hari menjaga input awal). Campuran, Botol &amp; Additional tetap manual.</p>
   <div class="min-table-wrap">
     <table class="min-table">
       <thead>
