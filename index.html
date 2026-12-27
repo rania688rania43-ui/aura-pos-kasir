@@ -670,8 +670,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 <div class="card">
-<label>Pilih Parfum</label>
-<div class="cap-input-display empty" id="perfumePickDisplay">
+  <div class="row">
+    <div class="adminhead" style="margin:0">Daftar Stok Minim — <span id="minOutletLabel">-</span></div>
+    <button type="button" class="btn sm" id="toggleAutoMinParfumBtn" style="background:#5c6e58">🤖 Auto Parfum: ON</button>
+  </div>
+  <p class="note"><strong>Parfum otomatis</strong> menyesuaikan penjualan (min <strong>50 ml</strong> jika &lt;50 ml, atau <strong>Rata2 10Hr × 1,2</strong> jika ≥50 ml; toko &lt;10 hari menjaga input awal). Campuran, Botol &amp; Additional tetap manual.</p>
   <span id="perfumePickText">-- Pilih Parfum --</span>
   <span style="font-size:11px;color:var(--blue)">▼</span>
 </div>
@@ -2524,17 +2527,19 @@ function recalcOutletBalance(outlet){
   saveStocks();
 }
 
-/* ================== STOK MIN & RATA-RATA 10 HARI ================== */
-function getStokMin(outlet,cat,name){
-  var key=outlet+"|"+cat+"|"+name;
-  if(stokMinOverride[key]!==undefined&&stokMinOverride[key]!=="")return +stokMinOverride[key];
-  return 0;
+/* ================== STOK MIN & RATA-RATA 10 HARI (AUTO KHUSUS PARFUM) ================== */
+function isAutoMinParfumEnabled(outlet){
+  if(!data.autoMinParfumOff)return true;
+  return !data.autoMinParfumOff[outlet];
 }
-function setStokMin(outlet,cat,name,val){
-  var key=outlet+"|"+cat+"|"+name;
-  if(val===""||val===null||val===undefined){delete stokMinOverride[key];}
-  else{stokMinOverride[key]=+val;}
-  saveStokMin();markDirty();
+function getOutletActiveDays(outlet){
+  var outletSales=sales.filter(function(s){return s.outlet===outlet&&s.date;});
+  var startD=(stocks[outlet]&&stocks[outlet].startDate)?stocks[outlet].startDate:"";
+  var earliest=outletSales.reduce(function(min,s){return s.date<min?s.date:min;},startD||"9999-12-31");
+  if(!earliest||earliest==="9999-12-31")return 0;
+  var firstDate=new Date(earliest+"T00:00:00");
+  var now=new Date();
+  return Math.max(1,Math.ceil((now-firstDate)/(1000*60*60*24)));
 }
 function getAvg10Days(outlet,cat,name){
   var outletSales=sales.filter(function(s){return s.outlet===outlet&&s.date;});
@@ -2545,7 +2550,6 @@ function getAvg10Days(outlet,cat,name){
   var earliestStr=outletSales.reduce(function(min,s){return s.date<min?s.date:min;},outletSales[0].date);
   var firstDate=new Date(earliestStr+"T00:00:00");
   var diffDays=Math.max(1,Math.ceil((now-firstDate)/(1000*60*60*24)));
-  var monthsActive=Math.min(4,Math.max(1,Math.ceil(diffDays/30)));
   var totalUsed=0;
   outletSales.forEach(function(s){
     if(s.date<cutStr)return;
@@ -2555,7 +2559,33 @@ function getAvg10Days(outlet,cat,name){
       else if(cat==="purchases"&&it.botol===name)totalUsed+=1;
     });
   });
-  return +(totalUsed/(monthsActive*3)).toFixed(1);
+  var activeDays=Math.min(120,diffDays);
+  return +((totalUsed/activeDays)*10).toFixed(1);
+}
+function calcAutoParfumMin(outlet,name,manualInitVal){
+  var avg10=getAvg10Days(outlet,"perfumes",name);
+  var activeDays=getOutletActiveDays(outlet);
+  var autoCalc=(avg10<50)?50:(Math.ceil((avg10*1.2)/10)*10);
+  if(activeDays<10){
+    var baseInit=(manualInitVal!==undefined&&manualInitVal!=="")?(+manualInitVal):50;
+    return Math.max(baseInit,autoCalc);
+  }
+  return autoCalc;
+}
+function getStokMin(outlet,cat,name){
+  var key=outlet+"|"+cat+"|"+name;
+  var rawManual=stokMinOverride[key];
+  if(cat==="perfumes"&&isAutoMinParfumEnabled(outlet)){
+    return calcAutoParfumMin(outlet,name,rawManual);
+  }
+  if(rawManual!==undefined&&rawManual!=="")return +rawManual;
+  return 0;
+}
+function setStokMin(outlet,cat,name,val){
+  var key=outlet+"|"+cat+"|"+name;
+  if(val===""||val===null||val===undefined){delete stokMinOverride[key];}
+  else{stokMinOverride[key]=+val;}
+  saveStokMin();markDirty();
 }
 /* ================== AKTIVASI PERANGKAT 1X + KEYPAD 4 ANGKA PIN ================== */
 var DEVICE_KEY="auraPosDeviceIdV1",SESI_HP_KEY="auraPosSesiPerangkatV1",selectedLoginOutlet="",adminBranchEditMode=false;
@@ -5213,13 +5243,20 @@ function renderMinOutletSelect(){
 function renderMinTable(){
   var outlet=el("minOutletSelect").value;
   el("minOutletLabel").textContent=outlet||"-";
+  var autoOn=outlet?isAutoMinParfumEnabled(outlet):true;
+  if(el("toggleAutoMinParfumBtn")){
+    el("toggleAutoMinParfumBtn").textContent=autoOn?"🤖 Auto Parfum: ON":"✍️ Auto Parfum: OFF";
+    el("toggleAutoMinParfumBtn").style.background=autoOn?"#5c6e58":"#d97706";
+  }
   if(!outlet){el("minTableBody").innerHTML='<tr><td colspan="4" class="note">Pilih outlet.</td></tr>';return;}
   var q=(el("minFilterInput").value||"").toLowerCase().trim();
   var rows=[];
   data.perfumes.forEach(function(p){
     var lbl=(p.code?p.code+" - ":"")+(p.displayName||p.name);
     if(q&&lbl.toLowerCase().indexOf(q)<0)return;
-    rows.push({cat:"perfumes",name:p.name,label:lbl,unit:"ml",avg10:getAvg10Days(outlet,"perfumes",p.name),override:stokMinOverride[outlet+"|perfumes|"+p.name]});
+    var ov=stokMinOverride[outlet+"|perfumes|"+p.name];
+    var eff=autoOn?calcAutoParfumMin(outlet,p.name,ov):(ov!==undefined?ov:"");
+    rows.push({cat:"perfumes",name:p.name,label:lbl,unit:"ml",avg10:getAvg10Days(outlet,"perfumes",p.name),override:ov,effVal:eff,isAuto:autoOn});
   });
   data.mixes.forEach(function(m){
     var lbl=(m.code?m.code+" - ":"")+(m.displayName||m.name);
@@ -5239,14 +5276,22 @@ function renderMinTable(){
   });
   el("minTableBody").innerHTML=rows.map(function(r){
     var hasOv=r.override!==undefined;
-    var val=hasOv?r.override:"";
-    var status=hasOv?'<span class="badge wait">Aktif</span>':'<span class="badge info">Default</span>';
-    return '<tr class="'+(hasOv?"overridden":"")+'" data-cat="'+r.cat+'" data-name="'+esc(r.name)+'">'+
+    var val=r.isAuto?r.effVal:(hasOv?r.override:"");
+    var status=r.isAuto?'<span class="badge ok">🤖 Auto</span>':(hasOv?'<span class="badge wait">Manual</span>':'<span class="badge info">Default</span>');
+    return '<tr class="'+(hasOv||r.isAuto?"overridden":"")+'" data-cat="'+r.cat+'" data-name="'+esc(r.name)+'">'+
       '<td>'+esc(r.label)+'</td>'+
       '<td class="center"><strong>'+r.avg10+'</strong> <span class="small">'+r.unit+'</span></td>'+
       '<td class="center"><input type="number" min="0" value="'+val+'" placeholder="0" class="min-input" data-cat="'+r.cat+'" data-name="'+esc(r.name)+'"></td>'+
       '<td class="center">'+status+'</td></tr>';
   }).join("")||'<tr><td colspan="4" class="note">Tidak ada item.</td></tr>';
+  if(el("toggleAutoMinParfumBtn"))el("toggleAutoMinParfumBtn").onclick=function(){
+    var o=el("minOutletSelect").value;if(!o)return;
+    if(!data.autoMinParfumOff)data.autoMinParfumOff={};
+    if(data.autoMinParfumOff[o])delete data.autoMinParfumOff[o];
+    else data.autoMinParfumOff[o]=true;
+    saveMaster();renderMinTable();renderLowStock();markDirty();
+    toast(isAutoMinParfumEnabled(o)?("🤖 Auto-Min Parfum AKTIF di "+o):("✍️ Auto-Min Parfum dimatikan di "+o),"ok");
+  };
   document.querySelectorAll(".min-input").forEach(function(inp){
     inp.oninput=function(){
       var o=el("minOutletSelect").value;
