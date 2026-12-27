@@ -657,8 +657,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 <div class="card">
-<label>Cari Kode / Nama Parfum</label><input id="searchParfum" placeholder="Ketik kode (9110) atau nama (Baccarot, Bvlgari...)">
-<label>Pilih Parfum</label><select id="perfumeSelect"></select>
+<label>Pilih Parfum</label>
+<div class="cap-input-display empty" id="perfumePickDisplay">
+  <span id="perfumePickText">-- Pilih Parfum --</span>
+  <span style="font-size:11px;color:var(--blue)">▼</span>
+</div>
+<input type="hidden" id="perfumeSelect" value="-1">
 <div class="grid">
   <div>
     <label>Kapasitas (ml)</label>
@@ -687,12 +691,30 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 <div class="line"><span id="itemFormula">Komposisi</span><strong id="itemSubtotal">Rp0</strong></div>
 <button type="button" class="btn-add-cart-lg" id="addToCartBtn">
-  <span class="cart-icon-wrap">🛒<span class="cart-notif-badge" id="addCartBadge">0</span></span>
-  <span>+ Tambah ke Keranjang</span>
+  <span>🛒 + Tambah ke Keranjang</span>
 </button>
 </div>
+
+<!-- POP-UP PILIH PARFUM (PENCARIAN KAKU DI ATAS + URUT ABJAD TANPA KODE) -->
+<div id="perfumePickerModal" class="calc-full-screen hide" style="z-index:160">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="perfumePickerCloseBtn">←</button>
+    <div class="calc-title">Pilih Parfum</div>
+  </div>
+  <div style="padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0">
+    <input id="perfumePickerSearch" placeholder="🔍 Ketik nama parfum (misal: Baccarot, Bvlgari)...">
+  </div>
+  <div id="perfumePickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
+</div>
+
 <div class="card">
-<div class="row"><div class="adminhead" style="margin:0">🛒 Keranjang (<span id="cartCount">0</span>)</div><button type="button" id="clearCartBtn" class="btn danger sm">Kosongkan</button></div>
+<div class="row">
+  <div class="adminhead" style="margin:0;display:inline-flex;align-items:center;gap:8px">
+    <span class="cart-icon-wrap" style="font-size:20px">🛒<span class="cart-notif-badge hide" id="cartCount" style="background:#dc2626">0</span></span>
+    <span>Keranjang</span>
+  </div>
+  <button type="button" id="clearCartBtn" class="btn danger sm">Kosongkan</button>
+</div>
 <div id="cartList" style="margin:8px 0"><p class="note">Keranjang masih kosong.</p></div>
 <div class="line total"><span>TOTAL TAGIHAN</span><strong id="cartTotal">Rp0</strong></div>
 <button type="button" class="btn" id="openPayMethodBtn" style="padding:14px;font-size:16px">💳 Bayar</button>
@@ -2081,6 +2103,7 @@ perfumes:[
 {code:"5805",name:"5805 - Zara red vanila",displayName:"Zara red vanila",price:2600}
 ],
 mixes:[
+{code:"AL",name:"AL - Alkohol",displayName:"Alkohol",price:0},
 {code:"ET",name:"ET - Etanol",displayName:"Etanol",price:200},
 {code:"ETA",name:"ETA - Etanol Jerman",displayName:"Etanol Jerman",price:400}
 ],
@@ -2199,6 +2222,9 @@ if(!data.stokMin)data.stokMin={};
   (data.mixes||[]).forEach(function(m){migrateItem(m,"mixes");});
   (data.purchases||[]).forEach(function(b){migrateItem(b,"purchases");});
   (data.additionals||[]).forEach(function(a){migrateItem(a,"additionals");});
+  if(!data.mixes.some(function(m){return String(m.displayName||m.name).toLowerCase().indexOf("alkohol")>=0;})){
+    data.mixes.unshift({code:"AL",name:"AL - Alkohol",displayName:"Alkohol",price:0});
+  }
 })();
 
 try{sales=JSON.parse(localStorage.getItem(SALES_KEY))||[];}catch(e){sales=[];}
@@ -2722,10 +2748,10 @@ function refreshAdminBranchEditState(){
   var lockAll=(session.role==="view")||(isAdminBr&&!adminBranchEditMode);
   if(el("viewOnlyBanner")){
     if(session.role==="view"){
-      el("viewOnlyBanner").textContent="👁️ MODE PANTAU MANAGEMENT (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)";
+      el("viewOnlyBanner").textContent="👁️ Mode Pantau Management (Hanya Lihat)";
       el("viewOnlyBanner").classList.remove("hide");
     }else if(isAdminBr&&!adminBranchEditMode){
-      el("viewOnlyBanner").textContent="👁️ MODE PANTAU ADMIN (Ketuk '✏️ Edit: OFF' di pojok kanan atas untuk mengedit)";
+      el("viewOnlyBanner").textContent="👁️ Mode Pantau · Ketuk ✏️ Edit untuk mengubah";
       el("viewOnlyBanner").classList.remove("hide");
     }else{
       el("viewOnlyBanner").classList.add("hide");
@@ -2788,32 +2814,84 @@ el("exitSaveBtn").onclick=async function(){
   performLogout();
 };
 
-/* ================== KASIR: PERFUME / SELECTS ================== */
-function renderPerfumeOptions(filter){
-  var q=(filter||"").toLowerCase().trim();
-  var list=data.perfumes.map(function(x,i){return {x:x,i:i};}).filter(function(o){
-    if(!q)return true;
-    var hay=((o.x.code||"")+" "+(o.x.displayName||o.x.name||"")).toLowerCase();
-    return hay.indexOf(q)>=0;
-  });
-  if(!list.length){
-    el("perfumeSelect").innerHTML='<option value="-1">Tidak ditemukan</option>';
+/* ================== KASIR: POP-UP PARFUM CERDAS URUT ABJAD + SELECTS ================== */
+function normPerfumeQuery(s){
+  return String(s||"").toLowerCase()
+    .replace(/ph/g,"f").replace(/ck/g,"k").replace(/cc/g,"k").replace(/c(?=[aou])/g,"k")
+    .replace(/v/g,"b").replace(/y/g,"i").replace(/z/g,"s").replace(/oo/g,"u").replace(/ee/g,"i")
+    .replace(/([a-z])\1+/g,"$1").replace(/[^a-z0-9]/g,"");
+}
+function fuzzyScoreParfum(target,query){
+  var t=String(target||"").toLowerCase(),q=String(query||"").toLowerCase().trim();
+  if(!q)return 100;
+  if(t.indexOf(q)===0)return 95;
+  if(t.indexOf(q)>=0)return 80;
+  var nt=normPerfumeQuery(t),nq=normPerfumeQuery(q);
+  if(nq&&nt.indexOf(nq)===0)return 75;
+  if(nq&&nt.indexOf(nq)>=0)return 65;
+  var ti=0,qi=0;
+  while(ti<nt.length&&qi<nq.length){if(nt[ti]===nq[qi])qi++;ti++;}
+  if(nq.length>=3&&qi===nq.length)return 50;
+  return 0;
+}
+function setSelectedPerfume(idx){
+  el("perfumeSelect").value=idx;
+  var disp=el("perfumePickDisplay"),txt=el("perfumePickText");
+  if(idx>=0&&data.perfumes[idx]){
+    var cleanName=data.perfumes[idx].displayName||String(data.perfumes[idx].name||"").replace(/^\d+\s*-\s*/,"");
+    if(txt)txt.textContent=cleanName;
+    if(disp)disp.classList.remove("empty");
   }else{
-    var placeholder = !q ? '<option value="-1">-- Pilih Parfum --</option>' : '';
-    el("perfumeSelect").innerHTML=placeholder+list.map(function(o, idx){
-      var bgColor = (idx % 2 === 0) ? "#ffffff" : "#eff6ff";
-      var style = 'style="background-color:'+bgColor+'; color:#0f172a; padding:10px; font-weight:600;"';
-      var lbl = (o.x.code?o.x.code+" - ":"")+(o.x.displayName||o.x.name);
-      return '<option value="'+o.i+'" '+style+'>'+esc(lbl)+'</option>';
-    }).join("");
+    if(txt)txt.textContent="-- Pilih Parfum --";
+    if(disp)disp.classList.add("empty");
   }
   calcCurrentItem();
 }
+function renderPerfumeOptions(filter){
+  var listEl=el("perfumePickerList");
+  if(!listEl)return;
+  var q=(filter||"").trim();
+  var items=data.perfumes.map(function(x,i){
+    var cleanName=(x.displayName||String(x.name||"").replace(/^\d+\s*-\s*/,"")).trim();
+    var sc=q?Math.max(fuzzyScoreParfum(cleanName,q),fuzzyScoreParfum(x.code||"",q)):100;
+    return {x:x,i:i,cleanName:cleanName,score:sc};
+  }).filter(function(o){return o.score>0;});
+  items.sort(function(a,b){
+    if(q&&b.score!==a.score)return b.score-a.score;
+    return a.cleanName.localeCompare(b.cleanName,"id",{sensitivity:"base"});
+  });
+  var curIdx=+el("perfumeSelect").value;
+  listEl.innerHTML=items.map(function(o){
+    var isSel=(o.i===curIdx);
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-pidx="'+o.i+'">'+
+      '<div style="font-weight:700;font-size:14.5px;color:#3b312a">'+esc(o.cleanName)+'</div>'+
+      (isSel?'<span class="badge ok">✓ Dipilih</span>':'')+
+    '</div>';
+  }).join("")||'<p class="note" style="text-align:center;margin-top:20px">Parfum tidak ditemukan.</p>';
+  listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
+    row.onclick=function(){
+      setSelectedPerfume(+this.getAttribute("data-pidx"));
+      el("perfumePickerModal").classList.add("hide");
+    };
+  });
+}
+if(el("perfumePickDisplay"))el("perfumePickDisplay").onclick=function(){
+  if(el("perfumePickerSearch"))el("perfumePickerSearch").value="";
+  renderPerfumeOptions("");
+  el("perfumePickerModal").classList.remove("hide");
+  setTimeout(function(){if(el("perfumePickerSearch"))el("perfumePickerSearch").focus();},80);
+};
+if(el("perfumePickerCloseBtn"))el("perfumePickerCloseBtn").onclick=function(){
+  el("perfumePickerModal").classList.add("hide");
+};
+if(el("perfumePickerSearch"))el("perfumePickerSearch").oninput=function(){
+  renderPerfumeOptions(this.value);
+};
 
 function renderSelects(){
-  renderPerfumeOptions(el("searchParfum").value);
+  setSelectedPerfume(+el("perfumeSelect").value);
   el("mixSelect").innerHTML='<option value="-1">-- Pilih Campuran --</option>'+data.mixes.map(function(x,i){
-    var lbl=(x.code?x.code+" - ":"")+(x.displayName||x.name);
+    var lbl=x.displayName||String(x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
     return '<option value="'+i+'">'+esc(lbl)+' ('+(x.price===0?"Gratis":fmt(x.price)+"/ml")+')</option>';
   }).join("");
   var caps=data.capacities.slice().sort(function(a,b){return a.size-b.size;});
@@ -2840,12 +2918,20 @@ function renderSelects(){
       }
     };
   });
-  var sortedB=data.purchases.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){
-    if(a.x.name.toLowerCase()==="refill")return -1;
-    if(b.x.name.toLowerCase()==="refill")return 1;
-    return 0;
+  var sortedB=data.purchases.map(function(x,i){
+    var cleanB=String(x.displayName||x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"").trim();
+    return {x:x,i:i,cleanB:cleanB};
+  }).sort(function(a,b){
+    var aRef=(a.cleanB.toLowerCase()==="refill"||a.x.price===0);
+    var bRef=(b.cleanB.toLowerCase()==="refill"||b.x.price===0);
+    if(aRef&&!bRef)return -1;
+    if(!aRef&&bRef)return 1;
+    return a.cleanB.localeCompare(b.cleanB,"id",{sensitivity:"base"});
   });
-  el("purchaseSelect").innerHTML='<option value="-1">-- Pilih Botol / Kemasan --</option>'+sortedB.map(function(o){return '<option value="'+o.i+'">'+esc(o.x.name)+(o.x.price>0?" — "+fmt(o.x.price):" (Gratis)")+'</option>';}).join("");
+  el("purchaseSelect").innerHTML='<option value="-1">-- Pilih Botol / Kemasan --</option>'+sortedB.map(function(o){
+    var labelB=o.cleanB.toLowerCase()==="refill"?"Refill":o.cleanB;
+    return '<option value="'+o.i+'">'+esc(labelB)+'</option>';
+  }).join("");
 }
 function setCapacityValue(val){
   el("capacityInput").value=val||"";
@@ -2926,10 +3012,12 @@ function updateKasirSticky(){
   var total=getCartTotal();
   if(el("ksCartVal"))el("ksCartVal").textContent=fmt(total);
   if(el("ksCartCount"))el("ksCartCount").textContent=cart.length+" item";
-  if(el("addCartBadge"))el("addCartBadge").textContent=cart.length;
 }
 function renderCart(){
-  el("cartCount").textContent=cart.length;
+  if(el("cartCount")){
+    el("cartCount").textContent=cart.length;
+    el("cartCount").classList.toggle("hide",cart.length===0);
+  }
   if(!cart.length){
     el("cartList").innerHTML='<p class="note">Keranjang masih kosong.</p>';
     el("cartTotal").textContent="Rp0";updateKasirSticky();return;
@@ -2951,8 +3039,7 @@ el("addToCartBtn").onclick=function(){
   if(!it){toast("Lengkapi pilihan parfum, kapasitas, campuran & botol.","err");return;}
   cart.push(it);
   renderCart();
-  el("searchParfum").value="";
-  renderPerfumeOptions("");
+  setSelectedPerfume(-1);
   el("mixSelect").value="-1";
   el("purchaseSelect").value="-1";
   setCapacityValue("");
@@ -5633,19 +5720,21 @@ function all(){
   if(el("autoMinPctInput"))el("autoMinPctInput").value=ac.minRecPct;
   if(el("autoSyncSecInput"))el("autoSyncSecInput").value=ac.syncSec;
   if(el("autoRetainYearsInput"))el("autoRetainYearsInput").value=ac.retainYears;
-  renderSelects();renderOutletList();renderEmployeeSetting();renderExpCatSetting();
-  listRender("perfumes","perfumeList",el("filterMasterParfum")?el("filterMasterParfum").value:"");
-  renderUnifiedAdditionalMaster();
-  renderCapacityList();
-  renderDistQtyMasterList();
+  renderSelects();
   if(el("rounding"))el("rounding").value=data.rounding;
   refreshKnob();calcCurrentItem();renderCart();
-  renderLowStock();renderReport();renderStokAwal();renderStokSystem();
-  renderDistItems();updateDistHargaBeliBox();renderDistCart();renderDistQueue();renderDistHistory();renderDistRekap();updateDistHargaBeliWarn();
-  renderAuditSession();renderAuditHistoryNew();
-  renderMinOutletSelect();
-  renderGrafik();renderDevRequests();renderAdminNotif();
-  if(session&&session.role!=="staff"){renderMgmt();renderExpenseMgmt();}
+  renderLowStock();
+  if(currentTabId==="tLaporan")renderReport();
+  else if(currentTabId==="tStokMasuk"){renderDistItems();renderDistCart();renderDistQueue();renderDistHistory();renderDistRekap();updateDistHargaBeliWarn();}
+  else if(currentTabId==="tGrafik")renderGrafik();
+  else if(currentTabId==="tAdmin"){listRender("perfumes","perfumeList",el("filterMasterParfum")?el("filterMasterParfum").value:"");renderUnifiedAdditionalMaster();renderDevRequests();}
+  else if(currentTabId==="tSetting"){renderOutletList();renderEmployeeSetting();renderExpCatSetting();renderCapacityList();renderDistQtyMasterList();}
+  else if(currentTabId==="tNotif"){renderAdminNotif();renderDevRequests();}
+  else if(currentTabId==="tKelolaStok"&&activeKsSub){openKsSub(activeKsSub);}
+  if(session&&(session.role==="management"||session.role==="admin")){
+    if(currentTabId==="tMgmt")renderMgmt();
+    if(currentTabId==="tExpenseMgmt")renderExpenseMgmt();
+  }
 }
 
 var currentTabId="tKasir";
@@ -5718,7 +5807,6 @@ function setTab(id){
 Object.keys(TAB_MAP).forEach(function(id){if(el(id))el(id).onclick=function(){setTab(id);};});
 
 /* ================== INPUT BINDING & INIT ================== */
-el("searchParfum").oninput=function(){renderPerfumeOptions(this.value);};
 function renderUnifiedAdditionalMaster(){
   if(!el("additionalUnifiedList"))return;
   var q=(el("filterMasterAdditional")?el("filterMasterAdditional").value:"").toLowerCase().trim();
@@ -5970,7 +6058,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
