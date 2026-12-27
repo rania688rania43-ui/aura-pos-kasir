@@ -2744,8 +2744,8 @@ function renderLoginOutlets(){
       return;
     }
   }
-  if(el("homeAdminBtn"))el("homeAdminBtn").textContent="Admin";
-  if(el("homeMgmtBtn"))el("homeMgmtBtn").textContent="Management";
+  if(el("homeAdminBtn"))el("homeAdminBtn").textContent="Pengaturan";
+  if(el("homeMgmtBtn"))el("homeMgmtBtn").textContent="Laporan";
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
       var isHome=(krySesi&&krySesi.outlet===o);
