@@ -3916,7 +3916,25 @@ function updateExpenseFormFields(){
     el("expNoteInput").placeholder="Catatan pengeluaran...";
   }
 }
-if(el("expCategorySelect"))el("expCategorySelect").onchange=updateExpenseFormFields;
+function cancelNoExpenseIfActive(){
+  if(!session)return;
+  var d=(session.role==="staff")?todayStr():(el("reportDate").value||todayStr());
+  var key=session.outlet+"|"+d;
+  if(noExpenseFlags[key]){
+    delete noExpenseFlags[key];
+    saveNoExpenseFlags();
+    renderReport();
+    toast("🔄 Status nihil dibatalkan. Silakan isi pengeluaran.","ok");
+  }
+}
+if(el("expCategorySelect")){
+  el("expCategorySelect").onfocus=cancelNoExpenseIfActive;
+  el("expCategorySelect").onclick=cancelNoExpenseIfActive;
+  el("expCategorySelect").onchange=function(){
+    cancelNoExpenseIfActive();
+    updateExpenseFormFields();
+  };
+}
 function getDailyExpenses(outlet,dateStr){
   return (expenses||[]).filter(function(x){return x.outlet===outlet&&x.date===dateStr;});
 }
@@ -3927,7 +3945,7 @@ function isExpenseReadyForClosing(outlet,dateStr){
 }
 if(el("noExpenseTodayBtn"))el("noExpenseTodayBtn").onclick=function(){
   if(!session)return;
-  var d=el("reportDate").value||todayStr();
+  var d=(session.role==="staff")?todayStr():(el("reportDate").value||todayStr());
   if(session.role==="staff" && isDateClosed(session.outlet,d)){
     toast("🔒 Data tanggal "+d+" sudah di-Closing. Tidak bisa diubah.","err");
     return;
@@ -3947,9 +3965,11 @@ if(el("noExpenseTodayBtn"))el("noExpenseTodayBtn").onclick=function(){
     noExpenseFlags[key]=true;
     saveNoExpenseFlags();
     renderReport();
-    toast("✅ Ditandai: Tidak ada pengeluaran pada "+d,"ok");
+    setClosingTab("omzet");
+    toast("✅ Ditandai tidak ada pengeluaran. Silakan tekan CLOSING.","ok");
   }
 };
+
 if(el("addExpenseBtn"))el("addExpenseBtn").onclick=function(){
   if(!session)return;
   var d=el("reportDate").value||todayStr();
@@ -4075,8 +4095,9 @@ function renderReport(){
       noExpBtn.style.background="#fef3c7";
       noExpBtn.style.borderColor="#fcd34d";
       noExpBtn.style.color="#92400e";
-      expFormEls.forEach(function(fid){if(el(fid))el(fid).disabled=true;});
+      expFormEls.forEach(function(fid){if(el(fid))el(fid).disabled=(fid!=="expCategorySelect");});
     }else{
+
       noExpBtn.classList.remove("hide");
       noExpBtn.textContent="✅ Tidak Ada Pengeluaran Hari Ini";
       noExpBtn.style.background="#f0fdf4";
