@@ -4020,7 +4020,16 @@ window._delExpense=function(id){
 
 function renderReport(){
   if(!session)return;
-  var d=el("reportDate").value||todayStr();
+  var isStaffOnly=(session.role==="staff");
+  if(el("reportDate")){
+    if(isStaffOnly){
+      el("reportDate").value=todayStr();
+      el("reportDate").disabled=true;
+    }else{
+      el("reportDate").disabled=false;
+    }
+  }
+  var d=isStaffOnly?todayStr():(el("reportDate").value||todayStr());
   if(el("expDateLabel"))el("expDateLabel").textContent=d;
   renderExpenseFormOptions();
   var list=sales.filter(function(s){return s.outlet===session.outlet&&s.date===d;});
