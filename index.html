@@ -219,10 +219,14 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   font-size:10.5px;font-weight:800;color:#5c6e58;margin-top:5px;
   text-align:center;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+@keyframes pageSlideRight{from{opacity:.35;transform:translateX(38px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pageSlideLeft{from{opacity:.35;transform:translateX(-38px)}to{opacity:1;transform:translateX(0)}}
+.page-slide-r{animation:pageSlideRight .22s cubic-bezier(.22,.8,.36,1)}
+.page-slide-l{animation:pageSlideLeft .22s cubic-bezier(.22,.8,.36,1)}
 .btn-admin-gold{
-  flex:1;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.32);
+  flex:1;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);
   border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;
-  text-align:center;backdrop-filter:blur(4px);transition:background .15s,transform .1s;
+  text-align:center;transition:background .15s,transform .1s;
 }
 .btn-admin-gold:active{background:rgba(255,255,255,.26);transform:scale(.98)}
 .btn-sync-top{
@@ -5891,10 +5895,12 @@ function all(){
   if(el("autoMinPctInput"))el("autoMinPctInput").value=ac.minRecPct;
   if(el("autoSyncSecInput"))el("autoSyncSecInput").value=ac.syncSec;
   if(el("autoRetainYearsInput"))el("autoRetainYearsInput").value=ac.retainYears;
-  renderSelects();
-  if(el("rounding"))el("rounding").value=data.rounding;
-  refreshKnob();calcCurrentItem();renderCart();
-  renderLowStock();
+  if(currentTabId==="tKasir"){
+    renderSelects();
+    if(el("rounding"))el("rounding").value=data.rounding;
+    refreshKnob();calcCurrentItem();renderCart();
+  }
+  if(currentTabId==="tOrder")renderLowStock();
   if(currentTabId==="tLaporan")renderReport();
   else if(currentTabId==="tStokMasuk"){renderDistItems();renderDistCart();renderDistQueue();renderDistHistory();renderDistRekap();updateDistHargaBeliWarn();}
   else if(currentTabId==="tGrafik")renderGrafik();
@@ -5951,18 +5957,26 @@ el("topBackBtn").onclick=function(){
   if(currentTabId!==home)setTab(home);
 };
 
-function setTab(id){
+function setTab(id,slideDir){
   var adminTabs = ["tKelolaStok","tAdmin","tSetting","tNotif"];
   if (adminTabs.indexOf(id) >= 0 && (!session || session.role !== "admin")) {
     toast("Akses ditolak! Halaman ini khusus Admin.","err");
     return;
   }
   currentTabId=id;
-  Object.keys(TAB_MAP).forEach(function(k){if(el(TAB_MAP[k]))el(TAB_MAP[k]).classList.add("hide");});
+  Object.keys(TAB_MAP).forEach(function(k){
+    var sec=el(TAB_MAP[k]);
+    if(sec){sec.classList.add("hide");sec.classList.remove("page-slide-r","page-slide-l");}
+  });
   document.querySelectorAll("#navTabs .tab").forEach(function(t){t.classList.remove("active");});
-  if(el(TAB_MAP[id]))el(TAB_MAP[id]).classList.remove("hide");
+  var activeSec=el(TAB_MAP[id]);
+  if(activeSec){
+    activeSec.classList.remove("hide");
+    if(slideDir==="left")activeSec.classList.add("page-slide-r");
+    else if(slideDir==="right")activeSec.classList.add("page-slide-l");
+  }
   if(el(id))el(id).classList.add("active");
-  if(id==="tKasir")refreshKnob();
+  if(id==="tKasir"){renderSelects();refreshKnob();calcCurrentItem();renderCart();}
   if(id==="tOrder")renderLowStock();
   if(id==="tLaporan"){setClosingTab("omzet");renderReport();}
   if(id==="tGrafik")renderGrafik();
@@ -6011,8 +6025,8 @@ function renderSwipeIndicator(){
       var ids=getVisibleTabIds();
       var idx=ids.indexOf(currentTabId);
       if(idx<0)return;
-      if(dx<0&&idx<ids.length-1){setTab(ids[idx+1]);window.scrollTo(0,0);}
-      else if(dx>0&&idx>0){setTab(ids[idx-1]);window.scrollTo(0,0);}
+      if(dx<0&&idx<ids.length-1){setTab(ids[idx+1],"left");window.scrollTo(0,0);}
+      else if(dx>0&&idx>0){setTab(ids[idx-1],"right");window.scrollTo(0,0);}
     }
   },{passive:true});
 })();
