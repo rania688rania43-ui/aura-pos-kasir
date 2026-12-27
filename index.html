@@ -70,16 +70,24 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
   border:0;background:#dc2626;color:#fff;border-radius:8px;
   padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;
 }
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:4px 0 10px;scrollbar-width:none}
+.tabs{
+  display:flex;gap:4px;overflow-x:auto;padding:0;margin:2px 0 10px;
+  border-bottom:1px solid var(--line);background:#fff;border-radius:10px 10px 0 0;
+  scrollbar-width:none;
+}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
-  flex:0 0 auto;border:1px solid var(--line);border-radius:11px;
-  padding:9px 12px;background:var(--card);font-weight:700;font-size:12.5px;
-  color:var(--text);cursor:pointer;white-space:nowrap;transition:.2s;
-  position:relative;display:inline-flex;align-items:center;gap:6px;
+  flex:1 0 auto;border:0;border-top:3px solid transparent;border-radius:0;
+  padding:9px 12px 8px;background:transparent;font-weight:700;font-size:12.5px;
+  color:var(--muted);cursor:pointer;white-space:nowrap;transition:.18s;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;
 }
-.tab.active{background:linear-gradient(135deg,#e0f2fe,#dcfce7);border-color:#7dd3fc;color:var(--blue);box-shadow:0 2px 8px rgba(13,110,253,.1)}
-.tab:hover:not(.active){border-color:#93c5fd}
+.tab.active{
+  border-top:3px solid var(--blue);
+  color:var(--blue);font-weight:900;
+  background:linear-gradient(180deg,rgba(92,110,88,.10),transparent);
+}
+.tab:hover:not(.active){color:var(--text)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:10px 0;box-shadow:var(--shadow)}
 label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px;color:#1e3a8a}
 select,input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #bfdbfe;border-radius:var(--radius-sm);background:#fff;color:var(--text);font-size:14px;transition:border .15s,background .15s}
@@ -634,7 +642,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 <div id="viewOnlyBanner" class="view-only-banner hide">👁️ MODE PANTAU (Hanya Lihat — Tidak Bisa Transaksi / Mengubah Data)</div>
 
-<div class="tabs hide" id="navTabs">
+<div class="tabs" id="navTabs">
 <button type="button" class="tab role-staff role-view active" id="tKasir">Kasir</button>
 <button type="button" class="tab role-staff role-view" id="tLaporan">Closing</button>
 <button type="button" class="tab role-staff role-view" id="tOrder">Order <span id="orderBadgeCount" class="badge alert hide">0</span></button>
@@ -647,7 +655,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <button type="button" class="tab role-mgmt hide" id="tExpenseMgmt">💸 Pengeluaran</button>
 <button type="button" class="tab role-admin hide" id="tNotif">🔔 Notif <span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
 </div>
-<div class="swipe-indicator" id="swipeIndicatorWrap"></div>
 <!-- ============ KASIR ============ -->
 <section id="secKasir">
 <div class="kasir-sticky">
@@ -1048,8 +1055,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <div class="card">
   <div class="row">
     <div class="adminhead" style="margin:0">💻 Stok System Outlet Ini</div>
-    <button type="button" class="btn secondary sm" id="exportStokSysBtn">📤 Export (.xls)</button>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="btn sm" id="recalcBalanceBtn" style="background:#5c6e58">⚖️ Balance</button>
+      <button type="button" class="btn secondary sm" id="exportStokSysBtn">📤 Export</button>
+    </div>
   </div>
+  <p class="note">Ketuk <strong>✅ Jual / ⛔ Mati</strong> pada tiap item untuk mematikan atau mengaktifkan penjualan item tersebut khusus di cabang ini.</p>
   <div class="grid" style="margin-top:6px">
     <div>
       <label>Filter Kelompok</label>
@@ -2439,6 +2450,80 @@ function ensureOutletStock(outlet){
   saveStocks();
 }
 
+function isItemDisabledInOutlet(outlet,cat,name){
+  if(!data.disabledItems)return false;
+  return !!data.disabledItems[outlet+"|"+cat+"|"+name];
+}
+function toggleItemDisabledInOutlet(outlet,cat,name){
+  if(!data.disabledItems)data.disabledItems={};
+  var key=outlet+"|"+cat+"|"+name;
+  if(data.disabledItems[key])delete data.disabledItems[key];
+  else data.disabledItems[key]=true;
+  saveMaster();markDirty();
+}
+function recalcOutletBalance(outlet){
+  ensureOutletStock(outlet);
+  var s=stocks[outlet];
+  var startD=s.startDate||"1970-01-01";
+  var bal={perfumes:{},mixes:{},purchases:{},additionals:{}};
+  data.perfumes.forEach(function(p){bal.perfumes[p.name]=+(s.initial.perfumes[p.name]||0);});
+  data.mixes.forEach(function(m){bal.mixes[m.name]=+(s.initial.mixes[m.name]||0);});
+  data.purchases.forEach(function(b){bal.purchases[b.name]=+(s.initial.purchases[b.name]||0);});
+  (data.additionals||[]).forEach(function(a){bal.additionals[a.name]=+(s.initial.additionals[a.name]||0);});
+
+  var outAudits=(auditSessions||[]).filter(function(a){return a.outlet===outlet&&a.status==="final"&&a.date>=startD;}).sort(function(a,b){return String(a.id).localeCompare(String(b.id));});
+  var lastAuditMap={};
+  outAudits.forEach(function(a){
+    (a.items||[]).forEach(function(it){
+      lastAuditMap[it.cat+"|"+it.name]={date:a.date,act:+it.act||0};
+    });
+  });
+
+  Object.keys(lastAuditMap).forEach(function(k){
+    var parts=k.split("|"),cat=parts[0],nm=parts.slice(1).join("|");
+    if(bal[cat])bal[cat][nm]=lastAuditMap[k].act;
+  });
+
+  distHistory.filter(function(d){return d.outlet===outlet&&d.date>=startD;}).forEach(function(d){
+    (d.items||[]).forEach(function(it){
+      var aud=lastAuditMap[it.cat+"|"+it.name];
+      if(aud&&d.date<aud.date)return;
+      if(!bal[it.cat])bal[it.cat]={};
+      bal[it.cat][it.name]=(bal[it.cat][it.name]||0)+(+it.qtyNet||0);
+    });
+  });
+
+  var faktorSusut=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
+  sales.filter(function(tr){return tr.outlet===outlet&&tr.date>=startD;}).forEach(function(tr){
+    (tr.items||[]).forEach(function(it){
+      if(it.parfum){
+        var audP=lastAuditMap["perfumes|"+it.parfum];
+        if(!audP||tr.date>=audP.date){
+          bal.perfumes[it.parfum]=Math.max(0,(bal.perfumes[it.parfum]||0)-((+it.oil||0)*faktorSusut));
+        }
+      }
+      if(it.campuran){
+        var audM=lastAuditMap["mixes|"+it.campuran];
+        if(!audM||tr.date>=audM.date){
+          bal.mixes[it.campuran]=Math.max(0,(bal.mixes[it.campuran]||0)-(+it.sol||0));
+        }
+      }
+      if(it.botol){
+        var bObj=data.purchases.find(function(x){return x.name===it.botol;});
+        if(bObj&&bObj.price>0){
+          var audB=lastAuditMap["purchases|"+it.botol];
+          if(!audB||tr.date>=audB.date){
+            bal.purchases[it.botol]=Math.max(0,(bal.purchases[it.botol]||0)-1);
+          }
+        }
+      }
+    });
+  });
+
+  s.current=bal;
+  saveStocks();
+}
+
 /* ================== STOK MIN & RATA-RATA 10 HARI ================== */
 function getStokMin(outlet,cat,name){
   var key=outlet+"|"+cat+"|"+name;
@@ -2857,7 +2942,9 @@ function renderPerfumeOptions(filter){
   var listEl=el("perfumePickerList");
   if(!listEl)return;
   var q=(filter||"").trim();
+  var outNow=session?session.outlet:"";
   var items=data.perfumes.map(function(x,i){
+    if(outNow&&isItemDisabledInOutlet(outNow,"perfumes",x.name))return {x:x,i:i,cleanName:"",score:0};
     var cleanName=(x.displayName||String(x.name||"").replace(/^\d+\s*-\s*/,"")).trim();
     var sc=q?Math.max(fuzzyScoreParfum(cleanName,q),fuzzyScoreParfum(x.code||"",q)):100;
     return {x:x,i:i,cleanName:cleanName,score:sc};
@@ -2896,7 +2983,9 @@ if(el("perfumePickerSearch"))el("perfumePickerSearch").oninput=function(){
 
 function renderSelects(){
   setSelectedPerfume(+el("perfumeSelect").value);
+  var outSel=session?session.outlet:"";
   el("mixSelect").innerHTML='<option value="-1">-- Pilih Campuran --</option>'+data.mixes.map(function(x,i){
+    if(outSel&&isItemDisabledInOutlet(outSel,"mixes",x.name))return "";
     var lbl=x.displayName||String(x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
     return '<option value="'+i+'">'+esc(lbl)+' ('+(x.price===0?"Gratis":fmt(x.price)+"/ml")+')</option>';
   }).join("");
@@ -2926,8 +3015,8 @@ function renderSelects(){
   });
   var sortedB=data.purchases.map(function(x,i){
     var cleanB=String(x.displayName||x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"").trim();
-    return {x:x,i:i,cleanB:cleanB};
-  }).sort(function(a,b){
+    return {x:x,i:i,cleanB:cleanB,off:(outSel&&x.price>0&&isItemDisabledInOutlet(outSel,"purchases",x.name))};
+  }).filter(function(o){return !o.off;}).sort(function(a,b){
     var aRef=(a.cleanB.toLowerCase()==="refill"||a.x.price===0);
     var bRef=(b.cleanB.toLowerCase()==="refill"||b.x.price===0);
     if(aRef&&!bRef)return -1;
@@ -3294,20 +3383,23 @@ function getLowStockItems(outlet){
   ensureOutletStock(outlet);
   var res=[],cur=stocks[outlet].current;
   data.perfumes.forEach(function(p){
+    if(isItemDisabledInOutlet(outlet,"perfumes",p.name))return;
     var q=cur.perfumes[p.name]||0,m=getStokMin(outlet,"perfumes",p.name);
     if(q<=m)res.push({cat:"Bibit Parfum",name:p.name,displayName:p.displayName||p.name,qty:q,min:m,unit:"ml",catKey:"perfumes"});
   });
   data.mixes.forEach(function(x){
+    if(isItemDisabledInOutlet(outlet,"mixes",x.name))return;
     var q=cur.mixes[x.name]||0,m=getStokMin(outlet,"mixes",x.name);
     if(q<=m)res.push({cat:"Campuran",name:x.name,displayName:x.displayName||x.name,qty:q,min:m,unit:"ml",catKey:"mixes"});
   });
   data.purchases.forEach(function(b){
-    if(b.price>0){
+    if(b.price>0&&!isItemDisabledInOutlet(outlet,"purchases",b.name)){
       var q=cur.purchases[b.name]||0,m=getStokMin(outlet,"purchases",b.name);
       if(q<=m)res.push({cat:"Botol",name:b.name,displayName:b.displayName||b.name,qty:q,min:m,unit:"pcs",catKey:"purchases"});
     }
   });
   (data.additionals||[]).forEach(function(a){
+    if(isItemDisabledInOutlet(outlet,"additionals",a.name))return;
     var q=cur.additionals[a.name]||0,m=getStokMin(outlet,"additionals",a.name);
     if(q<=m)res.push({cat:"Additional",name:a.name,displayName:a.displayName||a.name,qty:q,min:m,unit:"pcs",catKey:"additionals"});
   });
@@ -3579,7 +3671,7 @@ async function pullCloudData(){
           });
         }
       });
-      saveDistHistory();if(session&&session.role!=="staff")renderMgmt();
+      saveDistHistory();if(session)recalcOutletBalance(session.outlet);if(session&&session.role!=="staff")renderMgmt();
     }
     if(j&&Array.isArray(j.reqs)){delReqs=j.reqs;saveReqs();renderDevRequests();if(session)all();}
   }catch(e){}
@@ -4392,12 +4484,27 @@ function renderStokSystem(){
     return (it.name+" "+it.displayName).toLowerCase().indexOf(q)>=0;
   });
   el("stokSysList").innerHTML=filtered.map(function(it){
+    var isOff=isItemDisabledInOutlet(out,it.catKey,it.name);
     var min=getStokMin(out,it.catKey,it.name);
-    var isLow=it.qty<=min;
-    var badge=isLow?'<span class="badge alert">Minim (≤'+min+')</span>':'<span class="badge ok">Aman</span>';
-    return '<div class="item"><div class="row"><div><strong>'+esc(it.displayName)+'</strong><div class="small">'+it.cat+' · '+esc(it.name)+'</div></div><div style="text-align:right"><strong>'+it.qty.toFixed(it.unit==="ml"?1:0)+' '+it.unit+'</strong><div>'+badge+'</div></div></div></div>';
+    var isLow=!isOff&&(it.qty<=min);
+    var badge=isOff?'<span class="badge wait">Tidak Dijual</span>':(isLow?'<span class="badge alert">Minim (≤'+min+')</span>':'<span class="badge ok">Aman</span>');
+    var tglBtn='<button type="button" class="btn sm" onclick="window._tglOutItem(\''+it.catKey+'\',\''+esc(it.name).replace(/'/g,"\\'")+'\')" style="margin-top:4px;padding:4px 8px;font-size:11px;background:'+(isOff?'#fee2e2;color:#b91c1c':'#dcfce7;color:#15803d')+'">'+(isOff?'⛔ Mati':'✅ Jual')+'</button>';
+    return '<div class="item" style="'+(isOff?'opacity:.65;background:#f1f5f9':'')+'"><div class="row"><div><strong>'+esc(it.displayName)+'</strong><div class="small">'+it.cat+' · '+esc(it.name)+'</div></div><div style="text-align:right"><strong>'+it.qty.toFixed(it.unit==="ml"?1:0)+' '+it.unit+'</strong><div>'+badge+' '+tglBtn+'</div></div></div></div>';
   }).join("")||'<p class="note">Tidak ada item ditemukan.</p>';
 }
+window._tglOutItem=function(catKey,name){
+  if(!session)return;
+  toggleItemDisabledInOutlet(session.outlet,catKey,name);
+  renderStokSystem();renderSelects();renderLowStock();renderDistItems(true);
+  var off=isItemDisabledInOutlet(session.outlet,catKey,name);
+  toast(off?("⛔ "+name+" dimatikan di "+session.outlet):("✅ "+name+" diaktifkan kembali di "+session.outlet),"ok");
+};
+if(el("recalcBalanceBtn"))el("recalcBalanceBtn").onclick=function(){
+  if(!session)return;
+  recalcOutletBalance(session.outlet);
+  renderStokSystem();renderLowStock();
+  toast("⚖️ Stok System "+session.outlet+" berhasil dihitung ulang & balance!","ok");
+};
 el("stokSysCatFilter").onchange=renderStokSystem;
 el("stokSysSearch").oninput=renderStokSystem;
 el("exportStokSysBtn").onclick=function(){
@@ -4430,17 +4537,20 @@ function getSusutRate(cat){
 }
 var distOrderDraft=[],distExtraDraft=[],distPickerSelected={},distPickerGrp="perfumes",distLoadedOutlet="";
 function getAllUnifiedDistItems(){
-  var all=[];
+  var all=[],outNow=session?session.outlet:"";
   (data.perfumes||[]).forEach(function(x){
+    if(outNow&&isItemDisabledInOutlet(outNow,"perfumes",x.name))return;
     all.push({cat:"perfumes",grp:"Parfum",name:x.name,code:x.code||"",displayName:x.displayName||x.name});
   });
   (data.mixes||[]).forEach(function(x){
+    if(outNow&&isItemDisabledInOutlet(outNow,"mixes",x.name))return;
     all.push({cat:"mixes",grp:"Additional (Campuran)",name:x.name,code:x.code||"",displayName:x.displayName||x.name});
   });
   (data.purchases||[]).forEach(function(x){
-    if(x.price>0)all.push({cat:"purchases",grp:"Additional (Botol)",name:x.name,code:"",displayName:x.displayName||x.name});
+    if(x.price>0&&!(outNow&&isItemDisabledInOutlet(outNow,"purchases",x.name)))all.push({cat:"purchases",grp:"Additional (Botol)",name:x.name,code:"",displayName:x.displayName||x.name});
   });
   (data.additionals||[]).forEach(function(x){
+    if(outNow&&isItemDisabledInOutlet(outNow,"additionals",x.name))return;
     all.push({cat:"additionals",grp:"Additional",name:x.name,code:x.code||"",displayName:x.displayName||x.name});
   });
   return all;
@@ -5831,17 +5941,10 @@ function getVisibleTabIds(){
   return Array.from(document.querySelectorAll("#navTabs .tab:not(.hide)")).map(function(t){return t.id;});
 }
 function renderSwipeIndicator(){
-  var wrap=el("swipeIndicatorWrap");
-  if(!wrap||!session)return;
-  var ids=getVisibleTabIds();
-  if(!ids.length){wrap.innerHTML="";return;}
-  var dots=ids.map(function(tid){
-    return '<span class="swipe-dot'+(tid===currentTabId?' active':'')+'" data-tid="'+tid+'"></span>';
-  }).join("");
-  wrap.innerHTML=dots+'<span class="swipe-title-pill">'+(TAB_LABELS[currentTabId]||"")+' · Geser ↔</span>';
-  wrap.querySelectorAll(".swipe-dot").forEach(function(d){
-    d.onclick=function(){setTab(this.getAttribute("data-tid"));};
-  });
+  var activeTab=el(currentTabId);
+  if(activeTab&&activeTab.scrollIntoView){
+    try{activeTab.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});}catch(e){}
+  }
 }
 (function initSwipeNav(){
   var sx=0,sy=0,st=0,ignore=false,appEl=el("mainApp");
