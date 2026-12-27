@@ -6032,9 +6032,8 @@ function renderSwipeIndicator(){
   }
 }
 (function initSwipeNav(){
-  var sx=0,sy=0,st=0,ignore=false,appEl=el("mainApp");
-  if(!appEl)return;
-  appEl.addEventListener("touchstart",function(e){
+  var sx=0,sy=0,st=0,ignore=false;
+  document.addEventListener("touchstart",function(e){
     if(!session||e.touches.length!==1){ignore=true;return;}
     var t=e.target;
     if(t.closest("#scWrap")||t.closest(".mini-chart-scroll")||t.closest(".min-table-wrap")||t.closest("table")||t.closest(".report-tabs")||t.closest(".master-tabs")||t.tagName==="INPUT"||t.tagName==="SELECT"){
@@ -6042,12 +6041,15 @@ function renderSwipeIndicator(){
     }
     ignore=false;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();
   },{passive:true});
-  appEl.addEventListener("touchend",function(e){
+  document.addEventListener("touchend",function(e){
     if(ignore||!session||!e.changedTouches.length)return;
     var dx=e.changedTouches[0].clientX-sx;
     var dy=e.changedTouches[0].clientY-sy;
     var dt=Date.now()-st;
-    if(dt<650&&Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){
+    var w=window.innerWidth||360;
+    var isEdge=(sx<=36||sx>=w-36);
+    var minDist=isEdge?26:36;
+    if(dt<850&&Math.abs(dx)>minDist&&Math.abs(dx)>Math.abs(dy)*1.15){
       var ids=getVisibleTabIds();
       var idx=ids.indexOf(currentTabId);
       if(idx<0)return;
