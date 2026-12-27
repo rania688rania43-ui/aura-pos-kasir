@@ -706,16 +706,51 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div><label>Campuran</label><select id="mixSelect"></select></div>
 </div>
 <label>Botol / Kemasan</label><select id="purchaseSelect"></select>
-<div style="margin-top:10px">
-<div class="row"><strong>Konsentrasi Bibit</strong><span class="pct" id="pctLabel">50%</span></div>
-<div style="display:flex; align-items:center; gap:8px; margin:10px 0;">
-  <button type="button" id="pctMinusBtn" style="width:34px; height:34px; border-radius:8px; border:1px solid #bfdbfe; background:#eff6ff; color:#0d6efd; font-size:18px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">◀</button>
-  <div class="sc-wrap" id="scWrap" style="flex:1; margin:0;">
-    <div class="sc-track"><div class="sc-fill" id="scFill"></div><div class="sc-knob" id="scKnob"></div></div>
+<div style="margin-top:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px">
+  <div class="row">
+    <div>
+      <div style="font-size:12px;font-weight:700;color:#475569">Konsentrasi Bibit</div>
+      <div style="display:flex;align-items:baseline;gap:6px;margin-top:2px">
+        <span class="pct" id="pctLabel" style="font-size:20px">50%</span>
+        <span class="small" id="pctRatioBadge" style="font-weight:800;color:#15803d">(1 : 1)</span>
+      </div>
+    </div>
+    <button type="button" class="btn secondary sm" id="openPctModalBtn" style="padding:7px 12px;font-size:12.5px">✏️ Edit</button>
   </div>
-  <button type="button" id="pctPlusBtn" style="width:34px; height:34px; border-radius:8px; border:1px solid #bfdbfe; background:#eff6ff; color:#0d6efd; font-size:18px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">▶</button>
+  <div class="status good" id="status" style="margin-top:4px;text-align:left">☑️ RECOMMENDED ☑️</div>
 </div>
-<div class="status good" id="status">☑️ RECOMMENDED ☑️</div>
+
+<!-- POP-UP ATUR KONSENTRASI BIBIT (PINTASAN 1:1, 2:1 & MANUAL GESER) -->
+<div id="pctModal" class="modal-bg hide" style="z-index:166">
+  <div class="modal-box" style="max-width:360px">
+    <div class="adminhead" style="text-align:center;font-size:16px">🧪 Atur Konsentrasi Bibit</div>
+    <div style="text-align:center;margin:8px 0">
+      <div id="modalPctBig" style="font-size:32px;font-weight:900;color:var(--blue);line-height:1.1">50%</div>
+      <div id="modalPctStatus" class="status good" style="margin-top:4px">☑️ RECOMMENDED ☑️</div>
+    </div>
+
+    <label style="margin-top:6px">Pintasan Takaran Cepat</label>
+    <div class="grid" style="margin-bottom:10px">
+      <button type="button" class="cat-pill-btn active" data-preset="50">⚖️ 1 : 1 (50%)</button>
+      <button type="button" class="cat-pill-btn" data-preset="66.6">🔥 2 : 1 (66,6%)</button>
+      <button type="button" class="cat-pill-btn" data-preset="75">💎 3 : 1 (75%)</button>
+      <button type="button" class="cat-pill-btn" data-preset="100">👑 Murni (100%)</button>
+    </div>
+
+    <label>Manual Geser / Halus (1% – 100%)</label>
+    <div style="display:flex;align-items:center;gap:8px;margin:10px 0">
+      <button type="button" id="pctMinusBtn" style="width:38px;height:38px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#0d6efd;font-size:18px;font-weight:bold;cursor:pointer;flex-shrink:0">◀</button>
+      <div class="sc-wrap" id="scWrap" style="flex:1;margin:0">
+        <div class="sc-track"><div class="sc-fill" id="scFill"></div><div class="sc-knob" id="scKnob"></div></div>
+      </div>
+      <button type="button" id="pctPlusBtn" style="width:38px;height:38px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#0d6efd;font-size:18px;font-weight:bold;cursor:pointer;flex-shrink:0">▶</button>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <button type="button" class="btn secondary" id="pctCancelBtn" style="margin:0">Batal</button>
+      <button type="button" class="btn" id="pctApplyBtn" style="margin:0">✅ Terapkan</button>
+    </div>
+  </div>
 </div>
 <div class="line"><span id="itemFormula">Komposisi</span><strong id="itemSubtotal">Rp0</strong></div>
 <button type="button" class="btn-add-cart-lg" id="addToCartBtn">
@@ -3142,28 +3177,84 @@ el("capDisplay").onclick=function(e){
 document.addEventListener("click",function(e){
   if(!e.target.closest("#capWrap")&&el("capMenu"))el("capMenu").classList.add("hide");
 });
-/* ================== KNOB ================== */
-var knob=el("scKnob"),wrap=el("scWrap"),fill=el("scFill"),dragging=false;
+/* ================== POP-UP KONSENTRASI BIBIT (1:1, 2:1 & MANUAL GESER) ================== */
+var knob=el("scKnob"),wrap=el("scWrap"),fill=el("scFill"),dragging=false,draftPct=50;
+function formatPctDisplay(v){
+  return (Math.abs(v-66.6)<0.05)?"66,6%":(Number.isInteger(v)?v+"%":String(v).replace(".",",")+"%");
+}
+function getRatioTag(v){
+  if(Math.abs(v-50)<0.05)return "(1 : 1)";
+  if(Math.abs(v-66.6)<0.05)return "(2 : 1)";
+  if(Math.abs(v-75)<0.05)return "(3 : 1)";
+  if(Math.abs(v-100)<0.05)return "(Murni)";
+  return "(Custom)";
+}
+function refreshModalPctUI(){
+  var lim=getAutoCfg().minRecPct||30;
+  var pos=Math.max(0,Math.min(100,((draftPct-1)/99)*100));
+  var col=draftPct<=lim?"#dc2626":"#16a34a";
+  if(knob){knob.style.left=pos+"%";knob.style.borderColor=col;}
+  if(fill){fill.style.width=pos+"%";fill.style.background=col;}
+  if(el("modalPctBig")){
+    el("modalPctBig").textContent=formatPctDisplay(draftPct)+" "+getRatioTag(draftPct);
+    el("modalPctBig").style.color=col;
+  }
+  if(el("modalPctStatus")){
+    el("modalPctStatus").textContent=draftPct<=lim?"NOT RECOMMENDED":"☑️ RECOMMENDED ☑️";
+    el("modalPctStatus").className="status "+(draftPct<=lim?"bad":"good");
+  }
+  document.querySelectorAll("#pctModal [data-preset]").forEach(function(btn){
+    var pv=parseFloat(btn.getAttribute("data-preset"));
+    btn.classList.toggle("active",Math.abs(draftPct-pv)<0.05);
+  });
+}
 function refreshKnob(){
   var lim=getAutoCfg().minRecPct||30;
-  var pos=((currentPct-1)/99)*100;
   var col=currentPct<=lim?"#dc2626":"#16a34a";
-  knob.style.left=pos+"%";knob.style.borderColor=col;
-  fill.style.width=pos+"%";fill.style.background=col;
+  if(el("pctLabel")){
+    el("pctLabel").textContent=formatPctDisplay(currentPct);
+    el("pctLabel").style.color=col;
+  }
+  if(el("pctRatioBadge"))el("pctRatioBadge").textContent=getRatioTag(currentPct);
 }
 function moveKnob(clientX){
   var rect=wrap.getBoundingClientRect();
+  if(!rect.width)return;
   var ratio=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
-  currentPct=Math.round(1+ratio*99);refreshKnob();calcCurrentItem();
+  draftPct=Math.round(1+ratio*99);
+  refreshModalPctUI();
 }
-el("pctMinusBtn").onclick = function(){if(currentPct > 1){ currentPct--; refreshKnob(); calcCurrentItem(); }};
-el("pctPlusBtn").onclick = function(){if(currentPct < 100){ currentPct++; refreshKnob(); calcCurrentItem(); }};
-knob.addEventListener("pointerdown",function(e){e.preventDefault();dragging=true;if(knob.setPointerCapture) knob.setPointerCapture(e.pointerId);});
-wrap.addEventListener("pointermove", function(e){ if(dragging) moveKnob(e.clientX); });
-knob.addEventListener("pointerup",function(){dragging=false;});
-knob.addEventListener("pointercancel",function(){dragging=false;});
+if(el("openPctModalBtn"))el("openPctModalBtn").onclick=function(){
+  draftPct=currentPct;
+  el("pctModal").classList.remove("hide");
+  refreshModalPctUI();
+};
+if(el("pctCancelBtn"))el("pctCancelBtn").onclick=function(){el("pctModal").classList.add("hide");};
+if(el("pctApplyBtn"))el("pctApplyBtn").onclick=function(){
+  currentPct=draftPct;
+  el("pctModal").classList.add("hide");
+  refreshKnob();calcCurrentItem();
+};
+document.querySelectorAll("#pctModal [data-preset]").forEach(function(btn){
+  btn.onclick=function(){
+    draftPct=parseFloat(this.getAttribute("data-preset"))||50;
+    refreshModalPctUI();
+  };
+});
+if(el("pctMinusBtn"))el("pctMinusBtn").onclick=function(){
+  draftPct=Math.max(1,Math.floor(draftPct)-1);
+  refreshModalPctUI();
+};
+if(el("pctPlusBtn"))el("pctPlusBtn").onclick=function(){
+  draftPct=Math.min(100,Math.ceil(draftPct)+1);
+  refreshModalPctUI();
+};
+if(knob)knob.addEventListener("pointerdown",function(e){e.preventDefault();dragging=true;if(knob.setPointerCapture)knob.setPointerCapture(e.pointerId);});
+if(wrap)wrap.addEventListener("pointermove",function(e){if(dragging)moveKnob(e.clientX);});
+if(knob)knob.addEventListener("pointerup",function(){dragging=false;});
+if(knob)knob.addEventListener("pointercancel",function(){dragging=false;});
 window.addEventListener("pointerup",function(){dragging=false;});
-wrap.addEventListener("click", function(e) { moveKnob(e.clientX); });
+if(wrap)wrap.addEventListener("click",function(e){moveKnob(e.clientX);});
 
 /* ================== CALC ITEM ================== */
 function refreshKasirFieldColors(){
@@ -3197,14 +3288,14 @@ function calcCurrentItem(){
   var raw=(oil*p.price)+(sol*m.price)+b.price;
   var step=Math.max(1,+data.rounding||1000);
   var sub=Math.ceil(raw/step)*step;
-  el("pctLabel").textContent=pct+"%";
+  refreshKnob();
   el("status").textContent=pct<=lim?"NOT RECOMMENDED":"☑️ RECOMMENDED ☑️";
   el("status").className="status "+(pct<=lim?"bad":"good");
   var desc=oil.toFixed(1)+"ml bibit + "+sol.toFixed(1)+"ml "+m.name+" + "+b.name;
   el("itemFormula").textContent=desc;
   el("itemSubtotal").textContent=fmt(sub);
   if(el("ksItemVal"))el("ksItemVal").textContent=fmt(sub);
-  if(el("ksItemDesc"))el("ksItemDesc").textContent=p.name.split(" - ")+" · "+vol+"ml · "+pct+"%";
+  if(el("ksItemDesc"))el("ksItemDesc").textContent=p.name.split(" - ")+" · "+vol+"ml · "+formatPctDisplay(pct);
   return {parfum:p.name,hargaMl:p.price,campuran:m.name,vol:vol,pct:pct,oil:oil,sol:sol,botol:b.name,subtotal:sub};
 }
 
@@ -3244,6 +3335,8 @@ el("addToCartBtn").onclick=function(){
   el("mixSelect").value="-1";
   el("purchaseSelect").value="-1";
   setCapacityValue("");
+  currentPct=50;
+  refreshKnob();calcCurrentItem();
   toast("✅ Masuk keranjang ("+cart.length+" item)","ok");
 };
 el("clearCartBtn").onclick=function(){cart=[];renderCart();};
@@ -6477,7 +6570,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["expCatPickerModal","expNumPadModal","perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
