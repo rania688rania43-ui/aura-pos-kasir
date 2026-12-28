@@ -37,11 +37,13 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
   background:var(--bg);border-bottom:1px solid var(--line);
   padding:6px 2px;margin:0 0 8px;
   display:flex;justify-content:space-between;align-items:center;gap:8px;
+  box-shadow:0 -8px 0 6px var(--bg);
 }
 .sticky-head h2{margin:0;font-size:14.5px;color:#3b312a;font-weight:800;white-space:nowrap}
 .sec-sticky-top{
   position:sticky;top:74px;z-index:35;
   background:var(--bg);padding:6px 0 4px;margin:0;
+  box-shadow:0 -8px 0 6px var(--bg);
 }
 .topbar{
   position:sticky;top:0;z-index:40;
@@ -1125,8 +1127,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <!-- ============ KELOLA STOK (MENU UTAMA 4 SUB-HALAMAN) ============ -->
 <section id="secKelolaStok" class="hide">
 <div id="ksHubView">
-  <div class="card">
-    <div class="adminhead">📦 Kelola Stok Outlet</div>
+  <div class="sec-sticky-top">
+    <div class="card" style="padding:9px 12px;margin:0 0 6px">
+      <div class="adminhead" style="margin:0;font-size:14px">📦 Kelola Stok Outlet</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:4px">
     <p class="note">Pilih menu pengelolaan stok di bawah ini. Gunakan panah <strong>←</strong> di pojok kiri atas untuk kembali.</p>
     <div class="stok-menu-grid">
       <div class="stok-menu-card" data-kssub="secStokAwal">
@@ -1283,17 +1289,23 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ MASTER (GLOBAL UNTUK SEMUA TOKO) ============ -->
 <section id="secMaster" class="hide">
-<div class="card">
-  <div class="adminhead">⚙️ Master Data Global (Semua Toko)</div>
-  <div class="grid" style="margin-bottom:8px">
-    <button type="button" class="btn secondary" id="masterExportCsvBtn" style="margin:0">📤 Export Excel (.xls)</button>
-    <button type="button" class="btn secondary" id="masterImportCsvBtn" style="margin:0">📥 Import Excel (.xls)</button>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="row" style="margin-bottom:6px">
+      <div class="adminhead" style="margin:0;font-size:14px">⚙️ Master Global</div>
+      <div style="display:flex;gap:4px">
+        <button type="button" class="btn secondary sm" id="masterExportCsvBtn" style="padding:4px 8px;font-size:11px">📤 Export</button>
+        <button type="button" class="btn secondary sm" id="masterImportCsvBtn" style="padding:4px 8px;font-size:11px">📥 Import</button>
+      </div>
+    </div>
+    <input type="file" id="masterImportCsvInput" accept=".xls,.csv,application/vnd.ms-excel,text/csv" style="display:none">
+    <div class="master-tabs" style="margin:0;padding:0">
+      <button type="button" class="master-tab active" data-mtab="parfum" style="padding:6px 12px;font-size:12px">🧴 Parfum</button>
+      <button type="button" class="master-tab" data-mtab="additional_all" style="padding:6px 12px;font-size:12px">📦 Additional</button>
+    </div>
   </div>
-  <input type="file" id="masterImportCsvInput" accept=".xls,.csv,application/vnd.ms-excel,text/csv" style="display:none">
-  <div class="master-tabs">
-    <button type="button" class="master-tab active" data-mtab="parfum">🧴 Parfum</button>
-    <button type="button" class="master-tab" data-mtab="additional_all">📦 Additional</button>
-  </div>
+</div>
+<div class="card" style="margin-top:4px">
   <!-- PARFUM -->
   <div class="master-section active" data-msec="parfum">
     <div class="adminhead">Master Parfum</div>
@@ -1333,13 +1345,15 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ SETTING (4 SUB-TAB RAPI) ============ -->
 <section id="secSetting" class="hide">
-<div class="card" style="padding-bottom:10px">
-  <div class="adminhead" style="margin:0">⚙️ Pengaturan Sistem</div>
-  <div class="report-tabs" id="settingSubTabs" style="margin-bottom:0">
-    <button type="button" class="report-tab active" data-stab="toko">🏪 Toko & Cabang</button>
-    <button type="button" class="report-tab" data-stab="karyawan">👥 Karyawan & PIN</button>
-    <button type="button" class="report-tab" data-stab="sistem">🎛️ Kasir & Sistem</button>
-    <button type="button" class="report-tab" data-stab="backup">💾 Backup & Reset</button>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="adminhead" style="margin:0;font-size:14px">⚙️ Pengaturan Sistem</div>
+    <div class="report-tabs" id="settingSubTabs" style="margin:6px 0 0;padding:2px 0">
+      <button type="button" class="report-tab active" data-stab="toko" style="padding:7px 11px;font-size:12px">🏪 Toko</button>
+      <button type="button" class="report-tab" data-stab="karyawan" style="padding:7px 11px;font-size:12px">👥 Karyawan</button>
+      <button type="button" class="report-tab" data-stab="sistem" style="padding:7px 11px;font-size:12px">🎛️ Sistem</button>
+      <button type="button" class="report-tab" data-stab="backup" style="padding:7px 11px;font-size:12px">💾 Backup</button>
+    </div>
   </div>
 </div>
 
@@ -1492,16 +1506,18 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ LAPORAN MANAGEMENT (FILTER BULAN & TAHUN OTOMATIS) ============ -->
 <section id="secMgmt" class="hide">
-<div class="card">
-  <div class="row">
-    <div class="adminhead" style="margin:0">📊 Laporan Management</div>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="row" style="margin-bottom:6px">
+      <div class="adminhead" style="margin:0;font-size:14px">📊 Laporan Management</div>
+      <button type="button" class="btn secondary sm" id="mgmtExportBtn" style="padding:4px 8px;font-size:11px">📤 Export</button>
+    </div>
+    <div class="laporan-filter" style="margin:0">
+      <select id="mgmtMonthSelect" style="padding:5px 8px;font-size:12.5px"></select>
+      <select id="mgmtYearSelect" style="padding:5px 8px;font-size:12.5px"></select>
+    </div>
+    <p class="note" id="mgmtPeriodLabel" style="margin:4px 0 0;font-size:11px">—</p>
   </div>
-  <div class="laporan-filter">
-    <select id="mgmtMonthSelect"></select>
-    <select id="mgmtYearSelect"></select>
-    <button type="button" class="btn secondary sm" id="mgmtExportBtn" style="margin:0">📤 Export (.xls)</button>
-  </div>
-  <p class="note" id="mgmtPeriodLabel">—</p>
 </div>
 
 <!-- ================= TAMPILAN DAFTAR TOKO ================= -->
@@ -1595,11 +1611,15 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ HALAMAN KHUSUS: PENGELUARAN & KASBON (SEMUA TOKO / PER TOKO) ============ -->
 <section id="secExpenseMgmt" class="hide">
-<div class="card">
-  <div class="row">
-    <div class="adminhead" style="margin:0">💸 Rekap Pengeluaran & Kasbon</div>
-    <button type="button" class="btn secondary sm" id="expMgmtExportBtn">📤 Export (.xls)</button>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="row">
+      <div class="adminhead" style="margin:0;font-size:14px">💸 Rekap Pengeluaran & Kasbon</div>
+      <button type="button" class="btn secondary sm" id="expMgmtExportBtn" style="padding:4px 8px;font-size:11px">📤 Export</button>
+    </div>
   </div>
+</div>
+<div class="card" style="margin-top:4px">
   <div class="grid" style="margin-top:8px">
     <div>
       <label>Bulan</label>
