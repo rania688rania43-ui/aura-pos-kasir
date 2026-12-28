@@ -2969,10 +2969,9 @@ async function verifikasiAktivasiPerangkat(pinMasuk){
 }
 function renderLoginOutlets(){
   var sesiHp=getSesiPerangkat();
-  if(el("activationScreen"))el("activationScreen").classList.toggle("hide",!!sesiHp);
-  if(el("loginScreen"))el("loginScreen").classList.toggle("hide",!sesiHp);
+  if(el("activationScreen"))el("activationScreen").classList.toggle("hide",!!sesiHp||!!session);
+  if(el("loginScreen"))el("loginScreen").classList.toggle("hide",!sesiHp||!!session);
   if(!sesiHp)return;
-
   var krySesi=null;
   if(sesiHp.tipe==="KARYAWAN"){
     krySesi=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===String(sesiHp.pin||"").trim()&&k.status!=="resign";});
