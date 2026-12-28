@@ -3524,7 +3524,20 @@ function openRacikDetailModal(jobId){
   el("racikDetailModal").classList.remove("hide");
 }
 if(el("racikBtn"))el("racikBtn").onclick=function(){
-  if(!cart.length){toast("Keranjang masih kosong!","err");return;}
+  var directItem=calcCurrentItem();
+  if(!cart.length){
+    if(!directItem){toast("Lengkapi pilihan parfum atau isi keranjang dulu!","err");return;}
+    racikQueue.push({id:"RCK-"+Date.now().toString().slice(-6),outlet:session.outlet,time:nowTime(),items:[directItem]});
+    saveRacikQueue();
+    resetKasirFormInputs();
+    renderRacikQueue();
+    toast("🧪 Masuk Surat Tugas Racik!","ok");
+    return;
+  }
+  if(directItem){
+    cart.push(directItem);
+    resetKasirFormInputs();
+  }
   racikQueue.push({id:"RCK-"+Date.now().toString().slice(-6),outlet:session.outlet,time:nowTime(),items:clone(cart)});
   saveRacikQueue();
   cart=[];
