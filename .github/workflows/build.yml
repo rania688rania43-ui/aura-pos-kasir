@@ -196,6 +196,7 @@ jobs:
                   super.onCreate(savedInstanceState);
                   askBtPerm();
                   webView = new WebView(this);
+                  webView.setFitsSystemWindows(true);
                   webView.clearCache(true);
                   setContentView(webView);
 
