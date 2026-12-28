@@ -33,21 +33,22 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .hero p{margin:3px 0 0;color:#f3e5d8;font-size:12px}
 .hero-capsules{display:flex;gap:8px;margin-top:12px}
 .sticky-head{
-  position:sticky;top:68px;z-index:24;
+  position:sticky;top:74px;z-index:35;
   background:var(--bg);border-bottom:1px solid var(--line);
   padding:6px 2px;margin:0 0 8px;
   display:flex;justify-content:space-between;align-items:center;gap:8px;
 }
 .sticky-head h2{margin:0;font-size:14.5px;color:#3b312a;font-weight:800;white-space:nowrap}
 .sec-sticky-top{
-  position:sticky;top:68px;z-index:24;
-  background:var(--bg);padding-top:2px;padding-bottom:4px;
+  position:sticky;top:74px;z-index:35;
+  background:var(--bg);padding:6px 0 4px;margin:0;
 }
 .topbar{
-  position:sticky;top:0;z-index:30;
+  position:sticky;top:0;z-index:40;
+  height:36px;min-height:36px;
   display:flex;justify-content:space-between;align-items:center;gap:6px;
   background:var(--bg);border:0;border-radius:0;
-  padding:4px 2px;margin-bottom:0;font-size:13px;font-weight:800;color:var(--text);
+  padding:0 2px;margin:0;font-size:13px;font-weight:800;color:var(--text);
   box-shadow:none;
 }
 .topbar-left{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
@@ -74,9 +75,10 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
   padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;
 }
 .tabs{
-  position:sticky;top:34px;z-index:29;
-  display:flex;gap:2px;overflow-x:auto;padding:0;margin:0 0 6px;
-  border-bottom:1px solid var(--line);background:#fff;border-radius:8px;
+  position:sticky;top:36px;z-index:39;
+  height:38px;min-height:38px;
+  display:flex;gap:2px;overflow-x:auto;padding:0;margin:0;
+  border-bottom:1px solid var(--line);background:#fff;border-radius:8px 8px 0 0;
   scrollbar-width:none;
 }
 .tabs::-webkit-scrollbar{display:none}
@@ -285,12 +287,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 /* ==== STICKY HARGA KASIR ==== */
 .kasir-sticky{
-  position:sticky;top:68px;z-index:25;
+  position:sticky;top:74px;z-index:36;
   background:linear-gradient(135deg,#0d6efd,#16a34a);
   color:#fff;border-radius:12px;
-  padding:8px 12px;margin:0 0 8px;
+  padding:8px 12px;margin:6px 0 8px;
   display:flex;justify-content:space-between;align-items:center;
-  box-shadow:0 4px 12px rgba(13,110,253,.2);
+  box-shadow:0 -8px 0 6px var(--bg), 0 4px 12px rgba(13,110,253,.2);
 }
 .kasir-sticky .ks-label{font-size:11px;opacity:.85;font-weight:600;letter-spacing:.5px}
 .kasir-sticky .ks-val{font-size:20px;font-weight:900;letter-spacing:.3px}
