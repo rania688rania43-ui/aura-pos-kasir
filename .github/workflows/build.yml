@@ -113,6 +113,21 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public void saveExcelFile(String fileName, String content) {
+                      try {
+                          java.io.File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+                          if (!dir.exists()) dir.mkdirs();
+                          java.io.File file = new java.io.File(dir, fileName);
+                          java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
+                          fos.write(content.getBytes(StandardCharsets.UTF_8));
+                          fos.close();
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Tersimpan di folder Download: " + fileName, Toast.LENGTH_LONG).show());
+                      } catch (Exception e) {
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Gagal menyimpan file Excel", Toast.LENGTH_SHORT).show());
+                      }
+                  }
+
+                  @JavascriptInterface
                   public String checkBtStatus() {
                       BluetoothDevice dev = findPairedPrinter();
                       if (dev != null) {
