@@ -2502,6 +2502,10 @@ function downloadXls(filename, rows){
   });
   html+='</table></body></html>';
   var bomContent="\uFEFF"+html;
+  if(window.AndroidBridge&&window.AndroidBridge.saveExcelFile){
+    window.AndroidBridge.saveExcelFile(cleanName,bomContent);
+    return;
+  }
   var dataUri="data:application/vnd.ms-excel;charset=utf-8,"+encodeURIComponent(bomContent);
 
   try{
