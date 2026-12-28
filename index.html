@@ -798,9 +798,10 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- POP-UP DETAIL SURAT TUGAS RACIK -->
 <div id="racikDetailModal" class="calc-full-screen hide" style="z-index:158">
-  <div class="calc-header">
-    <button type="button" class="calc-back-btn" id="racikDetailBackBtn">←</button>
-    <div class="calc-title" id="racikDetailTitle">Surat Tugas Racik</div>
+  <div class="calc-header" style="justify-content:space-between">
+    <button type="button" id="racikDetailBackBtn" style="border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:10px;padding:7px 13px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">← Kembali</button>
+    <div style="font-size:16px;font-weight:800;color:var(--text)" id="racikDetailTitle">Surat Tugas Racik</div>
+    <div style="width:74px"></div>
   </div>
   <div class="calc-body" style="justify-content:flex-start">
     <div class="calc-tagihan-box">
@@ -815,45 +816,45 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div id="racikDetailItems" style="margin-top:10px"></div>
   </div>
   <div class="calc-footer">
-    <div class="grid3" style="gap:8px">
-      <button type="button" class="btn secondary" id="racikDetailEditBtn" style="margin:0">✏️ Edit</button>
-      <button type="button" class="btn danger" id="racikDetailCancelBtn" style="margin:0">Batal</button>
-      <button type="button" class="btn" id="racikDetailPayBtn" style="margin:0">💳 Bayar</button>
+    <div class="grid" style="gap:10px">
+      <button type="button" class="btn secondary" id="racikDetailEditBtn" style="margin:0;padding:14px;font-size:15px">Edit</button>
+      <button type="button" class="btn" id="racikDetailPayBtn" style="margin:0;padding:14px;font-size:15px">Bayar</button>
     </div>
   </div>
 </div>
 
-<!-- POP-UP DATA CUSTOMER (CARI NAMA / HP, TAMBAH BARU, OK / LEWATI) -->
+<!-- POP-UP DATA CUSTOMER TERPUSAT (TERTAUT KE SEMUA TOKO) -->
 <div id="customerModal" class="calc-full-screen hide" style="z-index:159">
-  <div class="calc-header">
-    <button type="button" class="calc-back-btn" id="custModalBackBtn">←</button>
-    <div class="calc-title">Data Customer</div>
+  <div class="calc-header" style="justify-content:space-between">
+    <button type="button" id="custModalBackBtn" style="border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:10px;padding:7px 13px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">← Kembali</button>
+    <div style="font-size:16px;font-weight:800;color:var(--text)">Data Customer</div>
+    <div style="width:74px"></div>
   </div>
   <div class="calc-body" style="justify-content:flex-start">
+    <button type="button" class="btn" id="toggleNewCustBtn" style="margin-top:0;margin-bottom:10px;padding:12px;font-size:14px">+ Customer Baru</button>
+
+    <div id="newCustFormWrap" class="card hide" style="margin:0 0 10px;border-color:#93c5fd">
+      <div class="adminhead" style="font-size:14px">Daftar Customer Baru</div>
+      <label>Nama Customer</label>
+      <input id="newCustNameInput" placeholder="Nama lengkap / panggilan">
+      <label>Nomor Telepon / WA</label>
+      <input id="newCustPhoneInput" type="tel" inputmode="numeric" placeholder="0812xxxxxxxx">
+      <div class="grid" style="margin-top:10px">
+        <button type="button" class="btn secondary" id="cancelNewCustBtn" style="margin:0">Batal</button>
+        <button type="button" class="btn" id="saveNewCustBtn" style="margin:0">Simpan</button>
+      </div>
+    </div>
+
     <div class="card" style="margin:0">
-      <label style="margin-top:0">Cari Nama atau No. Telepon Customer</label>
-      <input id="custSearchInput" placeholder="🔍 Ketik nama atau nomor HP (08xx)...">
+      <label style="margin-top:0">Cari Nama atau No. Telepon (Semua Toko)</label>
+      <input id="custSearchInput" placeholder="Ketik nama atau nomor HP (08xx)...">
       <div id="custSelectedBanner" class="hide" style="margin-top:8px;background:#f0fdf4;border:1.5px solid #16a34a;border-radius:10px;padding:8px 10px">
         <div class="row">
           <div><strong id="custSelName" style="color:#14532d">-</strong><div class="small" id="custSelPhone">-</div></div>
           <button type="button" class="btn secondary sm" id="custClearSelBtn" style="padding:4px 8px;font-size:11px">Ganti</button>
         </div>
       </div>
-      <div id="custSearchList" style="max-height:220px;overflow-y:auto;margin-top:8px"></div>
-    </div>
-
-    <div class="card" style="margin-top:10px">
-      <div class="row">
-        <div class="adminhead" style="margin:0;font-size:14px">+ Tambah Customer Baru</div>
-        <button type="button" class="btn secondary sm" id="toggleNewCustBtn" style="padding:4px 10px;font-size:11.5px">Buka Form</button>
-      </div>
-      <div id="newCustFormWrap" class="hide" style="margin-top:8px">
-        <label>Nama Customer</label>
-        <input id="newCustNameInput" placeholder="Nama lengkap / panggilan">
-        <label>Nomor Telepon / WA</label>
-        <input id="newCustPhoneInput" type="tel" inputmode="numeric" placeholder="0812xxxxxxxx">
-        <button type="button" class="btn" id="saveNewCustBtn" style="margin-top:10px">Simpan Customer</button>
-      </div>
+      <div id="custSearchList" style="max-height:280px;overflow-y:auto;margin-top:8px"></div>
     </div>
   </div>
   <div class="calc-footer">
@@ -2988,7 +2989,7 @@ function renderLoginOutlets(){
         var sHp=getSesiPerangkat();
         if(!sHp){renderLoginOutlets();return;}
         if(sHp.tipe==="ADMIN"){
-          adminBranchEditMode=false;
+          adminBranchEditMode=true;
           startUserSession(selectedLoginOutlet,"admin_branch","👑 Admin Pusat");
           return;
         }
@@ -3041,26 +3042,10 @@ if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
 function refreshAdminBranchEditState(){
   if(!session)return;
   var isAdminBr=(session.role==="admin_branch");
+  if(isAdminBr)adminBranchEditMode=true;
   var editBtn=el("adminBranchEditBtn");
-  if(editBtn){
-    editBtn.classList.toggle("hide",!isAdminBr);
-    editBtn.textContent=adminBranchEditMode?"✏️ Edit: ON":"✏️ Edit: OFF";
-    editBtn.style.background=adminBranchEditMode?"#16a34a":"#f8fafc";
-    editBtn.style.color=adminBranchEditMode?"#fff":"#475569";
-    editBtn.style.borderColor=adminBranchEditMode?"#16a34a":"#cbd5e1";
-  }
-  var lockAll=(session.role==="view")||(isAdminBr&&!adminBranchEditMode);
-  if(el("viewOnlyBanner")){
-    if(session.role==="view"){
-      el("viewOnlyBanner").textContent="👁️ Mode Pantau Management (Hanya Lihat)";
-      el("viewOnlyBanner").classList.remove("hide");
-    }else if(isAdminBr&&!adminBranchEditMode){
-      el("viewOnlyBanner").textContent="👁️ Mode Pantau · Ketuk ✏️ Edit untuk mengubah";
-      el("viewOnlyBanner").classList.remove("hide");
-    }else{
-      el("viewOnlyBanner").classList.add("hide");
-    }
-  }
+  if(editBtn)editBtn.classList.add("hide");
+  var lockAll=(session.role==="view");
   if(el("mainApp"))el("mainApp").classList.toggle("view-only-lock",lockAll);
   if(el("secKasir"))el("secKasir").classList.remove("view-only-lock");
   updateSessionHeaderLabel();
@@ -3476,16 +3461,17 @@ function openRacikDetailModal(jobId){
   if(el("racikDetailTime"))el("racikDetailTime").textContent="Masuk jam "+job.time+" · "+job.items.length+" item";
   if(el("racikDetailTotal"))el("racikDetailTotal").textContent=fmtSp(tot);
   if(el("racikDetailItems")){
-    el("racikDetailItems").innerHTML=job.items.map(function(it,i){
+    el("racikDetailItems").innerHTML=job.items.map(function(it){
       var pNm=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
       var mNm=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
       var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
-      return '<div class="item" style="margin-bottom:8px">'+
-        '<div class="row"><strong>'+(i+1)+'. '+esc(pNm)+' ('+it.pct+'%)</strong><strong>'+fmt(it.subtotal)+'</strong></div>'+
-        '<div class="small" style="margin-top:4px;line-height:1.5">'+
-          'Kapasitas : <strong>'+it.vol+' ml</strong><br>'+
-          'Takaran : <strong>'+it.oil.toFixed(1)+' ml bibit</strong> + <strong>'+it.sol.toFixed(1)+' ml '+esc(mNm)+'</strong><br>'+
-          'Botol : <strong>'+esc(bNm)+'</strong>'+
+      return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px">'+
+        '<div style="font-size:13px;line-height:1.7;color:#1e293b">'+
+          '<div>Nama Parfum : <strong>'+esc(pNm)+' ('+it.pct+'%)</strong></div>'+
+          '<div>Kapasitas : <strong>'+it.vol+' ml</strong></div>'+
+          '<div>Bibit : <strong>'+it.oil.toFixed(1)+' ml</strong></div>'+
+          '<div>'+esc(mNm)+' : <strong>'+it.sol.toFixed(1)+' ml</strong></div>'+
+          '<div>Botol : <strong>'+esc(bNm)+'</strong></div>'+
         '</div>'+
       '</div>';
     }).join("");
@@ -3494,22 +3480,14 @@ function openRacikDetailModal(jobId){
 }
 if(el("racikBtn"))el("racikBtn").onclick=function(){
   if(!cart.length){toast("Keranjang masih kosong!","err");return;}
-  var job={
-    id:"RCK-"+Date.now().toString().slice(-6),
-    outlet:session.outlet,
-    time:nowTime(),
-    items:clone(cart)
-  };
-  racikQueue.push(job);
+  racikQueue.push({id:"RCK-"+Date.now().toString().slice(-6),outlet:session.outlet,time:nowTime(),items:clone(cart)});
   saveRacikQueue();
   cart=[];
   renderCart();
   renderRacikQueue();
   toast("🧪 Masuk Surat Tugas Racik!","ok");
 };
-if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){
-  el("racikDetailModal").classList.add("hide");
-};
+if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){el("racikDetailModal").classList.add("hide");};
 if(el("racikDetailEditBtn"))el("racikDetailEditBtn").onclick=function(){
   var idx=(racikQueue||[]).findIndex(function(j){return j.id===activeRacikJobId;});
   if(idx<0)return;
@@ -3521,45 +3499,55 @@ if(el("racikDetailEditBtn"))el("racikDetailEditBtn").onclick=function(){
   el("racikDetailModal").classList.add("hide");
   renderCart();
   renderRacikQueue();
-  toast("✏️ Pesanan dikembalikan ke Keranjang untuk diedit.","ok");
-};
-if(el("racikDetailCancelBtn"))el("racikDetailCancelBtn").onclick=function(){
-  var idx=(racikQueue||[]).findIndex(function(j){return j.id===activeRacikJobId;});
-  if(idx<0)return;
-  if(!confirm("Batalkan Surat Tugas Racik ini?"))return;
-  racikQueue.splice(idx,1);
-  saveRacikQueue();
-  activeRacikJobId=null;
-  el("racikDetailModal").classList.add("hide");
-  renderRacikQueue();
-  toast("Surat Tugas Racik dibatalkan.","warn");
+  toast("Pesanan dikembalikan ke Keranjang.","ok");
 };
 
+function getGlobalCustomers(){if(!Array.isArray(data.customers))data.customers=customers||[];return data.customers;}
+function syncCustomerListToCloud(){customers=getGlobalCustomers();saveCustomers();saveMaster();pushCloudMaster();}
 function renderCustomerSearchList(filter){
-  var listEl=el("custSearchList");
-  if(!listEl)return;
+  var listEl=el("custSearchList");if(!listEl)return;
   var q=(filter||"").toLowerCase().trim();
-  var filtered=(customers||[]).filter(function(c){
-    if(!q)return true;
-    return String(c.name||"").toLowerCase().indexOf(q)>=0||String(c.phone||"").indexOf(q)>=0;
-  }).slice(0,30);
-  if(!filtered.length){
-    listEl.innerHTML='<p class="note" style="margin:6px 0">'+(q?'Customer belum terdaftar. Gunakan "+ Tambah Customer Baru" di bawah.':'Belum ada data customer tersimpan.')+'</p>';
-    return;
-  }
-  listEl.innerHTML=filtered.map(function(c){
-    var isSel=(selectedCustomer&&selectedCustomer.phone===c.phone&&selectedCustomer.name===c.name);
-    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-cphone="'+esc(c.phone)+'" data-cname="'+esc(c.name)+'">'+
-      '<div><strong>'+esc(c.name)+'</strong><div class="small">'+esc(c.phone)+'</div></div>'+
-      (isSel?'<span class="badge ok">✓ Dipilih</span>':'<span class="small">Pilih →</span>')+
+  var filtered=getGlobalCustomers().map(function(c,i){return {c:c,i:i};}).filter(function(o){
+    return !q||String(o.c.name||"").toLowerCase().indexOf(q)>=0||String(o.c.phone||"").indexOf(q)>=0;
+  }).slice(0,40);
+  if(!filtered.length){listEl.innerHTML='<p class="note" style="margin:6px 0">'+(q?'Customer tidak ditemukan. Tekan "+ Customer Baru" di atas.':'Belum ada data customer.')+'</p>';return;}
+  listEl.innerHTML=filtered.map(function(o){
+    var c=o.c,idx=o.i,isOff=(c.status==="inactive");
+    var isSel=(!isOff&&selectedCustomer&&selectedCustomer.phone===c.phone&&selectedCustomer.name===c.name);
+    var pend=delReqs.some(function(r){return r.type==="customer"&&r.targetId===c.phone&&r.status==="pending";});
+    var bdg=isOff?'<span class="badge alert">Tidak Aktif</span>':(pend?'<span class="badge wait">⏳ Ajuan Hapus</span>':(isSel?'<span class="badge ok">✓ Dipilih</span>':''));
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" style="'+(isOff?'opacity:.6;background:#f8fafc':'')+'">'+
+      '<div style="flex:1;min-width:0" onclick="window._pickCust('+idx+')"><div><strong>'+esc(c.name)+'</strong> '+bdg+'</div><div class="small">'+esc(c.phone)+(c.registeredOutlet?' · '+esc(c.registeredOutlet):'')+'</div></div>'+
+      '<div class="item-actions"><button type="button" onclick="window._editCust('+idx+')" style="padding:5px 8px;font-size:11px">Edit</button><button type="button" onclick="window._tglCustStatus('+idx+')" style="padding:5px 8px;font-size:11px;background:'+(isOff?'#dcfce7;color:#15803d':'#fef3c7;color:#92400e')+'">'+(isOff?'Aktifkan':'Nonaktif')+'</button><button type="button" onclick="window._delCust('+idx+')" style="padding:5px 8px;font-size:11px;background:#fee2e2;color:#b91c1c">Hapus</button></div>'+
     '</div>';
   }).join("");
-  listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
-    row.onclick=function(){
-      setSelectedCustomer({name:this.getAttribute("data-cname"),phone:this.getAttribute("data-cphone")});
-    };
-  });
 }
+window._pickCust=function(idx){var c=getGlobalCustomers()[idx];if(!c)return;if(c.status==="inactive"){toast("Customer berstatus Tidak Aktif.","warn");return;}setSelectedCustomer(c);};
+window._editCust=function(idx){
+  var c=getGlobalCustomers()[idx];if(!c)return;
+  modal("Edit Customer",'<label>Nama</label><input id="mEditCustName" value="'+esc(c.name)+'"><label>No. Telepon</label><input id="mEditCustPhone" type="tel" value="'+esc(c.phone)+'">',function(){
+    var nm=el("mEditCustName").value.trim(),ph=el("mEditCustPhone").value.trim();if(!nm||!ph){toast("Wajib diisi.","err");return false;}
+    c.name=nm;c.phone=ph;syncCustomerListToCloud();renderCustomerSearchList(el("custSearchInput")?el("custSearchInput").value:"");toast("✅ Customer diperbarui.","ok");
+  });
+};
+window._tglCustStatus=function(idx){
+  var c=getGlobalCustomers()[idx];if(!c)return;c.status=(c.status==="inactive")?"aktif":"inactive";
+  if(c.status==="inactive"&&selectedCustomer&&selectedCustomer.phone===c.phone)setSelectedCustomer(null);
+  syncCustomerListToCloud();renderCustomerSearchList(el("custSearchInput")?el("custSearchInput").value:"");toast("Status customer diubah.","ok");
+};
+window._delCust=function(idx){
+  var c=getGlobalCustomers()[idx];if(!c)return;
+  if(session&&(session.role==="admin"||session.role==="admin_branch")){
+    modal("Hapus Customer",'<p class="note">Hapus permanen <strong>'+esc(c.name)+'</strong>?</p>',function(){getGlobalCustomers().splice(idx,1);if(selectedCustomer&&selectedCustomer.phone===c.phone)setSelectedCustomer(null);syncCustomerListToCloud();renderCustomerSearchList("");toast("✅ Customer dihapus.","ok");});
+  }else{
+    var desc="Customer: "+c.name+" ("+c.phone+")";
+    modal("Ajukan Hapus ke Admin",'<p class="note"><strong>'+esc(desc)+'</strong></p><label>Alasan (Wajib)</label><input id="mReqCustReason" placeholder="Alasan hapus...">',async function(){
+      var rsn=el("mReqCustReason").value.trim();if(!rsn){toast("Alasan wajib diisi.","err");return false;}
+      delReqs.unshift({reqId:"REQ-"+Date.now().toString().slice(-6),outlet:session.outlet,type:"customer",targetId:c.phone,itemIdx:-1,date:todayStr(),desc:desc,reason:rsn,status:"pending",createdAt:nowTime(),staff:getActiveStaffLabel()});
+      saveReqs();await pushCloudReqs();renderCustomerSearchList(el("custSearchInput")?el("custSearchInput").value:"");toast("✅ Diajukan ke Notif Admin.","ok");
+    });
+  }
+};
 function setSelectedCustomer(cObj){
   selectedCustomer=cObj;
   var ban=el("custSelectedBanner"),okBtn=el("custOkBtn");
@@ -3579,7 +3567,6 @@ if(el("racikDetailPayBtn"))el("racikDetailPayBtn").onclick=function(){
   selectedCustomer=null;
   if(el("custSearchInput"))el("custSearchInput").value="";
   if(el("newCustFormWrap"))el("newCustFormWrap").classList.add("hide");
-  if(el("toggleNewCustBtn"))el("toggleNewCustBtn").textContent="Buka Form";
   setSelectedCustomer(null);
   el("customerModal").classList.remove("hide");
 };
@@ -3594,25 +3581,27 @@ if(el("custClearSelBtn"))el("custClearSelBtn").onclick=function(){
   setSelectedCustomer(null);
 };
 if(el("toggleNewCustBtn"))el("toggleNewCustBtn").onclick=function(){
-  var w=el("newCustFormWrap");
-  var isHide=w.classList.toggle("hide");
-  this.textContent=isHide?"Buka Form":"Tutup Form";
+  if(el("newCustFormWrap"))el("newCustFormWrap").classList.remove("hide");
+  if(el("newCustNameInput"))el("newCustNameInput").focus();
+};
+if(el("cancelNewCustBtn"))el("cancelNewCustBtn").onclick=function(){
+  if(el("newCustFormWrap"))el("newCustFormWrap").classList.add("hide");
 };
 if(el("saveNewCustBtn"))el("saveNewCustBtn").onclick=function(){
   var nm=(el("newCustNameInput")?el("newCustNameInput").value:"").trim();
   var ph=(el("newCustPhoneInput")?el("newCustPhoneInput").value:"").trim();
   if(!nm||!ph){toast("Isi Nama dan Nomor Telepon customer.","err");return;}
-  var cObj={name:nm,phone:ph};
-  var existIdx=customers.findIndex(function(x){return x.phone===ph;});
-  if(existIdx>=0)customers[existIdx]=cObj;
-  else customers.unshift(cObj);
-  saveCustomers();
+  var listC=getGlobalCustomers();
+  var cObj={name:nm,phone:ph,status:"aktif",registeredOutlet:session?session.outlet:""};
+  var existIdx=listC.findIndex(function(x){return x.phone===ph;});
+  if(existIdx>=0)listC[existIdx]=cObj;
+  else listC.unshift(cObj);
+  syncCustomerListToCloud();
   el("newCustNameInput").value="";
   el("newCustPhoneInput").value="";
-  el("newCustFormWrap").classList.add("hide");
-  if(el("toggleNewCustBtn"))el("toggleNewCustBtn").textContent="Buka Form";
+  if(el("newCustFormWrap"))el("newCustFormWrap").classList.add("hide");
   setSelectedCustomer(cObj);
-  toast("✅ Customer "+nm+" tersimpan.","ok");
+  toast("✅ Customer "+nm+" terdaftar untuk semua toko.","ok");
 };
 function proceedToPayMethod(){
   el("customerModal").classList.add("hide");
@@ -4989,6 +4978,10 @@ window._acceptReq=async function(reqId){
         saveDistHistory();
       }
     }
+  }else if(r.type==="customer"){
+    var cList=getGlobalCustomers();
+    var cidx=cList.findIndex(function(x){return x.phone===r.targetId;});
+    if(cidx>=0){cList.splice(cidx,1);syncCustomerListToCloud();}
   }else if(r.type==="expense"){
     var eidx=expenses.findIndex(function(x){return x.id===r.targetId;});
     if(eidx>=0){expenses.splice(eidx,1);saveExpenses();}
