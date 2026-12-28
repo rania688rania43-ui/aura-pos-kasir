@@ -669,6 +669,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <button type="button" class="tab role-mgmt hide" id="tMgmt">Laporan <span id="notifBadge" class="badge alert hide">0</span></button>
 <button type="button" class="tab role-mgmt hide" id="tExpenseMgmt">💸 Pengeluaran</button>
 <button type="button" class="tab role-admin hide" id="tNotif">🔔 Notif <span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-staff role-mgmt role-admin role-view hide" id="tCustomer">Customer</button>
 </div>
 <!-- ============ KASIR ============ -->
 <section id="secKasir">
@@ -1645,10 +1646,33 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div id="adminNotifList"><p class="note" style="color:#16a34a;font-weight:700">✅ Tidak ada masalah.</p></div>
 </div>
 <div class="card">
+<div class="card">
   <div class="adminhead" style="color:#dc2626">📥 Pengajuan Hapus dari Karyawan</div>
   <p class="note">Klik <strong>Accept</strong> untuk menyetujui & menghapus item/nota, atau <strong>Tolak</strong> untuk menolak.</p>
   <div id="devReqList"></div>
 </div>
+</section>
+
+<!-- ============ HALAMAN KHUSUS: DATA CUSTOMER (TERTAUT KE SEMUA TOKO) ============ -->
+<section id="secCustomer" class="hide">
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <div class="adminhead" style="margin:0">👥 Data Customer (<span id="custPageTotal">0</span>)</div>
+      <button type="button" class="btn sm" id="custPageAddBtn">+ Customer Baru</button>
+    </div>
+    <div id="custPageNewWrap" class="hide" style="background:#f8fafc;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-bottom:10px">
+      <label style="margin-top:0">Nama Customer</label>
+      <input id="custPageNewName" placeholder="Nama lengkap / panggilan">
+      <label>Nomor Telepon / WA</label>
+      <input id="custPageNewPhone" type="tel" inputmode="numeric" placeholder="0812xxxxxxxx">
+      <div class="grid" style="margin-top:10px">
+        <button type="button" class="btn secondary" id="custPageCancelNewBtn" style="margin:0">Batal</button>
+        <button type="button" class="btn" id="custPageSaveNewBtn" style="margin:0">Simpan</button>
+      </div>
+    </div>
+    <input id="custPageSearch" placeholder="🔍 Cari nama atau nomor HP (semua 19 toko)...">
+    <div id="custPageList" style="margin-top:10px"></div>
+  </div>
 </section>
 
 </section>
@@ -3616,6 +3640,60 @@ if(el("custSkipBtn"))el("custSkipBtn").onclick=function(){
   selectedCustomer=null;
   proceedToPayMethod();
 };
+
+function renderCustomerPage(){
+  var listEl=el("custPageList"),totEl=el("custPageTotal");
+  if(!listEl)return;
+  var allC=getGlobalCustomers();
+  if(totEl)totEl.textContent=allC.length;
+  var q=(el("custPageSearch")?el("custPageSearch").value:"").toLowerCase().trim();
+  var filtered=allC.map(function(c,i){return {c:c,i:i};}).filter(function(o){
+    return !q||String(o.c.name||"").toLowerCase().indexOf(q)>=0||String(o.c.phone||"").indexOf(q)>=0;
+  });
+  if(!filtered.length){
+    listEl.innerHTML='<p class="note" style="text-align:center;margin:14px 0">'+(q?'Customer tidak ditemukan.':'Belum ada data customer. Tekan "+ Customer Baru" di atas.')+'</p>';
+    return;
+  }
+  listEl.innerHTML=filtered.map(function(o){
+    var c=o.c,idx=o.i,isOff=(c.status==="inactive");
+    var pend=delReqs.some(function(r){return r.type==="customer"&&r.targetId===c.phone&&r.status==="pending";});
+    var bdg=isOff?'<span class="badge alert">Tidak Aktif</span>':(pend?'<span class="badge wait">⏳ Ajuan Hapus</span>':'<span class="badge ok">Aktif</span>');
+    return '<div class="item" style="'+(isOff?'opacity:.65;background:#f1f5f9':'')+'">'+
+      '<div class="row">'+
+        '<div style="flex:1;min-width:0"><strong>'+esc(c.name)+'</strong> '+bdg+'<div class="small">'+esc(c.phone)+(c.registeredOutlet?' · '+esc(c.registeredOutlet):'')+'</div></div>'+
+        '<div class="item-actions">'+
+          '<button type="button" onclick="window._editCust('+idx+');setTimeout(renderCustomerPage,300)">Edit</button>'+
+          '<button type="button" onclick="window._tglCustStatus('+idx+');renderCustomerPage()" style="background:'+(isOff?'#dcfce7;color:#15803d':'#fef3c7;color:#92400e')+'">'+(isOff?'Aktifkan':'Nonaktif')+'</button>'+
+          '<button type="button" onclick="window._delCust('+idx+');setTimeout(renderCustomerPage,400)" style="background:#fee2e2;color:#b91c1c">Hapus</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+if(el("custPageAddBtn"))el("custPageAddBtn").onclick=function(){
+  if(el("custPageNewWrap"))el("custPageNewWrap").classList.remove("hide");
+  if(el("custPageNewName"))el("custPageNewName").focus();
+};
+if(el("custPageCancelNewBtn"))el("custPageCancelNewBtn").onclick=function(){
+  if(el("custPageNewWrap"))el("custPageNewWrap").classList.add("hide");
+};
+if(el("custPageSaveNewBtn"))el("custPageSaveNewBtn").onclick=function(){
+  var nm=(el("custPageNewName")?el("custPageNewName").value:"").trim();
+  var ph=(el("custPageNewPhone")?el("custPageNewPhone").value:"").trim();
+  if(!nm||!ph){toast("Isi Nama dan Nomor Telepon customer.","err");return;}
+  var listC=getGlobalCustomers();
+  var cObj={name:nm,phone:ph,status:"aktif",registeredOutlet:session?session.outlet:""};
+  var existIdx=listC.findIndex(function(x){return x.phone===ph;});
+  if(existIdx>=0)listC[existIdx]=cObj;
+  else listC.unshift(cObj);
+  syncCustomerListToCloud();
+  el("custPageNewName").value="";
+  el("custPageNewPhone").value="";
+  if(el("custPageNewWrap"))el("custPageNewWrap").classList.add("hide");
+  renderCustomerPage();
+  toast("✅ Customer "+nm+" terdaftar untuk semua toko.","ok");
+};
+if(el("custPageSearch"))el("custPageSearch").oninput=renderCustomerPage;
 
 /* ================== POP-UP BAYAR & KALKULATOR UTUH ================== */
 var selectedPayMethod="Tunai",calcInputStr="0";
@@ -6511,7 +6589,8 @@ var currentTabId="tKasir";
 var TAB_MAP={
   tKasir:"secKasir", tLaporan:"secLaporan", tOrder:"secOrder", tGrafik:"secGrafik",
   tStokMasuk:"secStokMasuk", tKelolaStok:"secKelolaStok",
-  tAdmin:"secMaster", tSetting:"secSetting", tMgmt:"secMgmt", tExpenseMgmt:"secExpenseMgmt", tNotif:"secNotif"
+  tAdmin:"secMaster", tSetting:"secSetting", tMgmt:"secMgmt", tExpenseMgmt:"secExpenseMgmt", tNotif:"secNotif",
+  tCustomer:"secCustomer"
 };
 function getHomeTab(){
   if(!session)return "tKasir";
@@ -6580,6 +6659,7 @@ function setTab(id,slideDir){
   if(id==="tMgmt")renderMgmt();
   if(id==="tExpenseMgmt"){initExpenseMgmtFilters();renderExpenseMgmt();}
   if(id==="tNotif"){renderAdminNotif();renderDevRequests();}
+  if(id==="tCustomer"){renderCustomerPage();}
   updateTopBackBtn();
   renderSwipeIndicator();
 }
