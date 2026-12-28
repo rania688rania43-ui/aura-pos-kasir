@@ -2907,7 +2907,7 @@ async function verifikasiAktivasiPerangkat(pinMasuk){
   }
   await pullCloudData();
   var cocok=(data.employees||[]).find(function(k){return String(k.pin||"").trim()===pinClean;});
-  if(!cocok){toast("❌ PIN tidak dikenal. Masukkan 4 angka PIN pribadi (atau 0000 untuk Tes).","err");return false;}
+  if(!cocok){toast("❌ PIN tidak dikenal. Masukkan 4 angka PIN pribadi Anda.","err");return false;}
   if(cocok.status==="resign"){toast("⛔ Akses ditolak! Akun "+cocok.name+" sudah RESIGN.","err");return false;}
   var devTersimpan=String(cocok.deviceId||"").trim().toUpperCase();
   if(devTersimpan&&devTersimpan!==devId){
@@ -3933,8 +3933,10 @@ el("calcPayPrintBtn").onclick=function(){
   });
   saveStocks();
   var now=new Date();
+  var outCode=(out.match(/^\d+/)||["00"])[0].padStart(2,"0");
+  var randCode=Math.floor(100+Math.random()*900);
   var trx={
-    id:"INV-"+now.getTime().toString().slice(-6),
+    id:"INV-"+outCode+"-"+todayStr().replace(/-/g,"").slice(2)+"-"+now.getTime().toString().slice(-4)+randCode,
     outlet:out,staff:getActiveStaffLabel(),
     customerName:selectedCustomer?selectedCustomer.name:"",
     customerPhone:selectedCustomer?selectedCustomer.phone:"",
@@ -4182,7 +4184,7 @@ async function pullCloudData(){
   try{
     var res=await fetch(data.shop.webhook);
     var j=await res.json();
-    if(j&&j.master&&j.master.perfumes){
+    if(j&&j.master&&j.master.perfumes&&!hasUnsavedChanges){
       var keepHook=data.shop.webhook;
       var keepPass={mgmt:data.shop.mgmtPass,dev:data.shop.devPass};
       var keepPins=data.outletEmails;
