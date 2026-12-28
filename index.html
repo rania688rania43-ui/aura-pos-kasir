@@ -1822,19 +1822,18 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 
-<!-- MODAL KONFIRMASI KELUAR APLIKASI (TOMBOL BACK HP) -->
+<!-- MODAL KONFIRMASI KELUAR DARI KASIR (TOMBOL BACK HP) -->
 <div id="appQuitModal" class="modal-bg hide" style="z-index:210">
   <div class="modal-box" style="max-width:340px;text-align:center;border-radius:18px">
-    <div style="font-size:34px;margin-bottom:6px">🚪</div>
-    <div class="adminhead" style="font-size:17px;color:#2c2520">Keluar dari Aplikasi?</div>
-    <p class="note" style="margin-top:4px">Apakah Anda yakin ingin keluar dari aplikasi <strong>AURA PERFUME</strong>?</p>
+    <div style="font-size:34px;margin-bottom:6px">🏪</div>
+    <div class="adminhead" style="font-size:17px;color:#2c2520">Yakin Keluar dari Kasir?</div>
+    <p class="note" style="margin-top:4px">Anda akan kembali ke halaman daftar cabang toko.</p>
     <div class="grid" style="margin-top:14px">
       <button type="button" class="btn secondary" id="appQuitCancelBtn" style="margin:0">Batal</button>
       <button type="button" class="btn danger" id="appQuitConfirmBtn" style="margin:0">Ya, Keluar</button>
     </div>
   </div>
 </div>
-
 <script>
 (function(){
 "use strict";
@@ -6924,14 +6923,9 @@ if(el("appQuitCancelBtn"))el("appQuitCancelBtn").onclick=function(){
   try{history.pushState({auraApp:1},"");}catch(e){}
 };
 if(el("appQuitConfirmBtn"))el("appQuitConfirmBtn").onclick=function(){
-  allowAppExit=true;
   el("appQuitModal").classList.add("hide");
-  if(window.AndroidBridge&&window.AndroidBridge.exitApp){
-    window.AndroidBridge.exitApp();
-    return;
-  }
-  try{window.close();}catch(e){}
-  history.go(-2);
+  performLogout();
+  try{history.pushState({auraApp:1},"");}catch(e){}
 };
 window._handleAndroidBack=function(){
   if(allowAppExit)return;
@@ -6975,12 +6969,18 @@ window._handleAndroidBack=function(){
       return;
     }
     if(hasUnsavedChanges){el("exitModal").classList.remove("hide");}
+    else if(home==="tKasir"){el("appQuitModal").classList.remove("hide");}
     else{performLogout();}
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  if(el("appQuitModal"))el("appQuitModal").classList.remove("hide");
-  try{history.pushState({auraApp:1},"");}catch(e){}
+  allowAppExit=true;
+  if(window.AndroidBridge&&window.AndroidBridge.exitApp){
+    window.AndroidBridge.exitApp();
+    return;
+  }
+  try{window.close();}catch(e){}
+  history.go(-2);
 };
 window.addEventListener("popstate",window._handleAndroidBack);
 
