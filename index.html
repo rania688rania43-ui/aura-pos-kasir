@@ -2490,7 +2490,7 @@ function nowTime(){return new Date().toLocaleString("id-ID",{dateStyle:"short",t
 
 function downloadXls(filename, rows){
   var cleanName=filename.endsWith(".xls")?filename:(filename+".xls");
-  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="UTF-8"></head><body><table border="1">';
+  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="UTF-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Data</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table border="1">';
   rows.forEach(function(r,idx){
     html+='<tr>';
     r.forEach(function(cell){
@@ -3413,10 +3413,11 @@ function calcCurrentItem(){
   var sub=Math.ceil(raw/step)*step;
   refreshKnob();
   var desc=oil.toFixed(1)+"ml bibit + "+sol.toFixed(1)+"ml "+m.name+" + "+b.name;
+  var pShortName=p.displayName||(p.name.indexOf(" - ")>=0?p.name.split(" - ")[1]:p.name);
   el("itemFormula").textContent=desc;
   el("itemSubtotal").textContent=fmt(sub);
   if(el("ksItemVal"))el("ksItemVal").textContent=fmt(sub);
-  if(el("ksItemDesc"))el("ksItemDesc").textContent=p.name.split(" - ")+" · "+vol+"ml · "+formatPctDisplay(pct);
+  if(el("ksItemDesc"))el("ksItemDesc").textContent=pShortName+" · "+vol+"ml · "+formatPctDisplay(pct);
   return {parfum:p.name,hargaMl:p.price,campuran:m.name,vol:vol,pct:pct,oil:oil,sol:sol,botol:b.name,subtotal:sub};
 }
 
@@ -3705,7 +3706,12 @@ el("addToCartBtn").onclick=function(){
   resetKasirFormInputs();
   toast("✅ Masuk keranjang ("+cart.length+" item)","ok");
 };
-el("clearCartBtn").onclick=function(){cart=[];renderCart();};
+el("clearCartBtn").onclick=function(){
+  if(!cart.length)return;
+  modal("Kosongkan Keranjang?",'<p class="note">Hapus semua <strong>'+cart.length+' item</strong> dari keranjang belanja saat ini?</p>',function(){
+    cart=[];renderCart();toast("Keranjang dikosongkan.","warn");
+  });
+};
 el("pmCancelBtn").onclick=function(){el("payMethodModal").classList.add("hide");};
 document.querySelectorAll(".pay-method-btn").forEach(function(btn){
   btn.onclick=function(){
@@ -4874,13 +4880,13 @@ el("masterExportCsvBtn").onclick=function(){
 };
 el("masterImportCsvBtn").onclick=function(){el("masterImportCsvInput").click();};
 el("masterImportCsvInput").onchange=function(e){
-  var file=e.target.files;if(!file)return;
+  var file=e.target.files[0];if(!file)return;
   var reader=new FileReader();
   reader.onload=async function(ev){
     var rows=parseSpreadsheetRows(ev.target.result),added=0,updated=0;
     rows.forEach(function(c,idx){
       if(idx===0||c.length<3)return;
-      var kat=(c||"").toLowerCase(),code=c||"",nm=c||"",pr=parseInt(String(c||"0").replace(/\D/g,""),10)||0;
+      var kat=(c[0]||"").toLowerCase(),code=c[1]||"",nm=c[2]||"",pr=parseInt(String(c[3]||"0").replace(/\D/g,""),10)||0;
       if(!nm)return;
       if(kat==="parfum"){
         var fullName=code?(code+" - "+nm):nm;
@@ -6321,7 +6327,7 @@ function renderMgmtDetail(outletName){
     return '<div class="bar-row"><div class="row"><small>'+k+'</small><strong>'+fmt(payMap[k])+' ('+Math.round(payMap[k]/totalP*100)+'%)</strong></div><div class="bar-bg"><div class="bar-fill" style="width:'+Math.round(payMap[k]/totalP*100)+'%"></div></div></div>';
   }).join("")||'<p class="note">Belum ada data.</p>';
   var hourMap={};
-  listSales.forEach(function(s){if(!s.time)return;var m=s.time.match(/(\d{1,2})[.:]/);if(m){var h=+m;hourMap[h]=(hourMap[h]||0)+s.total;}});
+  listSales.forEach(function(s){if(!s.time)return;var m=s.time.match(/(\d{1,2})[.:]/);if(m){var h=+m[1];hourMap[h]=(hourMap[h]||0)+s.total;}});
   var hours=Object.keys(hourMap).map(function(h){return {h:+h,v:hourMap[h]};}).sort(function(a,b){return a.h-b.h;});
   var maxH=hours.length?Math.max.apply(null,hours.map(function(x){return x.v;})):1;
   el("dtPeakHour").innerHTML=hours.map(function(x){
