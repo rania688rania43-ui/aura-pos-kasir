@@ -33,25 +33,28 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .hero p{margin:3px 0 0;color:#f3e5d8;font-size:12px}
 .hero-capsules{display:flex;gap:8px;margin-top:12px}
 .sticky-head{
-  position:sticky;top:0;z-index:20;
-  background:linear-gradient(135deg,#faf6f0,#f3e5d8);
-  border:1px solid #d6c3b0;border-radius:var(--radius);
-  padding:10px 12px;margin:0 -2px 10px;
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  box-shadow:var(--shadow);
-}
-.sticky-head h2{margin:0;font-size:15px;color:#8c6239;font-weight:800}
-.topbar{
+  position:sticky;top:68px;z-index:24;
+  background:var(--bg);border-bottom:1px solid var(--line);
+  padding:6px 2px;margin:0 0 8px;
   display:flex;justify-content:space-between;align-items:center;gap:8px;
-  background:linear-gradient(135deg,#5c6e58,#7c5c43);border:1px solid #4e5e4a;border-radius:12px;
-  padding:8px 11px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#fff;
-  box-shadow:0 3px 10px rgba(92,110,88,.22);
+}
+.sticky-head h2{margin:0;font-size:14.5px;color:#3b312a;font-weight:800;white-space:nowrap}
+.sec-sticky-top{
+  position:sticky;top:68px;z-index:24;
+  background:var(--bg);padding-top:2px;padding-bottom:4px;
+}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  background:var(--bg);border:0;border-radius:0;
+  padding:4px 2px;margin-bottom:0;font-size:13px;font-weight:800;color:var(--text);
+  box-shadow:none;
 }
 .topbar-left{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
 .topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .btn-back-top{
-  border:1px solid #7dd3fc;background:#fff;color:#0369a1;border-radius:8px;
-  width:30px;height:30px;font-size:16px;font-weight:900;cursor:pointer;
+  border:1px solid #cbd5e1;background:#fff;color:#3b312a;border-radius:8px;
+  width:28px;height:28px;font-size:15px;font-weight:900;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
 }
 .btn-back-top:active{transform:scale(.94)}
@@ -61,18 +64,19 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 }
 .btn-save-mini{
   border:0;background:#7c3aed;color:#fff;border-radius:8px;
-  padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;
-  display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(124,58,237,.25);
+  padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;
 }
 .btn-save-mini.dirty{background:#f59e0b;color:#fff}
 .btn-save-mini:disabled{opacity:.55;cursor:not-allowed}
 .topbar #logoutBtn{
   border:0;background:#dc2626;color:#fff;border-radius:8px;
-  padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;
+  padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;
 }
 .tabs{
-  display:flex;gap:4px;overflow-x:auto;padding:0;margin:2px 0 10px;
-  border-bottom:1px solid var(--line);background:#fff;border-radius:10px 10px 0 0;
+  position:sticky;top:34px;z-index:29;
+  display:flex;gap:2px;overflow-x:auto;padding:0;margin:0 0 6px;
+  border-bottom:1px solid var(--line);background:#fff;border-radius:8px;
   scrollbar-width:none;
 }
 .tabs::-webkit-scrollbar{display:none}
@@ -281,12 +285,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 /* ==== STICKY HARGA KASIR ==== */
 .kasir-sticky{
-  position:sticky;top:0;z-index:25;
+  position:sticky;top:68px;z-index:25;
   background:linear-gradient(135deg,#0d6efd,#16a34a);
-  color:#fff;border-radius:var(--radius);
-  padding:10px 14px;margin:0 0 10px;
+  color:#fff;border-radius:12px;
+  padding:8px 12px;margin:0 0 8px;
   display:flex;justify-content:space-between;align-items:center;
-  box-shadow:0 6px 20px rgba(13,110,253,.25);
+  box-shadow:0 4px 12px rgba(13,110,253,.2);
 }
 .kasir-sticky .ks-label{font-size:11px;opacity:.85;font-weight:600;letter-spacing:.5px}
 .kasir-sticky .ks-val{font-size:20px;font-weight:900;letter-spacing:.3px}
@@ -869,14 +873,16 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ CLOSING (2 TAB: LAPORAN OMZET & PENGELUARAN WAJIB) ============ -->
 <section id="secLaporan" class="hide">
-<div class="card" style="padding-bottom:10px">
-  <div class="row">
-    <div class="adminhead" style="margin:0">📊 Laporan & Closing</div>
-    <input type="date" id="reportDate" style="width:auto;padding:6px 10px;font-size:13px">
-  </div>
-  <div class="report-tabs" style="margin-bottom:0">
-    <button type="button" class="report-tab active" data-ctab="omzet">💰 Laporan Omzet</button>
-    <button type="button" class="report-tab" data-ctab="pengeluaran">💸 Pengeluaran <span id="closingExpStatusBadge" class="badge alert" style="margin-left:4px">Belum Diisi</span></button>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="row">
+      <div class="adminhead" style="margin:0;font-size:14px">📊 Closing</div>
+      <input type="date" id="reportDate" style="width:auto;padding:4px 8px;font-size:12.5px">
+    </div>
+    <div class="report-tabs" style="margin:6px 0 0;padding:2px 0">
+      <button type="button" class="report-tab active" data-ctab="omzet" style="padding:8px 12px;font-size:12.5px">💰 Laporan Omzet</button>
+      <button type="button" class="report-tab" data-ctab="pengeluaran" style="padding:8px 12px;font-size:12.5px">💸 Pengeluaran <span id="closingExpStatusBadge" class="badge alert" style="margin-left:4px">Belum</span></button>
+    </div>
   </div>
 </div>
 
@@ -989,22 +995,26 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ ORDER ============ -->
 <section id="secOrder" class="hide">
-<div class="card">
-<div class="adminhead">🚨 Daftar Barang Wajib Order (Stok Minim)</div>
-<p class="note">Daftar ini otomatis muncul jika stok outlet mencapai batas minimum (sesuai setelan per outlet). Segera kirim daftar order ke pusat.</p>
-<div id="lowStockList" style="margin-top:10px"></div>
-<button type="button" class="btn" id="sendOrderWaBtn">📲 Kirim Daftar Order ke WA Pusat</button>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="adminhead" style="margin:0;font-size:14px">🚨 Daftar Wajib Order</div>
+    <p class="note" style="margin:2px 0 0;font-size:11.5px">Otomatis muncul saat stok mencapai batas minimum.</p>
+  </div>
+</div>
+<div class="card" style="margin-top:4px">
+  <div id="lowStockList"></div>
+  <button type="button" class="btn" id="sendOrderWaBtn">📲 Kirim Order ke WA Pusat</button>
 </div>
 </section>
 
 <!-- ============ GRAFIK ============ -->
 <section id="secGrafik" class="hide">
-<div class="card">
-<div class="row"><div class="adminhead" style="margin:0">📈 Analisa Omzet & Belanja</div>
-<select id="chartScopeSelect" style="width:auto;padding:6px 10px;font-size:12px">
-<option value="outlet">Outlet Ini</option>
-<option value="all" class="role-mgmt role-admin">Semua 19 Outlet</option>
-</select></div>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="adminhead" style="margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📈 Analisa Omzet & Belanja</div>
+  </div>
+</div>
+<div class="card" style="margin-top:4px">
 <div class="stat-grid" style="margin-top:10px">
 <div class="stat-box"><div class="small">Omzet Bulan Ini</div><div class="stat-val" id="gMonthOmzet">Rp0</div></div>
 <div class="stat-box"><div class="small">Est. Belanja / HPP</div><div class="stat-val" id="gMonthCost" style="color:#d97706">Rp0</div></div>
@@ -1019,21 +1029,25 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ DISTRIBUSI (SEBELUMNYA STOK MASUK) ============ -->
 <section id="secStokMasuk" class="hide">
-<div class="sticky-head">
-  <h2>🚚 Distribusi Barang</h2>
-  <span class="small" id="distQueueInfo" style="color:#0369a1;font-weight:700">Antrian: 0</span>
+<div class="sec-sticky-top">
+  <div class="card" style="padding:9px 12px;margin:0 0 6px">
+    <div class="row" style="margin-bottom:6px">
+      <div class="adminhead" style="margin:0;font-size:14px">🚚 Distribusi Barang</div>
+      <span class="small" id="distQueueInfo" style="color:#0369a1;font-weight:700">Antrian: 0</span>
+    </div>
+    <div class="row">
+      <div style="font-weight:800;font-size:13px;color:var(--text)">📦 Barang Order (<span id="distOrderCount">0</span>)</div>
+      <button type="button" class="btn secondary sm" id="distReloadOrderBtn" style="padding:5px 9px;font-size:11.5px">🔄 Muat Ulang Order</button>
+    </div>
+  </div>
 </div>
 
 <div class="warning-banner" id="distHargaBeliWarn" style="display:none">
   <span id="distHargaBeliWarnTxt">⚠️ Ada parfum dengan harga 0.</span>
   <button type="button" id="distHargaBeliFixBtn">Perbaiki</button>
 </div>
-<div class="card" id="distCartCard">
-  <div class="row">
-    <div class="adminhead" style="margin:0">📦 Barang dari Order (<span id="distOrderCount">0</span>)</div>
-    <button type="button" class="btn secondary sm" id="distReloadOrderBtn">🔄 Muat Ulang Order</button>
-  </div>
-  <p class="note">Centang barang yang datang masuk dan sesuaikan jumlahnya.</p>
+<div class="card" id="distCartCard" style="margin-top:4px">
+  <p class="note" style="margin-top:0">Centang barang masuk &amp; sesuaikan jumlahnya.</p>
   <div id="distOrderList" style="margin-top:6px"><p class="note">Tidak ada barang wajib order.</p></div>
 
   <div class="admin-section">
@@ -1655,11 +1669,16 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ============ HALAMAN KHUSUS: DATA CUSTOMER (TERTAUT KE SEMUA TOKO) ============ -->
 <section id="secCustomer" class="hide">
-  <div class="card">
-    <div class="row" style="margin-bottom:8px">
-      <div class="adminhead" style="margin:0">👥 Data Customer (<span id="custPageTotal">0</span>)</div>
-      <button type="button" class="btn sm" id="custPageAddBtn">+ Customer Baru</button>
+  <div class="sec-sticky-top">
+    <div class="card" style="padding:9px 12px;margin:0 0 6px">
+      <div class="row" style="margin-bottom:6px">
+        <div class="adminhead" style="margin:0;font-size:14px">👥 Data Customer (<span id="custPageTotal">0</span>)</div>
+        <button type="button" class="btn sm" id="custPageAddBtn" style="padding:5px 10px;font-size:11.5px">+ Customer Baru</button>
+      </div>
+      <input id="custPageSearch" placeholder="🔍 Cari nama atau no. HP..." style="padding:8px 10px;font-size:13px">
     </div>
+  </div>
+  <div class="card" style="margin-top:4px">
     <div id="custPageNewWrap" class="hide" style="background:#f8fafc;border:1px solid #bfdbfe;border-radius:12px;padding:10px;margin-bottom:10px">
       <label style="margin-top:0">Nama Customer</label>
       <input id="custPageNewName" placeholder="Nama lengkap / panggilan">
@@ -1670,8 +1689,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <button type="button" class="btn" id="custPageSaveNewBtn" style="margin:0">Simpan</button>
       </div>
     </div>
-    <input id="custPageSearch" placeholder="🔍 Cari nama atau nomor HP (semua 19 toko)...">
-    <div id="custPageList" style="margin-top:10px"></div>
+    <div id="custPageList"></div>
   </div>
 </section>
 
@@ -3098,9 +3116,6 @@ function startUserSession(outlet,role,staffLabel){
     if(matchRole)t.classList.remove("hide");
     else t.classList.add("hide");
   });
-  var allOpt=document.querySelector("#chartScopeSelect option[value='all']");
-  if(allOpt){allOpt.style.display=(role==="staff"||role==="view"||role==="admin_branch")?"none":"block";}
-  if(role==="staff"||role==="view"||role==="admin_branch")el("chartScopeSelect").value="outlet";
   showGlobalSaveBar(role);
   clearDirty();
   var firstTab=(role==="management")?"tMgmt":((role==="admin")?"tKelolaStok":"tKasir");
@@ -6523,8 +6538,7 @@ document.querySelectorAll("#ksHubView .stok-menu-card").forEach(function(card){
 /* ================== GRAFIK OUTLET ================== */
 function renderGrafik(){
   if(!session)return;
-  var scope=el("chartScopeSelect").value;
-  if(session.role==="staff")scope="outlet";
+  var scope=(session.role==="management")?"all":"outlet";
   var ym=todayStr().slice(0,7);
   var listSales=sales.filter(function(s){return (scope==="all"||s.outlet===session.outlet)&&s.date.indexOf(ym)===0;});
   var listDist=distHistory.filter(function(x){return (scope==="all"||x.outlet===session.outlet)&&x.date.indexOf(ym)===0;});
@@ -6563,7 +6577,6 @@ function renderGrafik(){
     }).join("")||'<p class="note">Belum ada data.</p>';
   }else{el("chartOutlets").innerHTML='<p class="note">Khusus Management/Admin untuk melihat semua outlet.</p>';}
 }
-el("chartScopeSelect").onchange=renderGrafik;
 
 /* ================== ALL REFRESH & TAB NAV + PANAH KEMBALI ================== */
 function all(){
