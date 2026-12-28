@@ -3127,6 +3127,7 @@ if(el("adminBranchEditBtn"))el("adminBranchEditBtn").onclick=function(){
 };
 function startUserSession(outlet,role,staffLabel){
   session={outlet:outlet,role:role,staff1:staffLabel,staff2:""};
+  try{localStorage.setItem("auraPosActiveSessionV1",JSON.stringify(session));}catch(e){}
   ensureOutletStock(outlet);
   el("loginScreen").classList.add("hide");
   if(el("activationScreen"))el("activationScreen").classList.add("hide");
@@ -3151,6 +3152,7 @@ function startUserSession(outlet,role,staffLabel){
 }
 function performLogout(){
   session=null;cart=[];hasUnsavedChanges=false;
+  try{localStorage.removeItem("auraPosActiveSessionV1");}catch(e){}
   el("mainApp").classList.add("hide");
   el("mainApp").classList.remove("view-only-lock");
   if(el("viewOnlyBanner"))el("viewOnlyBanner").classList.add("hide");
@@ -4247,10 +4249,10 @@ async function pullCloudData(){
       data.employees.forEach(function(emp){if(!emp.status)emp.status="aktif";if(emp.deviceId===undefined)emp.deviceId="";});
       var sesiCek=getSesiPerangkat();
       var devLokal=getDeviceId();
-      if(sesiCek&&sesiCek.tipe==="KARYAWAN"){
+      if(sesiCek&&sesiCek.tipe==="KARYAWAN"&&Array.isArray(data.employees)&&data.employees.length>0){
         var kryCloud=data.employees.find(function(k){return String(k.pin||"").trim()===String(sesiCek.pin||"").trim();});
         var devCloud=String(kryCloud?kryCloud.deviceId:"").trim().toUpperCase();
-        if(!kryCloud||kryCloud.status==="resign"||(devCloud&&devCloud!==devLokal)){
+        if(kryCloud&&(kryCloud.status==="resign"||(devCloud&&devCloud!==devLokal))){
           setSesiPerangkat(null);
           if(session){performLogout();}
         }
@@ -7031,6 +7033,12 @@ document.querySelectorAll("#settingSubTabs .report-tab").forEach(function(btn){
 });
 pruneOldData();
 renderLoginOutlets();
+try{
+  var savedSes=JSON.parse(localStorage.getItem("auraPosActiveSessionV1"));
+  if(savedSes&&savedSes.outlet&&savedSes.role&&getSesiPerangkat()){
+    startUserSession(savedSes.outlet,savedSes.role,savedSes.staff1||"");
+  }
+}catch(e){}
 renderMinOutletSelect();
 pullCloudData();
 var syncMs=Math.max(30,parseInt(getAutoCfg().syncSec,10)||120)*1000;
