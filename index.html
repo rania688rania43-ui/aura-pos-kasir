@@ -2632,7 +2632,8 @@ el("waCopyBtn").onclick=async function(){
   catch(e){toast("Salin manual dari kotak teks.","warn");}
 };
 el("waOpenBtn").onclick=function(){
-  var url=waCurrentNumber?("https://wa.me"+waCurrentNumber+"?text="+encodeURIComponent(waCurrentText)):("https://wa.me"+encodeURIComponent(waCurrentText));
+  var waBase="https://wa."+"me/";
+  var url=waCurrentNumber?(waBase+waCurrentNumber+"?text="+encodeURIComponent(waCurrentText)):(waBase+"?text="+encodeURIComponent(waCurrentText));
   window.open(url,"_blank");
 };
 
@@ -6821,24 +6822,6 @@ function renderDistQtyMenu(){
   }).join("");
   html+='<div class="cap-opt manual" data-val="MANUAL"><span>⌨️ Ketik Manual (Bebas '+unit+')</span><span>→</span></div>';
   menu.innerHTML=html;
-  menu.querySelectorAll(".cap-opt").forEach(function(opt){
-    opt.onclick=function(e){
-      e.stopPropagation();
-      var v=this.getAttribute("data-val");
-      menu.classList.add("hide");
-      if(v==="MANUAL"){
-        modal("Input Jumlah Masuk Manual ("+unit+")",
-          '<label>Masukkan Jumlah ('+unit+')</label><input id="mManualDistQty" type="number" min="1" step="1" placeholder="Contoh: '+(unit==="ml"?"250":"15")+'">',
-          function(){
-            var num=parseFloat(el("mManualDistQty").value)||0;
-            if(num<=0){toast("Masukkan angka lebih dari 0.","err");return false;}
-            setDistQtyValue(num);
-          });
-      }else{
-        setDistQtyValue(+v);
-      }
-    };
-  });
 }
 function renderDistQtyMasterList(){
   renderDistQtyMenu();
