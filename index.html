@@ -80,28 +80,31 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .tabs{
   position:fixed;bottom:0;left:0;right:0;z-index:45;
   max-width:640px;margin:0 auto;
-  min-height:56px;
-  display:flex;gap:0;overflow-x:auto;
-  padding:0 4px env(safe-area-inset-bottom, 0px) 4px;
-  border-top:0;background:#5c6e58;
+  height:58px;
+  display:flex;align-items:stretch;
+  padding:0 0 env(safe-area-inset-bottom, 0px) 0;
+  background:#5c6e58;
   box-shadow:0 -3px 12px rgba(59,49,42,.16);
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:none;
 }
-.tabs::-webkit-scrollbar{display:none}
 .tab{
-  flex:1 0 auto;min-width:78px;height:54px;
+  flex:1 1 0;min-width:0;height:58px;
   border:0;border-top:3px solid transparent;border-radius:0;
-  padding:0 12px;background:transparent;font-weight:600;font-size:13px;
-  color:rgba(255,255,255,.72);cursor:pointer;white-space:nowrap;transition:.15s;
-  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:4px 2px;background:transparent;
+  font-weight:600;font-size:11px;line-height:1.15;
+  color:rgba(255,255,255,.72);cursor:pointer;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+.tab .tab-ico{font-size:17px;line-height:1}
+.tab .badge{
+  position:absolute;top:5px;right:calc(50% - 22px);
+  font-size:9.5px;padding:1px 5px;min-width:16px;text-align:center;
 }
 .tab.active{
   border-top:3px solid #fff;
-  background:rgba(255,255,255,.10);
-  color:#fff;font-weight:900;
+  background:rgba(255,255,255,.12);
+  color:#fff;font-weight:800;
 }
-.tab:active{background:rgba(255,255,255,.18)}
+.tab:active{background:rgba(255,255,255,.20)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:10px 0;box-shadow:var(--shadow)}
 label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px;color:#1e3a8a}
 select,input,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #bfdbfe;border-radius:var(--radius-sm);background:#fff;color:var(--text);font-size:14px;transition:border .15s,background .15s}
@@ -673,18 +676,18 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 
 <div class="tabs" id="navTabs">
-<button type="button" class="tab role-staff role-view active" id="tKasir">Kasir</button>
-<button type="button" class="tab role-staff role-view" id="tLaporan">Closing</button>
-<button type="button" class="tab role-staff role-view" id="tOrder">Order <span id="orderBadgeCount" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-staff role-view hide" id="tStokMasuk">Distribusi</button>
-<button type="button" class="tab role-staff role-mgmt role-view" id="tGrafik">Grafik</button>
-<button type="button" class="tab role-admin hide" id="tKelolaStok">Kelola Stok</button>
-<button type="button" class="tab role-admin hide" id="tAdmin">Master <span id="reqBadgeCount" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-admin hide" id="tSetting">⚙️ Setting</button>
-<button type="button" class="tab role-mgmt hide" id="tMgmt">Laporan <span id="notifBadge" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-mgmt hide" id="tExpenseMgmt">💸 Pengeluaran</button>
-<button type="button" class="tab role-admin hide" id="tNotif">🔔 Notif <span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-staff role-mgmt role-admin role-view hide" id="tCustomer">Customer</button>
+<button type="button" class="tab role-staff role-view active" id="tKasir"><span class="tab-ico">🧾</span><span>Kasir</span></button>
+<button type="button" class="tab role-staff role-view" id="tLaporan"><span class="tab-ico">🔒</span><span>Closing</span></button>
+<button type="button" class="tab role-staff role-view" id="tOrder"><span class="tab-ico">📦</span><span>Order</span><span id="orderBadgeCount" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-staff role-view hide" id="tStokMasuk"><span class="tab-ico">🚚</span><span>Distribusi</span></button>
+<button type="button" class="tab role-staff role-mgmt role-view" id="tGrafik"><span class="tab-ico">📈</span><span>Grafik</span></button>
+<button type="button" class="tab role-admin hide" id="tKelolaStok"><span class="tab-ico">📋</span><span>Stok</span></button>
+<button type="button" class="tab role-admin hide" id="tAdmin"><span class="tab-ico">🧴</span><span>Master</span><span id="reqBadgeCount" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-admin hide" id="tSetting"><span class="tab-ico">⚙️</span><span>Setting</span></button>
+<button type="button" class="tab role-mgmt hide" id="tMgmt"><span class="tab-ico">📊</span><span>Laporan</span><span id="notifBadge" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-mgmt hide" id="tExpenseMgmt"><span class="tab-ico">💸</span><span>Keluar</span></button>
+<button type="button" class="tab role-admin hide" id="tNotif"><span class="tab-ico">🔔</span><span>Notif</span><span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-staff role-mgmt role-admin role-view hide" id="tCustomer"><span class="tab-ico">👥</span><span>Customer</span></button>
 </div>
 <!-- ============ KASIR ============ -->
 <section id="secKasir">
