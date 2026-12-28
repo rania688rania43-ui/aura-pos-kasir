@@ -47,10 +47,12 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 }
 .topbar{
   position:sticky;top:0;z-index:40;
-  height:46px;min-height:46px;
+  height:44px;min-height:44px;
   display:flex;justify-content:space-between;align-items:center;gap:8px;
-  background:#5c6e58;border:0;border-radius:0;
-  padding:0 14px;margin:0 -12px;font-size:15px;font-weight:800;color:#fff;
+  background:#5c6e58;
+  border-bottom:1px solid rgba(255,255,255,.22);
+  border-radius:0;
+  padding:0 14px;margin:0 -12px;font-size:14.5px;font-weight:800;color:#fff;
 }
 .topbar-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
@@ -293,12 +295,13 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 /* ==== STICKY HARGA KASIR ==== */
 .kasir-sticky{
-  position:sticky;top:56px;z-index:36;
-  background:#667862;
-  color:#fff;border-radius:14px;
-  padding:12px 16px;margin:10px 0 10px;
+  position:sticky;top:44px;z-index:39;
+  background:#5c6e58;
+  color:#fff;border-radius:0;
+  padding:10px 14px 12px;margin:0 -12px 10px;
   display:flex;justify-content:space-between;align-items:center;
-  box-shadow:0 -12px 0 12px var(--bg), 0 4px 12px rgba(92,110,88,.22);
+  border-bottom:2px solid #4a5a46;
+  box-shadow:0 3px 10px rgba(59,49,42,.14);
 }
 .kasir-sticky .ks-label{font-size:11px;opacity:.85;font-weight:600;letter-spacing:.5px}
 .kasir-sticky .ks-val{font-size:20px;font-weight:900;letter-spacing:.3px}
@@ -2909,7 +2912,7 @@ function updateSessionHeaderLabel(){
     el("activeSessionLabel").textContent=session.outlet+" · "+(session.staff1||"Karyawan");
     if(sw)sw.classList.add("hide");
   }else if(session.role==="admin_branch"){
-    el("activeSessionLabel").textContent=(adminBranchEditMode?"👑 Admin (Edit) · ":"👁️ Admin · ")+session.outlet;
+    el("activeSessionLabel").textContent="Admin · "+session.outlet;
     if(sw)sw.classList.add("hide");
   }else if(session.role==="view"){
     el("activeSessionLabel").textContent="👁️ "+session.outlet+" (View Only)";
