@@ -40,6 +40,8 @@ jobs:
           import android.bluetooth.BluetoothSocket;
           import android.content.Intent;
           import android.content.pm.PackageManager;
+          import android.net.ConnectivityManager;
+          import android.net.NetworkInfo;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -48,7 +50,9 @@ jobs:
           import android.webkit.JavascriptInterface;
           import android.webkit.ValueCallback;
           import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceError;
           import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
@@ -62,6 +66,8 @@ jobs:
 
           public class MainActivity extends Activity {
               private static final UUID SPP_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+              private static final String ONLINE_URL = "https://rania688rania43-ui.github.io/aura-pos-kasir/";
+              private static final String OFFLINE_URL = "file:///android_asset/index.html";
 
               private boolean hasBtPerm() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -69,7 +75,6 @@ jobs:
                   }
                   return true;
               }
-
               private void askBtPerm() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                       if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
@@ -191,7 +196,7 @@ jobs:
                       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                           Uri uri = request.getUrl();
                           String scheme = uri.getScheme();
-                          if (scheme != null && (scheme.equals("http") || scheme.equals("https"))) {
+                          if (scheme != null && (scheme.equals("http") || scheme.equals("https") || scheme.equals("file"))) {
                               return false;
                           }
                           try {
@@ -201,6 +206,20 @@ jobs:
                               Toast.makeText(MainActivity.this, "Gunakan APK versi terbaru untuk cetak Bluetooth langsung", Toast.LENGTH_SHORT).show();
                           }
                           return true;
+                      }
+
+                      @Override
+                      public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                          if (request != null && request.isForMainFrame()) {
+                              view.loadUrl(OFFLINE_URL);
+                          }
+                      }
+
+                      @Override
+                      public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse errorResponse) {
+                          if (request != null && request.isForMainFrame() && errorResponse != null && errorResponse.getStatusCode() >= 400) {
+                              view.loadUrl(OFFLINE_URL);
+                          }
                       }
                   });
 
@@ -224,12 +243,12 @@ jobs:
                   });
 
                   webView.addJavascriptInterface(new WebAppInterface(), "AndroidBridge");
-                  android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
-                  android.net.NetworkInfo netInfo = cm != null ? cm.getActiveNetworkInfo() : null;
+                  ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                  NetworkInfo netInfo = cm != null ? cm.getActiveNetworkInfo() : null;
                   if (netInfo != null && netInfo.isConnected()) {
-                      webView.loadUrl("https://github.io");
+                      webView.loadUrl(ONLINE_URL);
                   } else {
-                      webView.loadUrl("file:///android_asset/index.html");
+                      webView.loadUrl(OFFLINE_URL);
                   }
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -280,7 +299,6 @@ jobs:
           }
           EOF
 
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -294,4 +312,3 @@ jobs:
         with:
           name: AuraPOS-Kasir-APK
           path: app/build/outputs/apk/debug/*.apk
-          
