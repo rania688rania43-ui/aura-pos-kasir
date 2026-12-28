@@ -4123,8 +4123,8 @@ async function pullCloudData(){
       if(!data.shop.devWa)data.shop.devWa="";
       if(!data.shop.pusatWa)data.shop.pusatWa="";
       if(!data.stokMin)data.stokMin={};
-      (data.perfumes||[]).forEach(function(p){if(p.code===undefined){var mm=String(p.name||"").match(/^(\d+)\s*-\s*(.+)$/);if(mm){p.code=mm;p.displayName=mm;}else{p.code="";p.displayName=p.name||"";}}if(!p.displayName)p.displayName=p.name||"";if(p.price===undefined)p.price=(p.buy||0);delete p.min;delete p.buy;});
-      (data.mixes||[]).forEach(function(m){if(m.code===undefined){var mm=String(m.name||"").match(/^(Al|Et|Eta)\s*-\s*(.+)$/i);if(mm){m.code=mm;m.displayName=mm;}else{m.code="";m.displayName=m.name||"";}}if(!m.displayName)m.displayName=m.name||"";if(m.price===undefined)m.price=(m.buy||0);delete m.min;delete m.buy;});
+      (data.perfumes||[]).forEach(function(p){if(p.code===undefined){var mm=String(p.name||"").match(/^(\d+)\s*-\s*(.+)$/);if(mm){p.code=mm[1];p.displayName=mm[2];}else{p.code="";p.displayName=p.name||"";}}if(!p.displayName)p.displayName=p.name||"";if(p.price===undefined)p.price=(p.buy||0);delete p.min;delete p.buy;});
+      (data.mixes||[]).forEach(function(m){if(m.code===undefined){var mm=String(m.name||"").match(/^(Al|Et|Eta)\s*-\s*(.+)$/i);if(mm){m.code=mm[1];m.displayName=mm[2];}else{m.code="";m.displayName=m.name||"";}}if(!m.displayName)m.displayName=m.name||"";if(m.price===undefined)m.price=(m.buy||0);delete m.min;delete m.buy;});
       (data.purchases||[]).forEach(function(b){if(b.code===undefined)b.code="";if(!b.displayName)b.displayName=b.name||"";if(b.price===undefined)b.price=(b.buy||0);delete b.min;delete b.buy;});
       (data.additionals||[]).forEach(function(a){if(a.code===undefined)a.code="";if(!a.displayName)a.displayName=a.name||"";a.price=0;});
       saveMaster();renderLoginOutlets();renderOutletList();renderEmployeeSetting();renderExpCatSetting();if(session)all();
