@@ -685,7 +685,10 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 <div class="card">
-<label>Pilih Parfum</label>
+<div class="row" style="margin-bottom:4px">
+  <label style="margin:0">Pilih Parfum</label>
+  <button type="button" class="btn secondary sm" id="clearKasirFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
+</div>
 <div class="cap-input-display empty" id="perfumePickDisplay">
   <span id="perfumePickText">-- Pilih Parfum --</span>
   <span style="font-size:11px;color:var(--blue)">▼</span>
@@ -706,38 +709,38 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div><label>Campuran</label><select id="mixSelect"></select></div>
 </div>
 <label>Botol / Kemasan</label><select id="purchaseSelect"></select>
-<div style="margin-top:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px">
-  <div class="row">
-    <div>
-      <div style="font-size:12px;font-weight:700;color:#475569">Konsentrasi Bibit</div>
-      <div style="display:flex;align-items:baseline;gap:6px;margin-top:2px">
-        <span class="pct" id="pctLabel" style="font-size:20px">50%</span>
-        <span class="small" id="pctRatioBadge" style="font-weight:800;color:#15803d">(1 : 1)</span>
-      </div>
-    </div>
-    <button type="button" class="btn secondary sm" id="openPctModalBtn" style="padding:7px 12px;font-size:12.5px">✏️ Edit</button>
+
+<label>Kualitas Racikan</label>
+<div class="cap-input-display empty" id="qualityPickDisplay">
+  <div style="display:flex;align-items:center;gap:8px">
+    <span id="qualityPickText">Pilih kualitas</span>
+    <span id="status" class="status good hide" style="margin:0;font-size:11px">RECOMMENDED</span>
   </div>
-  <div class="status good" id="status" style="margin-top:4px;text-align:left">☑️ RECOMMENDED ☑️</div>
+  <span style="font-size:11px;color:var(--blue)">▼</span>
 </div>
 
-<!-- POP-UP ATUR KONSENTRASI BIBIT (PINTASAN 1:1, 2:1 & MANUAL GESER) -->
+<!-- POP-UP KUALITAS RACIKAN (HARGA REAL-TIME + 4 PINTASAN BERSIH + GESER) -->
 <div id="pctModal" class="modal-bg hide" style="z-index:166">
   <div class="modal-box" style="max-width:360px">
-    <div class="adminhead" style="text-align:center;font-size:16px">🧪 Atur Konsentrasi Bibit</div>
-    <div style="text-align:center;margin:8px 0">
-      <div id="modalPctBig" style="font-size:32px;font-weight:900;color:var(--blue);line-height:1.1">50%</div>
-      <div id="modalPctStatus" class="status good" style="margin-top:4px">☑️ RECOMMENDED ☑️</div>
+    <div class="adminhead" style="text-align:center;font-size:16px">Kualitas Racikan</div>
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center;margin:8px 0">
+      <div class="small">Harga Item Ini</div>
+      <div id="modalPctPrice" style="font-size:22px;font-weight:900;color:var(--blue);margin-top:2px">Rp 0</div>
+      <div style="margin-top:6px;display:flex;justify-content:center;align-items:center;gap:8px">
+        <span id="modalPctBig" style="font-size:24px;font-weight:900;color:#3b312a">50%</span>
+        <span id="modalPctStatus" class="status good" style="margin:0">RECOMMENDED</span>
+      </div>
     </div>
 
-    <label style="margin-top:6px">Pintasan Takaran Cepat</label>
+    <label style="margin-top:6px">Pilihan Cepat</label>
     <div class="grid" style="margin-bottom:10px">
-      <button type="button" class="cat-pill-btn active" data-preset="50">⚖️ 1 : 1 (50%)</button>
-      <button type="button" class="cat-pill-btn" data-preset="66.6">🔥 2 : 1 (66,6%)</button>
-      <button type="button" class="cat-pill-btn" data-preset="75">💎 3 : 1 (75%)</button>
-      <button type="button" class="cat-pill-btn" data-preset="100">👑 Murni (100%)</button>
+      <button type="button" class="cat-pill-btn" data-preset="40">40%</button>
+      <button type="button" class="cat-pill-btn" data-preset="50">50%</button>
+      <button type="button" class="cat-pill-btn" data-preset="60">60%</button>
+      <button type="button" class="cat-pill-btn" data-preset="100">100% (Murni)</button>
     </div>
 
-    <label>Manual Geser / Halus (1% – 100%)</label>
+    <label>Manual Geser (1% – 100%)</label>
     <div style="display:flex;align-items:center;gap:8px;margin:10px 0">
       <button type="button" id="pctMinusBtn" style="width:38px;height:38px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#0d6efd;font-size:18px;font-weight:bold;cursor:pointer;flex-shrink:0">◀</button>
       <div class="sc-wrap" id="scWrap" style="flex:1;margin:0">
@@ -748,7 +751,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
     <div class="grid" style="margin-top:14px">
       <button type="button" class="btn secondary" id="pctCancelBtn" style="margin:0">Batal</button>
-      <button type="button" class="btn" id="pctApplyBtn" style="margin:0">✅ Terapkan</button>
+      <button type="button" class="btn" id="pctApplyBtn" style="margin:0">Terapkan</button>
     </div>
   </div>
 </div>
@@ -770,6 +773,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div id="perfumePickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
 </div>
 
+<!-- KARTU KERANJANG (TOMBOL RACIK) -->
 <div class="card">
 <div class="row">
   <div class="adminhead" style="margin:0;display:inline-flex;align-items:center;gap:8px">
@@ -780,7 +784,84 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 <div id="cartList" style="margin:8px 0"><p class="note">Keranjang masih kosong.</p></div>
 <div class="line total"><span>TOTAL TAGIHAN</span><strong id="cartTotal">Rp0</strong></div>
-<button type="button" class="btn" id="openPayMethodBtn" style="padding:14px;font-size:16px">💳 Bayar</button>
+<button type="button" class="btn" id="racikBtn" style="padding:14px;font-size:16px">🧪 Racik</button>
+</div>
+
+<!-- DAFTAR SURAT TUGAS RACIK (ANTRIAN DIKERJAKAN) -->
+<div class="card hide" id="racikQueueCard">
+  <div class="row">
+    <div class="adminhead" style="margin:0">📋 Surat Tugas Racik (<span id="racikQueueCount">0</span>)</div>
+    <span class="small">Ketuk untuk detail</span>
+  </div>
+  <div id="racikQueueList" style="margin-top:8px"></div>
+</div>
+
+<!-- POP-UP DETAIL SURAT TUGAS RACIK -->
+<div id="racikDetailModal" class="calc-full-screen hide" style="z-index:158">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="racikDetailBackBtn">←</button>
+    <div class="calc-title" id="racikDetailTitle">Surat Tugas Racik</div>
+  </div>
+  <div class="calc-body" style="justify-content:flex-start">
+    <div class="calc-tagihan-box">
+      <div class="row">
+        <div>
+          <div class="ct-lbl" id="racikDetailTime">Waktu masuk</div>
+          <div class="ct-val" id="racikDetailTotal" style="font-size:22px">Rp 0</div>
+        </div>
+        <span class="badge wait">Sedang Diracik</span>
+      </div>
+    </div>
+    <div id="racikDetailItems" style="margin-top:10px"></div>
+  </div>
+  <div class="calc-footer">
+    <div class="grid3" style="gap:8px">
+      <button type="button" class="btn secondary" id="racikDetailEditBtn" style="margin:0">✏️ Edit</button>
+      <button type="button" class="btn danger" id="racikDetailCancelBtn" style="margin:0">Batal</button>
+      <button type="button" class="btn" id="racikDetailPayBtn" style="margin:0">💳 Bayar</button>
+    </div>
+  </div>
+</div>
+
+<!-- POP-UP DATA CUSTOMER (CARI NAMA / HP, TAMBAH BARU, OK / LEWATI) -->
+<div id="customerModal" class="calc-full-screen hide" style="z-index:159">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="custModalBackBtn">←</button>
+    <div class="calc-title">Data Customer</div>
+  </div>
+  <div class="calc-body" style="justify-content:flex-start">
+    <div class="card" style="margin:0">
+      <label style="margin-top:0">Cari Nama atau No. Telepon Customer</label>
+      <input id="custSearchInput" placeholder="🔍 Ketik nama atau nomor HP (08xx)...">
+      <div id="custSelectedBanner" class="hide" style="margin-top:8px;background:#f0fdf4;border:1.5px solid #16a34a;border-radius:10px;padding:8px 10px">
+        <div class="row">
+          <div><strong id="custSelName" style="color:#14532d">-</strong><div class="small" id="custSelPhone">-</div></div>
+          <button type="button" class="btn secondary sm" id="custClearSelBtn" style="padding:4px 8px;font-size:11px">Ganti</button>
+        </div>
+      </div>
+      <div id="custSearchList" style="max-height:220px;overflow-y:auto;margin-top:8px"></div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <div class="row">
+        <div class="adminhead" style="margin:0;font-size:14px">+ Tambah Customer Baru</div>
+        <button type="button" class="btn secondary sm" id="toggleNewCustBtn" style="padding:4px 10px;font-size:11.5px">Buka Form</button>
+      </div>
+      <div id="newCustFormWrap" class="hide" style="margin-top:8px">
+        <label>Nama Customer</label>
+        <input id="newCustNameInput" placeholder="Nama lengkap / panggilan">
+        <label>Nomor Telepon / WA</label>
+        <input id="newCustPhoneInput" type="tel" inputmode="numeric" placeholder="0812xxxxxxxx">
+        <button type="button" class="btn" id="saveNewCustBtn" style="margin-top:10px">Simpan Customer</button>
+      </div>
+    </div>
+  </div>
+  <div class="calc-footer">
+    <div class="grid" style="gap:10px">
+      <button type="button" class="btn secondary" id="custSkipBtn" style="margin:0;padding:14px">Lewati</button>
+      <button type="button" class="btn" id="custOkBtn" style="margin:0;padding:14px" disabled>OK</button>
+    </div>
+  </div>
 </div>
 </section>
 
@@ -2274,7 +2355,12 @@ var AUDIT_KEY="auraPos19AuditSessionsV2",REQ_KEY="auraPos19ReqV9";
 var DIST_KEY="auraPos19DistV9",DISTQ_KEY="auraPos19DistQueueV1",STOKMIN_KEY="auraPos19StokMinV1";
 var EXP_KEY="auraPos19ExpensesV1",EXP_NONE_KEY="auraPos19ExpNoneV1",CLOSED_KEY="auraPos19ClosedDatesV1";
 
-var data=null,sales=[],stocks={},stockIns=[],cart=[],currentPct=50,session=null,delReqs=[];
+var RACIK_KEY="auraPosRacikQueueV1",CUST_KEY="auraPosCustomersV1";
+var racikQueue=JSON.parse(localStorage.getItem(RACIK_KEY)||"[]");
+var customers=JSON.parse(localStorage.getItem(CUST_KEY)||"[]");
+function saveRacikQueue(){try{localStorage.setItem(RACIK_KEY,JSON.stringify(racikQueue));}catch(e){}}
+function saveCustomers(){try{localStorage.setItem(CUST_KEY,JSON.stringify(customers));}catch(e){}}
+var data=null,sales=[],stocks={},stockIns=[],cart=[],currentPct=null,session=null,delReqs=[],activeRacikJobId=null,selectedCustomer=null;
 var distCart=[],distQueue=[],stokMinOverride={},expenses=[],noExpenseFlags={},closedDates={};
 try{data=JSON.parse(localStorage.getItem(KEY));}catch(e){}
 if(!data||!data.perfumes)data=clone(def);
@@ -3177,17 +3263,20 @@ el("capDisplay").onclick=function(e){
 document.addEventListener("click",function(e){
   if(!e.target.closest("#capWrap")&&el("capMenu"))el("capMenu").classList.add("hide");
 });
-/* ================== POP-UP KONSENTRASI BIBIT (1:1, 2:1 & MANUAL GESER) ================== */
+/* ================== POP-UP KUALITAS RACIKAN (HARGA REAL-TIME + 4 PINTASAN + GESER) ================== */
 var knob=el("scKnob"),wrap=el("scWrap"),fill=el("scFill"),dragging=false,draftPct=50;
 function formatPctDisplay(v){
-  return (Math.abs(v-66.6)<0.05)?"66,6%":(Number.isInteger(v)?v+"%":String(v).replace(".",",")+"%");
+  return Number.isInteger(v)?(v+"%"):(String(v).replace(".",",")+"%");
 }
-function getRatioTag(v){
-  if(Math.abs(v-50)<0.05)return "(1 : 1)";
-  if(Math.abs(v-66.6)<0.05)return "(2 : 1)";
-  if(Math.abs(v-75)<0.05)return "(3 : 1)";
-  if(Math.abs(v-100)<0.05)return "(Murni)";
-  return "(Custom)";
+function previewItemPrice(pctVal){
+  var idx=+el("perfumeSelect").value,mixIdx=+el("mixSelect").value,botIdx=+el("purchaseSelect").value;
+  var vol=parseFloat(el("capacityInput").value)||0;
+  if(idx<0||mixIdx<0||botIdx<0||vol<=0||!data.perfumes[idx]||!data.mixes[mixIdx]||!data.purchases[botIdx])return 0;
+  var p=data.perfumes[idx],m=data.mixes[mixIdx],b=data.purchases[botIdx];
+  var oil=vol*(pctVal/100),sol=vol-oil;
+  var raw=(oil*p.price)+(sol*m.price)+b.price;
+  var step=Math.max(1,+data.rounding||1000);
+  return Math.ceil(raw/step)*step;
 }
 function refreshModalPctUI(){
   var lim=getAutoCfg().minRecPct||30;
@@ -3195,12 +3284,14 @@ function refreshModalPctUI(){
   var col=draftPct<=lim?"#dc2626":"#16a34a";
   if(knob){knob.style.left=pos+"%";knob.style.borderColor=col;}
   if(fill){fill.style.width=pos+"%";fill.style.background=col;}
+  var pr=previewItemPrice(draftPct);
+  if(el("modalPctPrice"))el("modalPctPrice").textContent=pr>0?fmtSp(pr):"Rp 0";
   if(el("modalPctBig")){
-    el("modalPctBig").textContent=formatPctDisplay(draftPct)+" "+getRatioTag(draftPct);
+    el("modalPctBig").textContent=(draftPct===100)?"100% (Murni)":formatPctDisplay(draftPct);
     el("modalPctBig").style.color=col;
   }
   if(el("modalPctStatus")){
-    el("modalPctStatus").textContent=draftPct<=lim?"NOT RECOMMENDED":"☑️ RECOMMENDED ☑️";
+    el("modalPctStatus").textContent=draftPct<=lim?"NOT RECOMMENDED":"RECOMMENDED";
     el("modalPctStatus").className="status "+(draftPct<=lim?"bad":"good");
   }
   document.querySelectorAll("#pctModal [data-preset]").forEach(function(btn){
@@ -3210,12 +3301,21 @@ function refreshModalPctUI(){
 }
 function refreshKnob(){
   var lim=getAutoCfg().minRecPct||30;
-  var col=currentPct<=lim?"#dc2626":"#16a34a";
-  if(el("pctLabel")){
-    el("pctLabel").textContent=formatPctDisplay(currentPct);
-    el("pctLabel").style.color=col;
+  var disp=el("qualityPickDisplay"),txt=el("qualityPickText"),st=el("status");
+  if(currentPct===null||currentPct===undefined){
+    if(txt)txt.textContent="Pilih kualitas";
+    if(disp){disp.classList.add("empty");disp.classList.remove("field-filled");}
+    if(st)st.classList.add("hide");
+    return;
   }
-  if(el("pctRatioBadge"))el("pctRatioBadge").textContent=getRatioTag(currentPct);
+  var isBad=(currentPct<=lim);
+  if(txt)txt.textContent=(currentPct===100)?"100% (Murni)":formatPctDisplay(currentPct);
+  if(disp){disp.classList.remove("empty");disp.classList.add("field-filled");}
+  if(st){
+    st.classList.remove("hide");
+    st.textContent=isBad?"NOT RECOMMENDED":"RECOMMENDED";
+    st.className="status "+(isBad?"bad":"good");
+  }
 }
 function moveKnob(clientX){
   var rect=wrap.getBoundingClientRect();
@@ -3224,8 +3324,8 @@ function moveKnob(clientX){
   draftPct=Math.round(1+ratio*99);
   refreshModalPctUI();
 }
-if(el("openPctModalBtn"))el("openPctModalBtn").onclick=function(){
-  draftPct=currentPct;
+if(el("qualityPickDisplay"))el("qualityPickDisplay").onclick=function(){
+  draftPct=(currentPct!==null&&currentPct!==undefined)?currentPct:50;
   el("pctModal").classList.remove("hide");
   refreshModalPctUI();
 };
@@ -3257,15 +3357,29 @@ window.addEventListener("pointerup",function(){dragging=false;});
 if(wrap)wrap.addEventListener("click",function(e){moveKnob(e.clientX);});
 
 /* ================== CALC ITEM ================== */
+function resetKasirFormInputs(){
+  setSelectedPerfume(-1);
+  el("mixSelect").value="-1";
+  el("purchaseSelect").value="-1";
+  setCapacityValue("");
+  currentPct=null;
+  refreshKnob();calcCurrentItem();
+}
+if(el("clearKasirFormBtn"))el("clearKasirFormBtn").onclick=function(){
+  resetKasirFormInputs();
+  toast("Pilihan form dikosongkan.","ok");
+};
 function refreshKasirFieldColors(){
   var pOk=(+el("perfumeSelect").value)>=0;
   var cOk=(parseFloat(el("capacityInput").value)||0)>0;
   var mOk=(+el("mixSelect").value)>=0;
   var bOk=(+el("purchaseSelect").value)>=0;
+  var qOk=(currentPct!==null&&currentPct!==undefined);
   if(el("perfumePickDisplay"))el("perfumePickDisplay").classList.toggle("field-filled",pOk);
   if(el("capDisplay"))el("capDisplay").classList.toggle("field-filled",cOk);
   if(el("mixSelect"))el("mixSelect").classList.toggle("field-filled",mOk);
   if(el("purchaseSelect"))el("purchaseSelect").classList.toggle("field-filled",bOk);
+  if(el("qualityPickDisplay"))el("qualityPickDisplay").classList.toggle("field-filled",qOk);
 }
 function calcCurrentItem(){
   refreshKasirFieldColors();
@@ -3273,8 +3387,9 @@ function calcCurrentItem(){
   var mixIdx=+el("mixSelect").value;
   var botIdx=+el("purchaseSelect").value;
   var vol=parseFloat(el("capacityInput").value)||0;
-  if(idx<0 || isNaN(idx) || mixIdx<0 || isNaN(mixIdx) || botIdx<0 || isNaN(botIdx) || vol<=0 || !data.perfumes[idx] || !data.mixes[mixIdx] || !data.purchases[botIdx]){
+  if(idx<0 || isNaN(idx) || mixIdx<0 || isNaN(mixIdx) || botIdx<0 || isNaN(botIdx) || vol<=0 || currentPct===null || !data.perfumes[idx] || !data.mixes[mixIdx] || !data.purchases[botIdx]){
     el("itemFormula").textContent="—";
+    el("itemSubtotal").textContent="Rp0";
     if(el("ksItemVal"))el("ksItemVal").textContent="Rp0";
     if(el("ksItemDesc"))el("ksItemDesc").textContent="—";
     return null;
@@ -3283,14 +3398,11 @@ function calcCurrentItem(){
   var m=data.mixes[mixIdx];
   var b=data.purchases[botIdx];
   var pct=currentPct;
-  var lim=getAutoCfg().minRecPct||30;
   var oil=vol*pct/100,sol=vol-oil;
   var raw=(oil*p.price)+(sol*m.price)+b.price;
   var step=Math.max(1,+data.rounding||1000);
   var sub=Math.ceil(raw/step)*step;
   refreshKnob();
-  el("status").textContent=pct<=lim?"NOT RECOMMENDED":"☑️ RECOMMENDED ☑️";
-  el("status").className="status "+(pct<=lim?"bad":"good");
   var desc=oil.toFixed(1)+"ml bibit + "+sol.toFixed(1)+"ml "+m.name+" + "+b.name;
   el("itemFormula").textContent=desc;
   el("itemSubtotal").textContent=fmt(sub);
@@ -3322,30 +3434,211 @@ function renderCart(){
   el("cartTotal").textContent=fmt(total);updateKasirSticky();
 }
 window._rmCart=function(i){cart.splice(i,1);renderCart();};
-function getCartTotal(){return cart.reduce(function(s,x){return s+x.subtotal;},0);}
+function getCartTotal(){
+  if(activeRacikJobId){
+    var job=(racikQueue||[]).find(function(j){return j.id===activeRacikJobId;});
+    if(job)return job.items.reduce(function(s,x){return s+x.subtotal;},0);
+  }
+  return cart.reduce(function(s,x){return s+x.subtotal;},0);
+}
+
+/* ================== SURAT TUGAS RACIK (ANTRIAN) & POP-UP CUSTOMER ================== */
+function renderRacikQueue(){
+  var card=el("racikQueueCard"),listEl=el("racikQueueList"),cntEl=el("racikQueueCount");
+  if(!card||!listEl||!session)return;
+  var list=(racikQueue||[]).filter(function(j){return j.outlet===session.outlet;});
+  if(cntEl)cntEl.textContent=list.length;
+  card.classList.toggle("hide",!list.length);
+  listEl.innerHTML=list.map(function(job,idx){
+    var tot=job.items.reduce(function(a,b){return a+b.subtotal;},0);
+    var summary=job.items.map(function(x){
+      var nm=String(x.parfum||"").replace(/^\d+\s*-\s*/,"");
+      return esc(nm)+" ("+x.pct+"%)";
+    }).join(", ");
+    return '<div class="item" data-rjob="'+job.id+'" style="cursor:pointer;border-left:4px solid var(--blue)">'+
+      '<div class="row">'+
+        '<div><strong>📋 Surat Tugas #'+(idx+1)+' · '+job.items.length+' item</strong><div class="small" style="margin-top:2px">'+summary+'</div></div>'+
+        '<div style="text-align:right"><strong style="color:var(--blue)">'+fmt(tot)+'</strong><div class="small">🕒 '+job.time+'</div></div>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+  listEl.querySelectorAll("[data-rjob]").forEach(function(row){
+    row.onclick=function(){openRacikDetailModal(this.getAttribute("data-rjob"));};
+  });
+}
+function openRacikDetailModal(jobId){
+  var job=(racikQueue||[]).find(function(j){return j.id===jobId;});
+  if(!job)return;
+  activeRacikJobId=jobId;
+  var idx=racikQueue.filter(function(j){return j.outlet===session.outlet;}).findIndex(function(j){return j.id===jobId;});
+  var tot=job.items.reduce(function(a,b){return a+b.subtotal;},0);
+  if(el("racikDetailTitle"))el("racikDetailTitle").textContent="Surat Tugas #"+(idx+1);
+  if(el("racikDetailTime"))el("racikDetailTime").textContent="Masuk jam "+job.time+" · "+job.items.length+" item";
+  if(el("racikDetailTotal"))el("racikDetailTotal").textContent=fmtSp(tot);
+  if(el("racikDetailItems")){
+    el("racikDetailItems").innerHTML=job.items.map(function(it,i){
+      var pNm=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
+      var mNm=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
+      var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
+      return '<div class="item" style="margin-bottom:8px">'+
+        '<div class="row"><strong>'+(i+1)+'. '+esc(pNm)+' ('+it.pct+'%)</strong><strong>'+fmt(it.subtotal)+'</strong></div>'+
+        '<div class="small" style="margin-top:4px;line-height:1.5">'+
+          'Kapasitas : <strong>'+it.vol+' ml</strong><br>'+
+          'Takaran : <strong>'+it.oil.toFixed(1)+' ml bibit</strong> + <strong>'+it.sol.toFixed(1)+' ml '+esc(mNm)+'</strong><br>'+
+          'Botol : <strong>'+esc(bNm)+'</strong>'+
+        '</div>'+
+      '</div>';
+    }).join("");
+  }
+  el("racikDetailModal").classList.remove("hide");
+}
+if(el("racikBtn"))el("racikBtn").onclick=function(){
+  if(!cart.length){toast("Keranjang masih kosong!","err");return;}
+  var job={
+    id:"RCK-"+Date.now().toString().slice(-6),
+    outlet:session.outlet,
+    time:nowTime(),
+    items:clone(cart)
+  };
+  racikQueue.push(job);
+  saveRacikQueue();
+  cart=[];
+  renderCart();
+  renderRacikQueue();
+  toast("🧪 Masuk Surat Tugas Racik!","ok");
+};
+if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){
+  el("racikDetailModal").classList.add("hide");
+};
+if(el("racikDetailEditBtn"))el("racikDetailEditBtn").onclick=function(){
+  var idx=(racikQueue||[]).findIndex(function(j){return j.id===activeRacikJobId;});
+  if(idx<0)return;
+  var job=racikQueue[idx];
+  cart=cart.concat(job.items);
+  racikQueue.splice(idx,1);
+  saveRacikQueue();
+  activeRacikJobId=null;
+  el("racikDetailModal").classList.add("hide");
+  renderCart();
+  renderRacikQueue();
+  toast("✏️ Pesanan dikembalikan ke Keranjang untuk diedit.","ok");
+};
+if(el("racikDetailCancelBtn"))el("racikDetailCancelBtn").onclick=function(){
+  var idx=(racikQueue||[]).findIndex(function(j){return j.id===activeRacikJobId;});
+  if(idx<0)return;
+  if(!confirm("Batalkan Surat Tugas Racik ini?"))return;
+  racikQueue.splice(idx,1);
+  saveRacikQueue();
+  activeRacikJobId=null;
+  el("racikDetailModal").classList.add("hide");
+  renderRacikQueue();
+  toast("Surat Tugas Racik dibatalkan.","warn");
+};
+
+function renderCustomerSearchList(filter){
+  var listEl=el("custSearchList");
+  if(!listEl)return;
+  var q=(filter||"").toLowerCase().trim();
+  var filtered=(customers||[]).filter(function(c){
+    if(!q)return true;
+    return String(c.name||"").toLowerCase().indexOf(q)>=0||String(c.phone||"").indexOf(q)>=0;
+  }).slice(0,30);
+  if(!filtered.length){
+    listEl.innerHTML='<p class="note" style="margin:6px 0">'+(q?'Customer belum terdaftar. Gunakan "+ Tambah Customer Baru" di bawah.':'Belum ada data customer tersimpan.')+'</p>';
+    return;
+  }
+  listEl.innerHTML=filtered.map(function(c){
+    var isSel=(selectedCustomer&&selectedCustomer.phone===c.phone&&selectedCustomer.name===c.name);
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-cphone="'+esc(c.phone)+'" data-cname="'+esc(c.name)+'">'+
+      '<div><strong>'+esc(c.name)+'</strong><div class="small">'+esc(c.phone)+'</div></div>'+
+      (isSel?'<span class="badge ok">✓ Dipilih</span>':'<span class="small">Pilih →</span>')+
+    '</div>';
+  }).join("");
+  listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
+    row.onclick=function(){
+      setSelectedCustomer({name:this.getAttribute("data-cname"),phone:this.getAttribute("data-cphone")});
+    };
+  });
+}
+function setSelectedCustomer(cObj){
+  selectedCustomer=cObj;
+  var ban=el("custSelectedBanner"),okBtn=el("custOkBtn");
+  if(cObj){
+    if(el("custSelName"))el("custSelName").textContent=cObj.name;
+    if(el("custSelPhone"))el("custSelPhone").textContent=cObj.phone;
+    if(ban)ban.classList.remove("hide");
+    if(okBtn)okBtn.disabled=false;
+  }else{
+    if(ban)ban.classList.add("hide");
+    if(okBtn)okBtn.disabled=true;
+  }
+  renderCustomerSearchList(el("custSearchInput")?el("custSearchInput").value:"");
+}
+if(el("racikDetailPayBtn"))el("racikDetailPayBtn").onclick=function(){
+  el("racikDetailModal").classList.add("hide");
+  selectedCustomer=null;
+  if(el("custSearchInput"))el("custSearchInput").value="";
+  if(el("newCustFormWrap"))el("newCustFormWrap").classList.add("hide");
+  if(el("toggleNewCustBtn"))el("toggleNewCustBtn").textContent="Buka Form";
+  setSelectedCustomer(null);
+  el("customerModal").classList.remove("hide");
+};
+if(el("custModalBackBtn"))el("custModalBackBtn").onclick=function(){
+  el("customerModal").classList.add("hide");
+  if(activeRacikJobId)openRacikDetailModal(activeRacikJobId);
+};
+if(el("custSearchInput"))el("custSearchInput").oninput=function(){
+  renderCustomerSearchList(this.value);
+};
+if(el("custClearSelBtn"))el("custClearSelBtn").onclick=function(){
+  setSelectedCustomer(null);
+};
+if(el("toggleNewCustBtn"))el("toggleNewCustBtn").onclick=function(){
+  var w=el("newCustFormWrap");
+  var isHide=w.classList.toggle("hide");
+  this.textContent=isHide?"Buka Form":"Tutup Form";
+};
+if(el("saveNewCustBtn"))el("saveNewCustBtn").onclick=function(){
+  var nm=(el("newCustNameInput")?el("newCustNameInput").value:"").trim();
+  var ph=(el("newCustPhoneInput")?el("newCustPhoneInput").value:"").trim();
+  if(!nm||!ph){toast("Isi Nama dan Nomor Telepon customer.","err");return;}
+  var cObj={name:nm,phone:ph};
+  var existIdx=customers.findIndex(function(x){return x.phone===ph;});
+  if(existIdx>=0)customers[existIdx]=cObj;
+  else customers.unshift(cObj);
+  saveCustomers();
+  el("newCustNameInput").value="";
+  el("newCustPhoneInput").value="";
+  el("newCustFormWrap").classList.add("hide");
+  if(el("toggleNewCustBtn"))el("toggleNewCustBtn").textContent="Buka Form";
+  setSelectedCustomer(cObj);
+  toast("✅ Customer "+nm+" tersimpan.","ok");
+};
+function proceedToPayMethod(){
+  el("customerModal").classList.add("hide");
+  el("pmModalTotal").textContent=fmtSp(getCartTotal());
+  el("payMethodModal").classList.remove("hide");
+}
+if(el("custOkBtn"))el("custOkBtn").onclick=function(){
+  if(!selectedCustomer)return;
+  proceedToPayMethod();
+};
+if(el("custSkipBtn"))el("custSkipBtn").onclick=function(){
+  selectedCustomer=null;
+  proceedToPayMethod();
+};
 
 /* ================== POP-UP BAYAR & KALKULATOR UTUH ================== */
 var selectedPayMethod="Tunai",calcInputStr="0";
 el("addToCartBtn").onclick=function(){
   var it=calcCurrentItem();
-  if(!it){toast("Lengkapi pilihan parfum, kapasitas, campuran & botol.","err");return;}
+  if(!it){toast("Lengkapi pilihan parfum, kapasitas, campuran, botol & kualitas.","err");return;}
   cart.push(it);
   renderCart();
-  setSelectedPerfume(-1);
-  el("mixSelect").value="-1";
-  el("purchaseSelect").value="-1";
-  setCapacityValue("");
-  currentPct=50;
-  refreshKnob();calcCurrentItem();
+  resetKasirFormInputs();
   toast("✅ Masuk keranjang ("+cart.length+" item)","ok");
 };
 el("clearCartBtn").onclick=function(){cart=[];renderCart();};
-el("openPayMethodBtn").onclick=function(){
-  if(!session)return;
-  if(!cart.length){toast("Tambahkan parfum ke keranjang terlebih dahulu.","err");return;}
-  el("pmModalTotal").textContent=fmtSp(getCartTotal());
-  el("payMethodModal").classList.remove("hide");
-};
 el("pmCancelBtn").onclick=function(){el("payMethodModal").classList.add("hide");};
 document.querySelectorAll(".pay-method-btn").forEach(function(btn){
   btn.onclick=function(){
@@ -3431,17 +3724,25 @@ document.querySelectorAll("#calcNumpad .calc-key").forEach(function(btn){
 function buildReceipt58(trx){
   var out="================================\n  "+(data.shop.name||"AURA POS").toUpperCase()+"\n";
   if(data.shop.addr)out+="  "+data.shop.addr+"\n";
-  out+="  Cabang: "+trx.outlet+"\n================================\nNo   : "+trx.id+"\nTgl  : "+trx.time+"\n";
-  if(trx.staff)out+="Kasir: "+trx.staff+"\n";
-  out+="Bayar: "+trx.method+"\n--------------------------------\n";
+  out+="  Cabang: "+trx.outlet+"\n================================\nNo      : "+trx.id+"\nTgl     : "+trx.time+"\n";
+  if(trx.staff)out+="Kasir   : "+trx.staff+"\n";
+  if(trx.customerName)out+="Customer: "+trx.customerName+(trx.customerPhone?" ("+trx.customerPhone+")":"")+"\n";
+  out+="Bayar   : "+trx.method+"\n--------------------------------\n";
   trx.items.forEach(function(it,idx){
-    out+=(idx+1)+". "+it.parfum+" ("+it.vol+"ml)\n   "+it.pct+"% | "+it.campuran+" | "+it.botol+"\n   Subtotal: "+fmt(it.subtotal)+"\n";
+    var pClean=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
+    var mClean=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
+    var bClean=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
+    out+=(idx+1)+". "+pClean+" ("+it.pct+"%)\n"+
+      "   Kapasitas : "+it.vol+" ml\n"+
+      "   Campuran  : "+mClean+"\n"+
+      "   Botol     : "+bClean+"\n"+
+      "   Subtotal  : "+fmt(it.subtotal)+"\n";
   });
-  out+="================================\nTOTAL   : "+fmt(trx.total)+"\n";
+  out+="================================\nTOTAL    : "+fmt(trx.total)+"\n";
   if(trx.method==="Tunai"||trx.paid>trx.total){
-    out+="DITERIMA: "+fmt(trx.paid)+"\nKEMBALI : "+fmt(trx.change)+"\n";
+    out+="DITERIMA : "+fmt(trx.paid)+"\nKEMBALI  : "+fmt(trx.change)+"\n";
   }
-  out+="================================\n  Terima Kasih Atas Kunjungan   \n\n\n";
+  out+="================================\n   Teman setia sepanjang hari   \n  Terimakasih atas kunjungannya \n\n\n";
   return out;
 }
 function buildDistReceipt58(d){
@@ -3538,7 +3839,10 @@ function getActiveStaffLabel(){
   return session.staff2?(session.staff1+" & "+session.staff2):(session.staff1||"Staff");
 }
 el("calcPayPrintBtn").onclick=function(){
-  if(!session||session.role==="view"||!cart.length)return;
+  if(!session||session.role==="view")return;
+  var jobIdx=activeRacikJobId?(racikQueue||[]).findIndex(function(j){return j.id===activeRacikJobId;}):-1;
+  var payItems=(jobIdx>=0)?racikQueue[jobIdx].items:cart;
+  if(!payItems||!payItems.length)return;
   var tot=getCartTotal();
   var paid=parseInt(calcInputStr,10)||0;
   if(paid<tot){toast("Uang pembayaran kurang dari total tagihan.","err");return;}
@@ -3546,7 +3850,7 @@ el("calcPayPrintBtn").onclick=function(){
   ensureOutletStock(out);
   var cur=stocks[out].current;
   var faktorSusut=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
-  cart.forEach(function(it){
+  payItems.forEach(function(it){
     cur.perfumes[it.parfum]=Math.max(0,(cur.perfumes[it.parfum]||0)-(it.oil*faktorSusut));
     cur.mixes[it.campuran]=Math.max(0,(cur.mixes[it.campuran]||0)-it.sol);
     var bObj=data.purchases.find(function(x){return x.name===it.botol;});
@@ -3556,14 +3860,25 @@ el("calcPayPrintBtn").onclick=function(){
   var now=new Date();
   var trx={
     id:"INV-"+now.getTime().toString().slice(-6),
-    outlet:out,staff:getActiveStaffLabel(),date:todayStr(),time:nowTime(),
-    items:clone(cart),total:tot,method:selectedPayMethod,paid:paid,
+    outlet:out,staff:getActiveStaffLabel(),
+    customerName:selectedCustomer?selectedCustomer.name:"",
+    customerPhone:selectedCustomer?selectedCustomer.phone:"",
+    date:todayStr(),time:nowTime(),
+    items:clone(payItems),total:tot,method:selectedPayMethod,paid:paid,
     change:Math.max(0,paid-tot),synced:false
   };
   sales.unshift(trx);saveSales();
-  cart=[];calcInputStr="0";
+  if(jobIdx>=0){
+    racikQueue.splice(jobIdx,1);
+    saveRacikQueue();
+    activeRacikJobId=null;
+  }else{
+    cart=[];
+  }
+  selectedCustomer=null;
+  calcInputStr="0";
   el("calcFullModal").classList.add("hide");
-  renderCart();all();
+  renderCart();renderRacikQueue();all();
   showReceiptPreview(buildReceipt58(trx));
   toast("✅ Transaksi tersimpan.","ok");
 };
@@ -6183,7 +6498,7 @@ function all(){
   if(currentTabId==="tKasir"){
     renderSelects();
     if(el("rounding"))el("rounding").value=data.rounding;
-    refreshKnob();calcCurrentItem();renderCart();
+    refreshKnob();calcCurrentItem();renderCart();renderRacikQueue();
   }
   if(currentTabId==="tOrder")renderLowStock();
   if(currentTabId==="tLaporan")renderReport();
@@ -6261,7 +6576,7 @@ function setTab(id,slideDir){
     else if(slideDir==="right")activeSec.classList.add("page-slide-l");
   }
   if(el(id))el(id).classList.add("active");
-  if(id==="tKasir"){renderSelects();refreshKnob();calcCurrentItem();renderCart();}
+  if(id==="tKasir"){renderSelects();refreshKnob();calcCurrentItem();renderCart();renderRacikQueue();}
   if(id==="tOrder")renderLowStock();
   if(id==="tLaporan"){setClosingTab("omzet");renderReport();}
   if(id==="tGrafik")renderGrafik();
@@ -6570,7 +6885,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
