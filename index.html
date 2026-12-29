@@ -7697,9 +7697,19 @@ if(el("appQuitCancelBtn"))el("appQuitCancelBtn").onclick=function(){
   el("appQuitModal").classList.add("hide");
   try{history.pushState({auraApp:1},"");}catch(e){}
 };
-    if(hasUnsavedChanges){el("exitModal").classList.remove("hide");}
-    else if(home==="tKasir"){el("appQuitModal").classList.remove("hide");}
-    else{performLogout();}
+if(el("appQuitConfirmBtn"))el("appQuitConfirmBtn").onclick=function(){
+  if(session&&session.outlet){
+    racikQueue=(racikQueue||[]).filter(function(j){return j.outlet!==session.outlet;});
+    saveRacikQueue();
+  }
+  cart=[];
+  satuanDraft=[];
+  editingJobLabel="";
+  activeRacikJobId=null;
+  el("appQuitModal").classList.add("hide");
+  performLogout();
+  try{history.pushState({auraApp:1},"");}catch(e){}
+};
 window._handleAndroidBack=function(){
   if(allowAppExit)return;
   if(el("appQuitModal")&&!el("appQuitModal").classList.contains("hide")){
@@ -7742,7 +7752,25 @@ window._handleAndroidBack=function(){
       return;
     }
     if(hasUnsavedChanges){el("exitModal").classList.remove("hide");}
-    else if(home==="tKasir"){el("appQuitModal").classList.remove("hide");}
+    else if(home==="tKasir"){
+      var pendingJobs=(racikQueue||[]).filter(function(j){return session&&j.outlet===session.outlet;}).length;
+      var pendingCart=cart.length;
+      var warnBox=el("appQuitWarnBox"),subTxt=el("appQuitSubText");
+      if(pendingJobs>0||pendingCart>0){
+        var det=[];
+        if(pendingJobs>0)det.push(pendingJobs+" Pesanan belum dibayar");
+        if(pendingCart>0)det.push(pendingCart+" item di Keranjang");
+        if(warnBox){
+          warnBox.innerHTML="⚠️ PERHATIAN!<br>Masih ada <strong>"+det.join(" & ")+"</strong> yang belum diselesaikan.<br>Jika tetap keluar, semua pesanan akan dihapus (menjadi 0).";
+          warnBox.classList.remove("hide");
+        }
+        if(subTxt)subTxt.textContent="Selesaikan pembayaran dulu atau tekan Ya, Keluar untuk membatalkan pesanan.";
+      }else{
+        if(warnBox)warnBox.classList.add("hide");
+        if(subTxt)subTxt.textContent="Anda akan kembali ke halaman daftar cabang toko.";
+      }
+      el("appQuitModal").classList.remove("hide");
+    }
     else{performLogout();}
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
