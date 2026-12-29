@@ -3889,7 +3889,7 @@ function renderSatuanDraft(){
   var listEl=el("satuanDraftList");
   if(!listEl)return;
   if(!satuanDraft.length){
-    listEl.innerHTML='<p class="note" style="text-align:center;margin:10px 0">Belum ada item satuan dipilih.</p>';
+    listEl.innerHTML='<p class="note" style="text-align:center;margin:48px 0">Belum ada item satuan dipilih.</p>';
     recalcSatuanTotals();
     return;
   }
@@ -3897,48 +3897,16 @@ function renderSatuanDraft(){
     var unit=getSatuanUnit(it.cat);
     var catLbl=it.cat==="perfumes"?"Parfum":(it.cat==="mixes"?"Campuran":"Botol");
     var sub=calcSatuanRowPrice(it);
-    return '<div class="satuan-row-card">'+
+    return '<div class="item" style="padding:8px 10px;margin:5px 0;background:#fff">'+
       '<div class="row">'+
         '<div style="flex:1;min-width:0;padding-right:6px">'+
-          '<strong>'+(idx+1)+'. '+esc(it.displayName)+'</strong>'+
-          '<div class="small">'+catLbl+' · '+fmt(it.price)+'/'+unit+'</div>'+
+          '<strong style="font-size:13px">'+(idx+1)+'. '+esc(it.displayName)+'</strong>'+
+          '<div class="small">'+catLbl+' · '+it.qty+' '+unit+' · <strong style="color:#3b4938">'+fmt(sub)+'</strong></div>'+
         '</div>'+
-        '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
-          '<input type="number" min="1" step="1" readonly placeholder="0" class="satuan-qty-inp" value="'+(it.qty>0?it.qty:"")+'" data-sidx="'+idx+'">'+
-          '<span class="small" style="font-weight:800">'+unit+'</span>'+
-          '<button type="button" onclick="window._rmSatuanDraft('+idx+')" class="btn danger sm" style="margin:0;padding:5px 8px">✕</button>'+
-        '</div>'+
-      '</div>'+
-      '<div class="row" style="margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1">'+
-        '<span class="small">Subtotal</span>'+
-        '<strong id="satSubRow_'+idx+'" style="color:var(--blue)">'+fmt(sub)+'</strong>'+
+        '<button type="button" onclick="window._rmSatuanDraft('+idx+')" title="Hapus" style="border:0;background:#f1f5f9;color:#64748b;border-radius:7px;width:28px;height:28px;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0">✕</button>'+
       '</div>'+
     '</div>';
   }).join("");
-  listEl.querySelectorAll(".satuan-qty-inp").forEach(function(inp){
-    inp.onclick=function(){
-      var i=+this.getAttribute("data-sidx");
-      var it=satuanDraft[i];
-      var unit=getSatuanUnit(it.cat);
-      openUniversalNumPad({
-        title:it.displayName,
-        sub:"Masukkan jumlah ("+unit+") · Harga "+fmt(it.price)+"/"+unit,
-        unit:unit,
-        initial:it.qty>0?String(it.qty):"",
-        allowDecimal:false,
-        onPreview:function(numVal){
-          var raw=(numVal||0)*(+it.price||0);
-          var step=Math.max(1,+data.rounding||1000);
-          var est=raw>0?(Math.ceil(raw/step)*step):0;
-          return "Estimasi Subtotal: "+fmtSp(est);
-        },
-        onConfirm:function(numVal){
-          satuanDraft[i].qty=numVal||0;
-          renderSatuanDraft();
-        }
-      });
-    };
-  });
   recalcSatuanTotals();
 }
 window._rmSatuanDraft=function(idx){
@@ -3959,29 +3927,55 @@ function renderSatuanPickerList(){
     if(q&&b.score!==a.score)return b.score-a.score;
     return a.x.displayName.localeCompare(b.x.displayName,"id",{sensitivity:"base"});
   });
-  var selCount=Object.keys(satuanPickerSelected).length;
-  if(el("satuanPickerNextBtn"))el("satuanPickerNextBtn").textContent="Masukkan ke Daftar ("+selCount+" item) →";
+  var validKeys=Object.keys(satuanPickerSelected).filter(function(k){return (+satuanPickerSelected[k].qty||0)>0;});
+  var selCount=validKeys.length;
+  var nextBtn=el("satuanPickerNextBtn");
+  if(nextBtn){
+    nextBtn.textContent="Masukkan ke Daftar ("+selCount+" item) →";
+    nextBtn.disabled=(selCount===0);
+  }
   listEl.innerHTML=scored.map(function(o){
     var item=o.x;
     var key=item.cat+"|"+item.name;
-    var isSel=!!satuanPickerSelected[key];
+    var pickedObj=satuanPickerSelected[key];
+    var isSel=(pickedObj&&(+pickedObj.qty||0)>0);
     var unit=getSatuanUnit(item.cat);
+    var qtyBadge=isSel?('<span class="badge ok" style="margin-right:6px">'+pickedObj.qty+' '+unit+'</span>'):'';
     return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-spkey="'+esc(key)+'">'+
       '<div style="flex:1;min-width:0"><div class="di-name">'+esc(item.displayName)+'</div>'+
       '<div class="di-sub">'+fmt(item.price)+' / '+unit+'</div></div>'+
-      '<div class="dist-pick-chk">'+(isSel?'✓':'')+'</div>'+
+      '<div style="display:flex;align-items:center">'+qtyBadge+'<div class="dist-pick-chk">'+(isSel?'✓':'')+'</div></div>'+
     '</div>';
   }).join("")||'<p class="note" style="text-align:center;margin-top:20px">Item tidak ditemukan.</p>';
   listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
     row.onclick=function(){
       var k=this.getAttribute("data-spkey");
-      if(satuanPickerSelected[k])delete satuanPickerSelected[k];
-      else{
-        var parts=k.split("|");
-        var found=getAllSatuanCatalog().find(function(u){return u.cat===parts[0]&&u.name===parts.slice(1).join("|");});
-        if(found)satuanPickerSelected[k]=found;
-      }
-      renderSatuanPickerList();
+      var parts=k.split("|");
+      var found=getAllSatuanCatalog().find(function(u){return u.cat===parts[0]&&u.name===parts.slice(1).join("|");});
+      if(!found)return;
+      var unit=getSatuanUnit(found.cat);
+      var prevQty=(satuanPickerSelected[k]&&satuanPickerSelected[k].qty>0)?String(satuanPickerSelected[k].qty):"";
+      openUniversalNumPad({
+        title:found.displayName,
+        sub:"Masukkan jumlah ("+unit+") · Harga "+fmt(found.price)+"/"+unit,
+        unit:unit,
+        initial:prevQty,
+        allowDecimal:false,
+        onPreview:function(numVal){
+          var raw=(numVal||0)*(+found.price||0);
+          var step=Math.max(1,+data.rounding||1000);
+          var est=raw>0?(Math.ceil(raw/step)*step):0;
+          return est>0?("Estimasi: "+fmtSp(est)):"Isi > 0 agar tercentang (0 = batal pilih)";
+        },
+        onConfirm:function(numVal){
+          if((numVal||0)>0){
+            satuanPickerSelected[k]=Object.assign({},found,{qty:numVal});
+          }else{
+            delete satuanPickerSelected[k];
+          }
+          renderSatuanPickerList();
+        }
+      });
     };
   });
 }
@@ -4011,10 +4005,14 @@ if(el("satuanPickerSearch"))el("satuanPickerSearch").oninput=renderSatuanPickerL
 if(el("satuanPickerNextBtn"))el("satuanPickerNextBtn").onclick=function(){
   Object.keys(satuanPickerSelected).forEach(function(k){
     var u=satuanPickerSelected[k];
-    if(!satuanDraft.some(function(d){return d.cat===u.cat&&d.name===u.name;})){
+    if((+u.qty||0)<=0)return;
+    var exist=satuanDraft.find(function(d){return d.cat===u.cat&&d.name===u.name;});
+    if(exist){
+      exist.qty=u.qty;
+    }else{
       satuanDraft.push({
         cat:u.cat,name:u.name,displayName:u.displayName,
-        price:u.price||0,qty:0,subtotal:0
+        price:u.price||0,qty:u.qty,subtotal:0
       });
     }
   });
