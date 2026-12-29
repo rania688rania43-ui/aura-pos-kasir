@@ -302,37 +302,40 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .toast.warn{background:#b45309}
 @keyframes toastPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
 
-/* ==== STICKY HARGA KASIR + MODE SWITCHER ==== */
-.kasir-sticky{
+/* ==== STICKY HARGA KASIR + TAB GARIS BAWAH (RACIKAN / SATUAN) ==== */
+.kasir-top-fixed{
   position:sticky;top:44px;z-index:39;
+  background:var(--bg);
+  margin:0 -12px 10px;
+}
+.kasir-sticky{
   background:#5c6e58;
   color:#fff;border-radius:0;
-  padding:16px 14px 10px;margin:0 -12px 10px;
-  border-bottom:2px solid #4a5a46;
-  box-shadow:0 3px 10px rgba(59,49,42,.16);
-}
-.kasir-sticky-top{
+  padding:16px 14px;
   display:flex;justify-content:space-between;align-items:center;
-  min-height:66px;padding-bottom:10px;
+  min-height:82px;
+  border-bottom:2px solid #4a5a46;
 }
 .kasir-sticky .ks-label{font-size:11.5px;opacity:.88;font-weight:700;letter-spacing:.6px}
 .kasir-sticky .ks-val{font-size:24px;font-weight:900;letter-spacing:.3px;margin-top:2px}
 .kasir-sticky .ks-item{font-size:12px;opacity:.92;margin-top:3px}
 .kasir-sticky .ks-cart{text-align:right}
 .kasir-sticky .ks-cart .ks-val{color:#fef08a}
-.kasir-mode-bar{
-  display:flex;align-items:center;gap:8px;
-  padding-top:8px;border-top:1px solid rgba(255,255,255,.18);
+.kasir-underline-tabs{
+  display:flex;background:#ffffff;
+  border-bottom:1px solid #d5ddd2;
+  box-shadow:0 2px 6px rgba(59,49,42,.06);
 }
-.kasir-mode-btn{
-  border:1px solid rgba(255,255,255,.32);
-  background:rgba(0,0,0,.18);color:rgba(255,255,255,.82);
-  border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;
-  cursor:pointer;transition:.15s;
+.kasir-utab{
+  flex:1;border:0;background:transparent;
+  padding:12px 8px;font-size:14px;font-weight:700;
+  color:#78716c;cursor:pointer;position:relative;
+  border-bottom:3px solid transparent;
+  transition:color .15s,border-color .15s;
 }
-.kasir-mode-btn.active{
-  background:#ffffff;color:#3b4938;border-color:#ffffff;
-  font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.18);
+.kasir-utab.active{
+  color:#3b4938;font-weight:800;
+  border-bottom:3px solid #5c6e58;
 }
 .satuan-row-card{
   background:#f8fafc;border:1.5px solid #d5ddd2;border-radius:12px;
@@ -723,8 +726,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 <!-- ============ KASIR ============ -->
 <section id="secKasir">
-<div class="kasir-sticky">
-  <div class="kasir-sticky-top">
+<div class="kasir-top-fixed">
+  <div class="kasir-sticky">
     <div>
       <div class="ks-label">HARGA ITEM INI</div>
       <div class="ks-val" id="ksItemVal">Rp0</div>
@@ -736,24 +739,19 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <div class="ks-item" id="ksCartCount">0 item</div>
     </div>
   </div>
-  <div class="kasir-mode-bar">
-    <button type="button" class="kasir-mode-btn active" id="modeRacikBtn">🧪 Mode Racik</button>
-    <button type="button" class="kasir-mode-btn" id="modeSatuanBtn">🧴 Mode Satuan</button>
+  <div class="kasir-underline-tabs">
+    <button type="button" class="kasir-utab active" id="modeRacikBtn">Racikan</button>
+    <button type="button" class="kasir-utab" id="modeSatuanBtn">Satuan</button>
   </div>
 </div>
 
 <!-- FORM MODE SATUAN (TERSEMBUNYI SAAT MODE RACIK) -->
 <div class="card hide" id="kasirSatuanCard">
   <div class="row" style="margin-bottom:8px">
-    <label style="margin:0">Pilih Kategori Barang Satuan</label>
+    <label style="margin:0">Daftar Item Satuan</label>
     <button type="button" class="btn secondary sm" id="clearSatuanFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
   </div>
-  <div class="grid3" id="satuanCatPills" style="margin-bottom:8px">
-    <button type="button" class="cat-pill-btn active" data-scat="perfumes" style="padding:9px 6px;font-size:12px">🧴 Parfum</button>
-    <button type="button" class="cat-pill-btn" data-scat="mixes" style="padding:9px 6px;font-size:12px">💧 Campuran</button>
-    <button type="button" class="cat-pill-btn" data-scat="purchases" style="padding:9px 6px;font-size:12px">🍶 Botol</button>
-  </div>
-  <button type="button" class="btn secondary" id="openSatuanPickerBtn" style="margin:0">+ Pilih Item Satuan (Bisa 1, 2, 3...)</button>
+  <button type="button" class="btn secondary" id="openSatuanPickerBtn" style="margin:0">+ Pilih Item Satuan</button>
   <div id="satuanDraftList" style="margin-top:8px"><p class="note" style="text-align:center">Belum ada item satuan dipilih.</p></div>
   <div class="line" style="margin-top:8px"><span>Total Item Satuan</span><strong id="satuanSubtotal">Rp0</strong></div>
   <button type="button" class="btn-add-cart-lg" id="addSatuanToCartBtn">
@@ -761,18 +759,20 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </button>
 </div>
 
-<!-- POP-UP PILIH ITEM SATUAN -->
+<!-- POP-UP PILIH ITEM SATUAN (CENTANG MULTI-ITEM + PENCARIAN SEPERTI DISTRIBUSI) -->
 <div id="satuanPickerModal" class="calc-full-screen hide" style="z-index:161">
   <div class="calc-header">
     <button type="button" class="calc-back-btn" id="satuanPickerCloseBtn">←</button>
-    <div class="calc-title" id="satuanPickerTitle">Pilih Item Satuan</div>
+    <div class="calc-title">Pilih Item Satuan</div>
   </div>
   <div style="padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0">
-    <input id="satuanPickerSearch" placeholder="🔍 Ketik nama barang satuan...">
+    <input id="satuanPickerSearch" placeholder="🔍 Cari nama parfum, campuran, atau botol...">
   </div>
   <div id="satuanPickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
+  <div class="calc-footer">
+    <button type="button" class="calc-submit-btn" id="satuanPickerNextBtn">Masukkan ke Daftar (0 item) →</button>
+  </div>
 </div>
-
 <!-- FORM MODE RACIK (BAWAAN) -->
 <div class="card" id="kasirRacikCard">
 <div class="row" style="margin-bottom:4px">
@@ -3545,8 +3545,8 @@ function calcCurrentItem(){
   return {parfum:p.name,hargaMl:p.price,campuran:m.name,vol:vol,pct:pct,oil:oil,sol:sol,botol:b.name,subtotal:sub};
 }
 
-/* ================== MODE KASIR (RACIK VS SATUAN) & CART ================== */
-var kasirMode="racik",satuanCat="perfumes",satuanDraft=[];
+/* ================== MODE KASIR (RACIKAN VS SATUAN) & CART ================== */
+var kasirMode="racik",satuanDraft=[],satuanPickerSelected={};
 function setKasirMode(mode){
   kasirMode=mode;
   if(el("modeRacikBtn"))el("modeRacikBtn").classList.toggle("active",mode==="racik");
@@ -3559,15 +3559,29 @@ function setKasirMode(mode){
 if(el("modeRacikBtn"))el("modeRacikBtn").onclick=function(){setKasirMode("racik");};
 if(el("modeSatuanBtn"))el("modeSatuanBtn").onclick=function(){setKasirMode("satuan");};
 
-document.querySelectorAll("#satuanCatPills .cat-pill-btn").forEach(function(btn){
-  btn.onclick=function(){
-    document.querySelectorAll("#satuanCatPills .cat-pill-btn").forEach(function(b){b.classList.remove("active");});
-    this.classList.add("active");
-    satuanCat=this.getAttribute("data-scat")||"perfumes";
-  };
-});
 function getSatuanUnit(cat){
   return (cat==="purchases")?"pcs":"ml";
+}
+function getAllSatuanCatalog(){
+  var outNow=session?session.outlet:"";
+  var list=[];
+  (data.perfumes||[]).forEach(function(x){
+    if(outNow&&isItemDisabledInOutlet(outNow,"perfumes",x.name))return;
+    var clean=(x.displayName||String(x.name||"").replace(/^\d+\s*-\s*/,"")).trim();
+    list.push({cat:"perfumes",grp:"Parfum",name:x.name,code:x.code||"",displayName:clean,price:x.price||0});
+  });
+  (data.mixes||[]).forEach(function(x){
+    if(outNow&&isItemDisabledInOutlet(outNow,"mixes",x.name))return;
+    var clean=(x.displayName||String(x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"")).trim();
+    list.push({cat:"mixes",grp:"Campuran",name:x.name,code:x.code||"",displayName:clean,price:x.price||0});
+  });
+  (data.purchases||[]).forEach(function(x){
+    if(x.price<=0)return;
+    if(outNow&&isItemDisabledInOutlet(outNow,"purchases",x.name))return;
+    var clean=(x.displayName||String(x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"")).trim();
+    list.push({cat:"purchases",grp:"Botol",name:x.name,code:x.code||"",displayName:clean,price:x.price||0});
+  });
+  return list;
 }
 function calcSatuanRowPrice(it){
   var raw=(+it.qty||0)*(+it.price||0);
@@ -3633,68 +3647,69 @@ window._rmSatuanDraft=function(idx){
   satuanDraft.splice(idx,1);
   renderSatuanDraft();
 };
-function renderSatuanPickerList(filter){
+function renderSatuanPickerList(){
   var listEl=el("satuanPickerList");
   if(!listEl)return;
-  var q=(filter||"").trim();
-  var outNow=session?session.outlet:"";
-  var rawList=(data[satuanCat]||[]).filter(function(x){
-    if(outNow&&isItemDisabledInOutlet(outNow,satuanCat,x.name))return false;
-    if(satuanCat==="purchases"&&x.price<=0)return false;
-    return true;
-  });
-  var scored=rawList.map(function(x){
-    var cleanName=(x.displayName||String(x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"")).trim();
-    var sc=q?Math.max(fuzzyScoreParfum(cleanName,q),fuzzyScoreParfum(x.code||"",q)):100;
-    return {x:x,cleanName:cleanName,score:sc};
+  var q=(el("satuanPickerSearch")?el("satuanPickerSearch").value:"").trim();
+  var catalog=getAllSatuanCatalog();
+  var scored=catalog.map(function(x){
+    var sc=q?Math.max(fuzzyScoreParfum(x.displayName,q),fuzzyScoreParfum(x.code,q),fuzzyScoreParfum(x.grp,q)):100;
+    return {x:x,score:sc};
   }).filter(function(o){return o.score>0;});
   scored.sort(function(a,b){
     if(q&&b.score!==a.score)return b.score-a.score;
-    return a.cleanName.localeCompare(b.cleanName,"id",{sensitivity:"base"});
+    return a.x.displayName.localeCompare(b.x.displayName,"id",{sensitivity:"base"});
   });
-  var unit=getSatuanUnit(satuanCat);
+  var selCount=Object.keys(satuanPickerSelected).length;
+  if(el("satuanPickerNextBtn"))el("satuanPickerNextBtn").textContent="Masukkan ke Daftar ("+selCount+" item) →";
   listEl.innerHTML=scored.map(function(o){
-    var already=satuanDraft.some(function(d){return d.cat===satuanCat&&d.name===o.x.name;});
-    return '<div class="dist-pick-row '+(already?'checked':'')+'" data-sname="'+esc(o.x.name)+'">'+
-      '<div><div style="font-weight:700;font-size:14.5px;color:#3b312a">'+esc(o.cleanName)+'</div>'+
-      '<div class="small">'+fmt(o.x.price)+' / '+unit+'</div></div>'+
-      (already?'<span class="badge ok">✓ Sudah di daftar</span>':'<span class="badge info">+ Pilih</span>')+
+    var item=o.x;
+    var key=item.cat+"|"+item.name;
+    var isSel=!!satuanPickerSelected[key];
+    var unit=getSatuanUnit(item.cat);
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-spkey="'+esc(key)+'">'+
+      '<div style="flex:1;min-width:0"><div class="di-name">'+esc(item.displayName)+'</div>'+
+      '<div class="di-sub">'+esc(item.grp)+' · '+fmt(item.price)+' / '+unit+'</div></div>'+
+      '<div class="dist-pick-chk">'+(isSel?'✓':'')+'</div>'+
     '</div>';
   }).join("")||'<p class="note" style="text-align:center;margin-top:20px">Item tidak ditemukan.</p>';
   listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
     row.onclick=function(){
-      var nm=this.getAttribute("data-sname");
-      var found=(data[satuanCat]||[]).find(function(x){return x.name===nm;});
-      if(!found)return;
-      var exist=satuanDraft.find(function(d){return d.cat===satuanCat&&d.name===nm;});
-      var defQty=(satuanCat==="perfumes")?10:(satuanCat==="mixes"?100:1);
-      if(exist){
-        exist.qty=(+exist.qty||0)+defQty;
-      }else{
-        satuanDraft.push({
-          cat:satuanCat,name:found.name,
-          displayName:found.displayName||found.name,
-          price:found.price||0,qty:defQty,subtotal:0
-        });
+      var k=this.getAttribute("data-spkey");
+      if(satuanPickerSelected[k])delete satuanPickerSelected[k];
+      else{
+        var parts=k.split("|");
+        var found=getAllSatuanCatalog().find(function(u){return u.cat===parts[0]&&u.name===parts.slice(1).join("|");});
+        if(found)satuanPickerSelected[k]=found;
       }
-      el("satuanPickerModal").classList.add("hide");
-      renderSatuanDraft();
+      renderSatuanPickerList();
     };
   });
 }
 if(el("openSatuanPickerBtn"))el("openSatuanPickerBtn").onclick=function(){
-  var titleMap={perfumes:"Pilih Bibit Parfum (Satuan)",mixes:"Pilih Campuran / Etanol (Satuan)",purchases:"Pilih Botol / Kemasan (Satuan)"};
-  if(el("satuanPickerTitle"))el("satuanPickerTitle").textContent=titleMap[satuanCat]||"Pilih Item Satuan";
+  satuanPickerSelected={};
   if(el("satuanPickerSearch"))el("satuanPickerSearch").value="";
-  renderSatuanPickerList("");
   el("satuanPickerModal").classList.remove("hide");
+  renderSatuanPickerList();
   setTimeout(function(){if(el("satuanPickerSearch"))el("satuanPickerSearch").focus();},80);
 };
 if(el("satuanPickerCloseBtn"))el("satuanPickerCloseBtn").onclick=function(){
   el("satuanPickerModal").classList.add("hide");
 };
-if(el("satuanPickerSearch"))el("satuanPickerSearch").oninput=function(){
-  renderSatuanPickerList(this.value);
+if(el("satuanPickerSearch"))el("satuanPickerSearch").oninput=renderSatuanPickerList;
+if(el("satuanPickerNextBtn"))el("satuanPickerNextBtn").onclick=function(){
+  Object.keys(satuanPickerSelected).forEach(function(k){
+    var u=satuanPickerSelected[k];
+    var defQty=(u.cat==="perfumes")?10:(u.cat==="mixes"?100:1);
+    if(!satuanDraft.some(function(d){return d.cat===u.cat&&d.name===u.name;})){
+      satuanDraft.push({
+        cat:u.cat,name:u.name,displayName:u.displayName,
+        price:u.price||0,qty:defQty,subtotal:0
+      });
+    }
+  });
+  el("satuanPickerModal").classList.add("hide");
+  renderSatuanDraft();
 };
 if(el("clearSatuanFormBtn"))el("clearSatuanFormBtn").onclick=function(){
   satuanDraft=[];
