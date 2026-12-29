@@ -48,15 +48,16 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .topbar{
   position:sticky;top:0;z-index:40;
   height:44px;min-height:44px;
-  display:flex;justify-content:space-between;align-items:center;gap:8px;
-  background:#5c6e58;
-  border-bottom:1px solid rgba(255,255,255,.22);
+  display:flex;justify-content:center;align-items:center;gap:8px;
+  background:#111111;
+  border-bottom:1px solid #262626;
   border-radius:0;
   padding:0 14px;margin:0 -12px;font-size:14.5px;font-weight:800;color:#fff;
 }
-.topbar-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-.topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;flex:1;text-align:center}
+.topbar-right{position:absolute;right:12px;display:flex;align-items:center;gap:6px;flex-shrink:0}
 .btn-back-top{
+  position:absolute;left:12px;
   border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;border-radius:8px;
   width:30px;height:30px;font-size:16px;font-weight:900;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
@@ -80,29 +81,34 @@ body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,
 .tabs{
   position:fixed;bottom:0;left:0;right:0;z-index:45;
   max-width:640px;margin:0 auto;
-  height:58px;
+  height:60px;
   display:flex;align-items:stretch;
+  overflow-x:auto;scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
   padding:0 0 env(safe-area-inset-bottom, 0px) 0;
   background:#5c6e58;
-  box-shadow:0 -3px 12px rgba(59,49,42,.16);
+  box-shadow:0 -3px 12px rgba(59,49,42,.18);
 }
+.tabs::-webkit-scrollbar{display:none}
 .tab{
-  flex:1 1 0;min-width:0;height:58px;
+  flex:0 0 25%;min-width:25%;max-width:25%;height:60px;
   border:0;border-top:3px solid transparent;border-radius:0;
-  padding:4px 2px;background:transparent;
+  padding:5px 4px;background:transparent;
   font-weight:600;font-size:11px;line-height:1.15;
-  color:rgba(255,255,255,.72);cursor:pointer;
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:#a8b5a5;cursor:pointer;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:color .15s,background .15s;
 }
-.tab .tab-ico{font-size:17px;line-height:1}
+.tab .tab-ico{display:inline-flex;align-items:center;justify-content:center;height:20px;line-height:1;color:inherit}
+.tab .tab-ico svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab .badge{
   position:absolute;top:5px;right:calc(50% - 22px);
   font-size:9.5px;padding:1px 5px;min-width:16px;text-align:center;
 }
 .tab.active{
-  border-top:3px solid #fff;
+  border-top:3px solid #ffffff;
   background:rgba(255,255,255,.12);
-  color:#fff;font-weight:800;
+  color:#ffffff;font-weight:800;
 }
 .tab:active{background:rgba(255,255,255,.20)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:10px 0;box-shadow:var(--shadow)}
@@ -296,21 +302,46 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .toast.warn{background:#b45309}
 @keyframes toastPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
 
-/* ==== STICKY HARGA KASIR ==== */
+/* ==== STICKY HARGA KASIR + MODE SWITCHER ==== */
 .kasir-sticky{
   position:sticky;top:44px;z-index:39;
   background:#5c6e58;
   color:#fff;border-radius:0;
-  padding:10px 14px 12px;margin:0 -12px 10px;
-  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 14px 10px;margin:0 -12px 10px;
   border-bottom:2px solid #4a5a46;
-  box-shadow:0 3px 10px rgba(59,49,42,.14);
+  box-shadow:0 3px 10px rgba(59,49,42,.16);
 }
-.kasir-sticky .ks-label{font-size:11px;opacity:.85;font-weight:600;letter-spacing:.5px}
-.kasir-sticky .ks-val{font-size:20px;font-weight:900;letter-spacing:.3px}
-.kasir-sticky .ks-item{font-size:11.5px;opacity:.9;margin-top:2px}
+.kasir-sticky-top{
+  display:flex;justify-content:space-between;align-items:center;
+  min-height:66px;padding-bottom:10px;
+}
+.kasir-sticky .ks-label{font-size:11.5px;opacity:.88;font-weight:700;letter-spacing:.6px}
+.kasir-sticky .ks-val{font-size:24px;font-weight:900;letter-spacing:.3px;margin-top:2px}
+.kasir-sticky .ks-item{font-size:12px;opacity:.92;margin-top:3px}
 .kasir-sticky .ks-cart{text-align:right}
 .kasir-sticky .ks-cart .ks-val{color:#fef08a}
+.kasir-mode-bar{
+  display:flex;align-items:center;gap:8px;
+  padding-top:8px;border-top:1px solid rgba(255,255,255,.18);
+}
+.kasir-mode-btn{
+  border:1px solid rgba(255,255,255,.32);
+  background:rgba(0,0,0,.18);color:rgba(255,255,255,.82);
+  border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;
+  cursor:pointer;transition:.15s;
+}
+.kasir-mode-btn.active{
+  background:#ffffff;color:#3b4938;border-color:#ffffff;
+  font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+.satuan-row-card{
+  background:#f8fafc;border:1.5px solid #d5ddd2;border-radius:12px;
+  padding:10px 12px;margin-top:8px;
+}
+.satuan-qty-inp{
+  width:82px!important;padding:6px 8px!important;font-size:14px!important;
+  font-weight:800;text-align:right;border:1.5px solid #5c6e58!important;border-radius:8px!important;
+}
 /* ==== DROPDOWN KAPASITAS KUSTOM ==== */
 .cap-wrap{position:relative}
 .cap-input-display{
@@ -359,14 +390,15 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .stok-menu-card .sm-title{font-weight:800;font-size:14px;color:#0369a1}
 .stok-menu-card .sm-desc{font-size:11px;color:var(--muted);margin-top:3px}
 
-/* ==== TOMBOL TAMBAH KERANJANG BESAR + BADGE NOTIF ==== */
+/* ==== TOMBOL TAMBAH KERANJANG BESAR (HIJAU BAR) + BADGE NOTIF ==== */
 .btn-add-cart-lg{
   display:flex;align-items:center;justify-content:center;gap:12px;
   padding:15px 18px;font-size:16px;font-weight:800;border-radius:14px;
-  background:linear-gradient(135deg,#0d6efd,#0284c7);color:#fff;
+  background:#5c6e58;color:#fff;
   border:0;width:100%;cursor:pointer;margin-top:12px;
-  box-shadow:0 5px 16px rgba(13,110,253,.28);transition:transform .12s;
+  box-shadow:0 4px 14px rgba(92,110,88,.32);transition:transform .12s,background .15s;
 }
+.btn-add-cart-lg:active{background:#4a5a46;transform:scale(.98)}
 .btn-add-cart-lg:active{transform:scale(.98)}
 .cart-icon-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;font-size:21px}
 .cart-notif-badge{
@@ -676,34 +708,73 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 
 <div class="tabs" id="navTabs">
-<button type="button" class="tab role-staff role-view active" id="tKasir"><span class="tab-ico">🧾</span><span>Kasir</span></button>
-<button type="button" class="tab role-staff role-view" id="tLaporan"><span class="tab-ico">🔒</span><span>Closing</span></button>
-<button type="button" class="tab role-staff role-view" id="tOrder"><span class="tab-ico">📦</span><span>Order</span><span id="orderBadgeCount" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-staff role-view hide" id="tStokMasuk"><span class="tab-ico">🚚</span><span>Distribusi</span></button>
-<button type="button" class="tab role-staff role-mgmt role-view" id="tGrafik"><span class="tab-ico">📈</span><span>Grafik</span></button>
-<button type="button" class="tab role-admin hide" id="tKelolaStok"><span class="tab-ico">📋</span><span>Stok</span></button>
-<button type="button" class="tab role-admin hide" id="tAdmin"><span class="tab-ico">🧴</span><span>Master</span><span id="reqBadgeCount" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-admin hide" id="tSetting"><span class="tab-ico">⚙️</span><span>Setting</span></button>
-<button type="button" class="tab role-mgmt hide" id="tMgmt"><span class="tab-ico">📊</span><span>Laporan</span><span id="notifBadge" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-mgmt hide" id="tExpenseMgmt"><span class="tab-ico">💸</span><span>Keluar</span></button>
-<button type="button" class="tab role-admin hide" id="tNotif"><span class="tab-ico">🔔</span><span>Notif</span><span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-staff role-mgmt role-admin role-view hide" id="tCustomer"><span class="tab-ico">👥</span><span>Customer</span></button>
+<button type="button" class="tab role-staff role-view active" id="tKasir"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/><line x1="7" y1="17" x2="11" y2="17"/></svg></span><span>Kasir</span></button>
+<button type="button" class="tab role-staff role-view" id="tLaporan"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span>Closing</span></button>
+<button type="button" class="tab role-staff role-view" id="tOrder"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg></span><span>Order</span><span id="orderBadgeCount" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-staff role-view hide" id="tStokMasuk"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="15" height="12" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><span>Distribusi</span></button>
+<button type="button" class="tab role-staff role-mgmt role-view" id="tGrafik"><span class="tab-ico"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span><span>Grafik</span></button>
+<button type="button" class="tab role-admin hide" id="tKelolaStok"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg></span><span>Stok</span></button>
+<button type="button" class="tab role-admin hide" id="tAdmin"><span class="tab-ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span><span>Master</span><span id="reqBadgeCount" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-admin hide" id="tSetting"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></span><span>Setting</span></button>
+<button type="button" class="tab role-mgmt hide" id="tMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Laporan</span><span id="notifBadge" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-mgmt hide" id="tExpenseMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>Keluar</span></button>
+<button type="button" class="tab role-admin hide" id="tNotif"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span>Notif</span><span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-staff role-mgmt role-admin role-view hide" id="tCustomer"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Customer</span></button>
 </div>
 <!-- ============ KASIR ============ -->
 <section id="secKasir">
 <div class="kasir-sticky">
-  <div>
-    <div class="ks-label">HARGA ITEM INI</div>
-    <div class="ks-val" id="ksItemVal">Rp0</div>
-    <div class="ks-item" id="ksItemDesc">—</div>
+  <div class="kasir-sticky-top">
+    <div>
+      <div class="ks-label">HARGA ITEM INI</div>
+      <div class="ks-val" id="ksItemVal">Rp0</div>
+      <div class="ks-item" id="ksItemDesc">—</div>
+    </div>
+    <div class="ks-cart">
+      <div class="ks-label">TOTAL KERANJANG</div>
+      <div class="ks-val" id="ksCartVal">Rp0</div>
+      <div class="ks-item" id="ksCartCount">0 item</div>
+    </div>
   </div>
-  <div class="ks-cart">
-    <div class="ks-label">TOTAL KERANJANG</div>
-    <div class="ks-val" id="ksCartVal">Rp0</div>
-    <div class="ks-item" id="ksCartCount">0 item</div>
+  <div class="kasir-mode-bar">
+    <button type="button" class="kasir-mode-btn active" id="modeRacikBtn">🧪 Mode Racik</button>
+    <button type="button" class="kasir-mode-btn" id="modeSatuanBtn">🧴 Mode Satuan</button>
   </div>
 </div>
-<div class="card">
+
+<!-- FORM MODE SATUAN (TERSEMBUNYI SAAT MODE RACIK) -->
+<div class="card hide" id="kasirSatuanCard">
+  <div class="row" style="margin-bottom:8px">
+    <label style="margin:0">Pilih Kategori Barang Satuan</label>
+    <button type="button" class="btn secondary sm" id="clearSatuanFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
+  </div>
+  <div class="grid3" id="satuanCatPills" style="margin-bottom:8px">
+    <button type="button" class="cat-pill-btn active" data-scat="perfumes" style="padding:9px 6px;font-size:12px">🧴 Parfum</button>
+    <button type="button" class="cat-pill-btn" data-scat="mixes" style="padding:9px 6px;font-size:12px">💧 Campuran</button>
+    <button type="button" class="cat-pill-btn" data-scat="purchases" style="padding:9px 6px;font-size:12px">🍶 Botol</button>
+  </div>
+  <button type="button" class="btn secondary" id="openSatuanPickerBtn" style="margin:0">+ Pilih Item Satuan (Bisa 1, 2, 3...)</button>
+  <div id="satuanDraftList" style="margin-top:8px"><p class="note" style="text-align:center">Belum ada item satuan dipilih.</p></div>
+  <div class="line" style="margin-top:8px"><span>Total Item Satuan</span><strong id="satuanSubtotal">Rp0</strong></div>
+  <button type="button" class="btn-add-cart-lg" id="addSatuanToCartBtn">
+    <span>🛒 + Tambah ke Keranjang</span>
+  </button>
+</div>
+
+<!-- POP-UP PILIH ITEM SATUAN -->
+<div id="satuanPickerModal" class="calc-full-screen hide" style="z-index:161">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="satuanPickerCloseBtn">←</button>
+    <div class="calc-title" id="satuanPickerTitle">Pilih Item Satuan</div>
+  </div>
+  <div style="padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0">
+    <input id="satuanPickerSearch" placeholder="🔍 Ketik nama barang satuan...">
+  </div>
+  <div id="satuanPickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
+</div>
+
+<!-- FORM MODE RACIK (BAWAAN) -->
+<div class="card" id="kasirRacikCard">
 <div class="row" style="margin-bottom:4px">
   <label style="margin:0">Pilih Parfum</label>
   <button type="button" class="btn secondary sm" id="clearKasirFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
@@ -3474,7 +3545,191 @@ function calcCurrentItem(){
   return {parfum:p.name,hargaMl:p.price,campuran:m.name,vol:vol,pct:pct,oil:oil,sol:sol,botol:b.name,subtotal:sub};
 }
 
-/* ================== CART ================== */
+/* ================== MODE KASIR (RACIK VS SATUAN) & CART ================== */
+var kasirMode="racik",satuanCat="perfumes",satuanDraft=[];
+function setKasirMode(mode){
+  kasirMode=mode;
+  if(el("modeRacikBtn"))el("modeRacikBtn").classList.toggle("active",mode==="racik");
+  if(el("modeSatuanBtn"))el("modeSatuanBtn").classList.toggle("active",mode==="satuan");
+  if(el("kasirRacikCard"))el("kasirRacikCard").classList.toggle("hide",mode!=="racik");
+  if(el("kasirSatuanCard"))el("kasirSatuanCard").classList.toggle("hide",mode!=="satuan");
+  if(mode==="racik")calcCurrentItem();
+  else recalcSatuanTotals();
+}
+if(el("modeRacikBtn"))el("modeRacikBtn").onclick=function(){setKasirMode("racik");};
+if(el("modeSatuanBtn"))el("modeSatuanBtn").onclick=function(){setKasirMode("satuan");};
+
+document.querySelectorAll("#satuanCatPills .cat-pill-btn").forEach(function(btn){
+  btn.onclick=function(){
+    document.querySelectorAll("#satuanCatPills .cat-pill-btn").forEach(function(b){b.classList.remove("active");});
+    this.classList.add("active");
+    satuanCat=this.getAttribute("data-scat")||"perfumes";
+  };
+});
+function getSatuanUnit(cat){
+  return (cat==="purchases")?"pcs":"ml";
+}
+function calcSatuanRowPrice(it){
+  var raw=(+it.qty||0)*(+it.price||0);
+  var step=Math.max(1,+data.rounding||1000);
+  return raw>0?(Math.ceil(raw/step)*step):0;
+}
+function recalcSatuanTotals(){
+  var tot=0;
+  satuanDraft.forEach(function(it){
+    it.subtotal=calcSatuanRowPrice(it);
+    tot+=it.subtotal;
+  });
+  if(el("satuanSubtotal"))el("satuanSubtotal").textContent=fmt(tot);
+  if(kasirMode==="satuan"){
+    if(el("ksItemVal"))el("ksItemVal").textContent=fmt(tot);
+    if(el("ksItemDesc"))el("ksItemDesc").textContent=satuanDraft.length?(satuanDraft.length+" item satuan dipilih"):"Mode Satuan";
+  }
+  return tot;
+}
+function renderSatuanDraft(){
+  var listEl=el("satuanDraftList");
+  if(!listEl)return;
+  if(!satuanDraft.length){
+    listEl.innerHTML='<p class="note" style="text-align:center;margin:10px 0">Belum ada item satuan dipilih.</p>';
+    recalcSatuanTotals();
+    return;
+  }
+  listEl.innerHTML=satuanDraft.map(function(it,idx){
+    var unit=getSatuanUnit(it.cat);
+    var catLbl=it.cat==="perfumes"?"Parfum":(it.cat==="mixes"?"Campuran":"Botol");
+    var sub=calcSatuanRowPrice(it);
+    return '<div class="satuan-row-card">'+
+      '<div class="row">'+
+        '<div style="flex:1;min-width:0;padding-right:6px">'+
+          '<strong>'+(idx+1)+'. '+esc(it.displayName)+'</strong>'+
+          '<div class="small">'+catLbl+' · '+fmt(it.price)+'/'+unit+'</div>'+
+        '</div>'+
+        '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
+          '<input type="number" min="1" step="1" class="satuan-qty-inp" value="'+(it.qty||"")+'" data-sidx="'+idx+'">'+
+          '<span class="small" style="font-weight:800">'+unit+'</span>'+
+          '<button type="button" onclick="window._rmSatuanDraft('+idx+')" class="btn danger sm" style="margin:0;padding:5px 8px">✕</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="row" style="margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1">'+
+        '<span class="small">Subtotal</span>'+
+        '<strong id="satSubRow_'+idx+'" style="color:var(--blue)">'+fmt(sub)+'</strong>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+  listEl.querySelectorAll(".satuan-qty-inp").forEach(function(inp){
+    inp.oninput=function(){
+      var i=+this.getAttribute("data-sidx");
+      satuanDraft[i].qty=parseFloat(this.value)||0;
+      var sub=calcSatuanRowPrice(satuanDraft[i]);
+      var subEl=el("satSubRow_"+i);
+      if(subEl)subEl.textContent=fmt(sub);
+      recalcSatuanTotals();
+    };
+  });
+  recalcSatuanTotals();
+}
+window._rmSatuanDraft=function(idx){
+  satuanDraft.splice(idx,1);
+  renderSatuanDraft();
+};
+function renderSatuanPickerList(filter){
+  var listEl=el("satuanPickerList");
+  if(!listEl)return;
+  var q=(filter||"").trim();
+  var outNow=session?session.outlet:"";
+  var rawList=(data[satuanCat]||[]).filter(function(x){
+    if(outNow&&isItemDisabledInOutlet(outNow,satuanCat,x.name))return false;
+    if(satuanCat==="purchases"&&x.price<=0)return false;
+    return true;
+  });
+  var scored=rawList.map(function(x){
+    var cleanName=(x.displayName||String(x.name||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"")).trim();
+    var sc=q?Math.max(fuzzyScoreParfum(cleanName,q),fuzzyScoreParfum(x.code||"",q)):100;
+    return {x:x,cleanName:cleanName,score:sc};
+  }).filter(function(o){return o.score>0;});
+  scored.sort(function(a,b){
+    if(q&&b.score!==a.score)return b.score-a.score;
+    return a.cleanName.localeCompare(b.cleanName,"id",{sensitivity:"base"});
+  });
+  var unit=getSatuanUnit(satuanCat);
+  listEl.innerHTML=scored.map(function(o){
+    var already=satuanDraft.some(function(d){return d.cat===satuanCat&&d.name===o.x.name;});
+    return '<div class="dist-pick-row '+(already?'checked':'')+'" data-sname="'+esc(o.x.name)+'">'+
+      '<div><div style="font-weight:700;font-size:14.5px;color:#3b312a">'+esc(o.cleanName)+'</div>'+
+      '<div class="small">'+fmt(o.x.price)+' / '+unit+'</div></div>'+
+      (already?'<span class="badge ok">✓ Sudah di daftar</span>':'<span class="badge info">+ Pilih</span>')+
+    '</div>';
+  }).join("")||'<p class="note" style="text-align:center;margin-top:20px">Item tidak ditemukan.</p>';
+  listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
+    row.onclick=function(){
+      var nm=this.getAttribute("data-sname");
+      var found=(data[satuanCat]||[]).find(function(x){return x.name===nm;});
+      if(!found)return;
+      var exist=satuanDraft.find(function(d){return d.cat===satuanCat&&d.name===nm;});
+      var defQty=(satuanCat==="perfumes")?10:(satuanCat==="mixes"?100:1);
+      if(exist){
+        exist.qty=(+exist.qty||0)+defQty;
+      }else{
+        satuanDraft.push({
+          cat:satuanCat,name:found.name,
+          displayName:found.displayName||found.name,
+          price:found.price||0,qty:defQty,subtotal:0
+        });
+      }
+      el("satuanPickerModal").classList.add("hide");
+      renderSatuanDraft();
+    };
+  });
+}
+if(el("openSatuanPickerBtn"))el("openSatuanPickerBtn").onclick=function(){
+  var titleMap={perfumes:"Pilih Bibit Parfum (Satuan)",mixes:"Pilih Campuran / Etanol (Satuan)",purchases:"Pilih Botol / Kemasan (Satuan)"};
+  if(el("satuanPickerTitle"))el("satuanPickerTitle").textContent=titleMap[satuanCat]||"Pilih Item Satuan";
+  if(el("satuanPickerSearch"))el("satuanPickerSearch").value="";
+  renderSatuanPickerList("");
+  el("satuanPickerModal").classList.remove("hide");
+  setTimeout(function(){if(el("satuanPickerSearch"))el("satuanPickerSearch").focus();},80);
+};
+if(el("satuanPickerCloseBtn"))el("satuanPickerCloseBtn").onclick=function(){
+  el("satuanPickerModal").classList.add("hide");
+};
+if(el("satuanPickerSearch"))el("satuanPickerSearch").oninput=function(){
+  renderSatuanPickerList(this.value);
+};
+if(el("clearSatuanFormBtn"))el("clearSatuanFormBtn").onclick=function(){
+  satuanDraft=[];
+  renderSatuanDraft();
+  toast("Daftar satuan dikosongkan.","ok");
+};
+if(el("addSatuanToCartBtn"))el("addSatuanToCartBtn").onclick=function(){
+  var valid=satuanDraft.filter(function(it){return (+it.qty||0)>0;});
+  if(!valid.length){toast("Pilih minimal 1 item satuan & isi jumlahnya.","err");return;}
+  valid.forEach(function(it){
+    var sub=calcSatuanRowPrice(it);
+    var unit=getSatuanUnit(it.cat);
+    cart.push({
+      isSatuan:true,
+      satuanCat:it.cat,
+      parfum:(it.cat==="perfumes")?it.name:("[Satuan] "+it.displayName),
+      hargaMl:it.price,
+      campuran:(it.cat==="mixes")?it.name:"-",
+      vol:(it.cat==="purchases")?0:it.qty,
+      pct:(it.cat==="perfumes")?100:0,
+      oil:(it.cat==="perfumes")?it.qty:0,
+      sol:(it.cat==="mixes")?it.qty:0,
+      botol:(it.cat==="purchases")?it.name:"-",
+      botolQty:(it.cat==="purchases")?it.qty:0,
+      satuanQty:it.qty,
+      satuanUnit:unit,
+      subtotal:sub
+    });
+  });
+  satuanDraft=[];
+  renderSatuanDraft();
+  renderCart();
+  toast("✅ "+valid.length+" item satuan masuk keranjang!","ok");
+};
+
 function updateKasirSticky(){
   var total=getCartTotal();
   if(el("ksCartVal"))el("ksCartVal").textContent=fmt(total);
@@ -3492,11 +3747,16 @@ function renderCart(){
   var total=0;
   el("cartList").innerHTML=cart.map(function(it,i){
     total+=it.subtotal;
-    return '<div class="item"><div class="row"><div><strong>'+esc(it.parfum)+' ('+it.vol+'ml · '+it.pct+'%)</strong><div class="small">'+esc(it.campuran)+' · '+esc(it.botol)+'</div></div><div style="text-align:right"><strong>'+fmt(it.subtotal)+'</strong><div><button type="button" onclick="window._rmCart('+i+')" class="btn danger sm" style="margin-top:4px">Hapus</button></div></div></div></div>';
+    var titleTxt=it.isSatuan
+      ?(esc(String(it.parfum).replace(/^\[Satuan\]\s*/,""))+' ('+it.satuanQty+' '+it.satuanUnit+')')
+      :(esc(it.parfum)+' ('+it.vol+'ml · '+it.pct+'%)');
+    var subTxt=it.isSatuan?'Pembelian Satuan':(esc(it.campuran)+' · '+esc(it.botol));
+    return '<div class="item"><div class="row"><div><strong>'+titleTxt+'</strong><div class="small">'+subTxt+'</div></div><div style="text-align:right"><strong>'+fmt(it.subtotal)+'</strong><div><button type="button" onclick="window._rmCart('+i+')" class="btn danger sm" style="margin-top:4px">Hapus</button></div></div></div></div>';
   }).join("");
   el("cartTotal").textContent=fmt(total);updateKasirSticky();
 }
 window._rmCart=function(i){cart.splice(i,1);renderCart();};
+
 function getCartTotal(){
   if(activeRacikJobId){
     var job=(racikQueue||[]).find(function(j){return j.id===activeRacikJobId;});
@@ -3540,6 +3800,15 @@ function openRacikDetailModal(jobId){
   if(el("racikDetailTotal"))el("racikDetailTotal").textContent=fmtSp(tot);
   if(el("racikDetailItems")){
     el("racikDetailItems").innerHTML=job.items.map(function(it){
+      if(it.isSatuan){
+        var sNm=String(it.parfum||"").replace(/^\[Satuan\]\s*/,"").replace(/^\d+\s*-\s*/,"");
+        return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px;border-left:4px solid #d97706">'+
+          '<div style="font-size:13px;line-height:1.7;color:#1e293b">'+
+            '<div>Item Satuan : <strong>'+esc(sNm)+'</strong></div>'+
+            '<div>Jumlah : <strong>'+it.satuanQty+' '+esc(it.satuanUnit||'pcs')+'</strong></div>'+
+          '</div>'+
+        '</div>';
+      }
       var pNm=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
       var mNm=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
       var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
@@ -3553,6 +3822,7 @@ function openRacikDetailModal(jobId){
         '</div>'+
       '</div>';
     }).join("");
+
   }
   el("racikDetailModal").classList.remove("hide");
 }
@@ -3868,6 +4138,13 @@ function buildReceipt58(trx){
   if(trx.customerName)out+="Customer: "+trx.customerName+(trx.customerPhone?" ("+trx.customerPhone+")":"")+"\n";
   out+="Bayar   : "+trx.method+"\n--------------------------------\n";
   trx.items.forEach(function(it,idx){
+    if(it.isSatuan){
+      var sClean=String(it.parfum||"").replace(/^\[Satuan\]\s*/,"").replace(/^\d+\s*-\s*/,"");
+      out+=(idx+1)+". "+sClean+" (Satuan)\n"+
+        "   Jumlah    : "+it.satuanQty+" "+(it.satuanUnit||"pcs")+"\n"+
+        "   Subtotal  : "+fmt(it.subtotal)+"\n";
+      return;
+    }
     var pClean=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
     var mClean=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
     var bClean=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
@@ -3877,6 +4154,7 @@ function buildReceipt58(trx){
       "   Botol     : "+bClean+"\n"+
       "   Subtotal  : "+fmt(it.subtotal)+"\n";
   });
+
   out+="================================\nTOTAL    : "+fmt(trx.total)+"\n";
   if(trx.method==="Tunai"||trx.paid>trx.total){
     out+="DITERIMA : "+fmt(trx.paid)+"\nKEMBALI  : "+fmt(trx.change)+"\n";
@@ -3990,11 +4268,13 @@ el("calcPayPrintBtn").onclick=function(){
   var cur=stocks[out].current;
   var faktorSusut=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
   payItems.forEach(function(it){
-    cur.perfumes[it.parfum]=Math.max(0,(cur.perfumes[it.parfum]||0)-(it.oil*faktorSusut));
-    cur.mixes[it.campuran]=Math.max(0,(cur.mixes[it.campuran]||0)-it.sol);
+    if(it.oil>0)cur.perfumes[it.parfum]=Math.max(0,(cur.perfumes[it.parfum]||0)-(it.oil*faktorSusut));
+    if(it.sol>0)cur.mixes[it.campuran]=Math.max(0,(cur.mixes[it.campuran]||0)-it.sol);
     var bObj=data.purchases.find(function(x){return x.name===it.botol;});
-    if(bObj&&bObj.price>0)cur.purchases[it.botol]=Math.max(0,(cur.purchases[it.botol]||0)-1);
+    var bQty=it.botolQty||(it.isSatuan?0:1);
+    if(bObj&&bObj.price>0&&bQty>0)cur.purchases[it.botol]=Math.max(0,(cur.purchases[it.botol]||0)-bQty);
   });
+
   saveStocks();
   var now=new Date();
   var outCode=(out.match(/^\d+/)||["00"])[0].padStart(2,"0");
@@ -6745,11 +7025,16 @@ function getVisibleTabIds(){
   return Array.from(document.querySelectorAll("#navTabs .tab:not(.hide)")).map(function(t){return t.id;});
 }
 function renderSwipeIndicator(){
-  var activeTab=el(currentTabId);
-  if(activeTab&&activeTab.scrollIntoView){
-    try{activeTab.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});}catch(e){}
-  }
+  var nav=el("navTabs"),activeTab=el(currentTabId);
+  if(!nav||!activeTab)return;
+  var visTabs=Array.from(nav.querySelectorAll(".tab:not(.hide)"));
+  var idx=visTabs.indexOf(activeTab);
+  if(idx<0)return;
+  var tabW=activeTab.offsetWidth||(nav.clientWidth/4);
+  var targetScroll=(idx-1.5)*tabW;
+  try{nav.scrollTo({left:Math.max(0,targetScroll),behavior:"smooth"});}catch(e){nav.scrollLeft=Math.max(0,targetScroll);}
 }
+
 
 /* ================== INPUT BINDING & INIT ================== */
 function renderUnifiedAdditionalMaster(){
