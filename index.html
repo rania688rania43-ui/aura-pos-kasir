@@ -3165,24 +3165,25 @@ function renderLoginStaffSelects(){}
 function updateSessionHeaderLabel(){
   if(!session)return;
   var sw=el("adminOutletSwitch");
+  var lblEl=el("activeSessionLabel");
   if(session.role==="staff"){
-    el("activeSessionLabel").textContent=session.outlet+" · "+(session.staff1||"Karyawan");
+    lblEl.innerHTML='<span>'+esc(session.outlet)+'</span> <span style="color:#fef08a;margin-left:4px">'+esc(session.staff1||"Karyawan")+'</span>';
     if(sw)sw.classList.add("hide");
   }else if(session.role==="admin_branch"){
-    el("activeSessionLabel").textContent="Admin · "+session.outlet;
+    lblEl.innerHTML='<span style="color:#fef08a;margin-right:4px">Admin</span> <span>'+esc(session.outlet)+'</span>';
     if(sw)sw.classList.add("hide");
   }else if(session.role==="view"){
-    el("activeSessionLabel").textContent="👁️ "+session.outlet+" (View Only)";
+    lblEl.innerHTML='<span>'+esc(session.outlet)+'</span> <span style="color:#fef08a;margin-left:4px">View Only</span>';
     if(sw)sw.classList.add("hide");
   }else if(session.role==="management"){
-    el("activeSessionLabel").textContent="📊 MANAGEMENT · Semua Cabang";
+    lblEl.innerHTML='<span style="color:#fef08a">MANAGEMENT</span> <span>Semua Cabang</span>';
     if(sw)sw.classList.add("hide");
   }else{
-    el("activeSessionLabel").textContent="👑 ADMIN ·";
+    lblEl.innerHTML='<span style="color:#fef08a">ADMIN</span>';
     if(sw){
       sw.classList.remove("hide");
       sw.innerHTML=data.outlets.map(function(o){
-        return '<option value="'+esc(o)+'"'+(o===session.outlet?' selected':'')+'>🏪 '+esc(o)+'</option>';
+        return '<option value="'+esc(o)+'"'+(o===session.outlet?' selected':'')+'>'+esc(o)+'</option>';
       }).join("");
     }
   }
