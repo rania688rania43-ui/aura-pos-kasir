@@ -357,13 +357,36 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   margin:0;
   font-size:12.5px;
   font-weight:700;
-  color:#1e3a8a;
+  color:#3b4938;
 }
 .racik-form-row select,
 .racik-form-row .cap-input-display{
   width:100%;
-  min-height:40px;
-  padding:8px 10px;
+  height:42px;
+  min-height:42px;
+  padding:0 12px;
+  border:1.5px solid #c5d1c2;
+  border-radius:10px;
+  background-color:#fff;
+  font-size:13.5px;
+  font-weight:500;
+  color:#3b312a;
+  box-sizing:border-box;
+}
+.racik-form-row .cap-input-display.empty,
+.racik-form-row select.empty{
+  color:#78716c;
+  font-weight:400;
+}
+.racik-form-row select{
+  -webkit-appearance:none;
+  -moz-appearance:none;
+  appearance:none;
+  padding-right:30px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='10' height='10' viewBox='0 0 10 10'><polygon points='1,2 9,2 5,8' fill='%235c6e58'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 11px center;
+  background-size:10px 10px;
 }
 .kasir-action-pair{
   display:grid;
@@ -814,7 +837,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <div>
         <div class="cap-input-display empty" id="perfumePickDisplay">
           <span id="perfumePickText">-- Pilih Parfum --</span>
-          <span style="font-size:11px;color:var(--blue)">▼</span>
+          <span style="font-size:10px;color:#5c6e58">▼</span>
         </div>
         <input type="hidden" id="perfumeSelect" value="-1">
       </div>
@@ -824,8 +847,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <label>Kapasitas (ml)</label>
       <div class="cap-wrap" id="capWrap">
         <div class="cap-input-display empty" id="capDisplay">
-          <span id="capDisplayText">Masukan ml</span>
-          <span style="font-size:11px;color:var(--blue)">▼</span>
+          <span id="capDisplayText">-- Pilih ml --</span>
+          <span style="font-size:10px;color:#5c6e58">▼</span>
         </div>
         <input type="hidden" id="capacityInput" value="">
         <div class="cap-menu hide" id="capMenu"></div>
@@ -834,22 +857,22 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
     <div class="racik-form-row">
       <label>Campuran</label>
-      <select id="mixSelect"></select>
+      <select id="mixSelect" class="empty"></select>
     </div>
 
     <div class="racik-form-row">
       <label>Botol / Kemasan</label>
-      <select id="purchaseSelect"></select>
+      <select id="purchaseSelect" class="empty"></select>
     </div>
 
     <div class="racik-form-row" style="margin-bottom:0">
       <label>Kualitas Racikan</label>
       <div class="cap-input-display empty" id="qualityPickDisplay">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden">
-          <span id="qualityPickText" style="white-space:nowrap">Pilih kualitas</span>
+          <span id="qualityPickText" style="white-space:nowrap">-- Pilih Kualitas --</span>
           <span id="status" class="status good hide" style="margin:0;font-size:10px">RECOMMENDED</span>
         </div>
-        <span style="font-size:11px;color:var(--blue)">▼</span>
+        <span style="font-size:10px;color:#5c6e58">▼</span>
       </div>
     </div>
   </div>
@@ -3446,10 +3469,11 @@ function setCapacityValue(val){
     el("capDisplayText").textContent=val+" ml";
     el("capDisplay").classList.remove("empty");
   }else{
-    el("capDisplayText").textContent="Masukan ml";
+    el("capDisplayText").textContent="-- Pilih ml --";
     el("capDisplay").classList.add("empty");
   }
   calcCurrentItem();
+}
 }
 el("capDisplay").onclick=function(e){
   e.stopPropagation();
@@ -3498,7 +3522,7 @@ function refreshKnob(){
   var lim=getAutoCfg().minRecPct||30;
   var disp=el("qualityPickDisplay"),txt=el("qualityPickText"),st=el("status");
   if(currentPct===null||currentPct===undefined){
-    if(txt)txt.textContent="Pilih kualitas";
+    if(txt)txt.textContent="-- Pilih Kualitas --";
     if(disp){disp.classList.add("empty");disp.classList.remove("field-filled");}
     if(st)st.classList.add("hide");
     return;
@@ -3572,8 +3596,14 @@ function refreshKasirFieldColors(){
   var qOk=(currentPct!==null&&currentPct!==undefined);
   if(el("perfumePickDisplay"))el("perfumePickDisplay").classList.toggle("field-filled",pOk);
   if(el("capDisplay"))el("capDisplay").classList.toggle("field-filled",cOk);
-  if(el("mixSelect"))el("mixSelect").classList.toggle("field-filled",mOk);
-  if(el("purchaseSelect"))el("purchaseSelect").classList.toggle("field-filled",bOk);
+  if(el("mixSelect")){
+    el("mixSelect").classList.toggle("field-filled",mOk);
+    el("mixSelect").classList.toggle("empty",!mOk);
+  }
+  if(el("purchaseSelect")){
+    el("purchaseSelect").classList.toggle("field-filled",bOk);
+    el("purchaseSelect").classList.toggle("empty",!bOk);
+  }
   if(el("qualityPickDisplay"))el("qualityPickDisplay").classList.toggle("field-filled",qOk);
 }
 function calcCurrentItem(){
