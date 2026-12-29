@@ -1083,9 +1083,9 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
           <div class="ct-lbl" id="racikDetailTime">Waktu masuk</div>
           <div class="ct-val" id="racikDetailTotal" style="font-size:22px">Rp 0</div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <span class="badge wait">Sedang Diracik</span>
-          <button type="button" id="racikDetailPrintBtn" title="Cetak Panduan Racik" style="border:1px solid #c5d1c2;background:#eef3ec;color:#3b4938;border-radius:8px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+          <span class="badge wait" style="white-space:nowrap">Sedang Diracik</span>
+          <button type="button" id="racikDetailPrintBtn" title="Cetak Panduan Racik" style="border:1px solid #c5d1c2;background:#eef3ec;color:#3b4938;border-radius:8px;width:34px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
         </div>
       </div>
     </div>
@@ -2064,7 +2064,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div></div>
 
 <!-- ============ MODAL STRUK 58MM (1 TOMBOL CETAK UNIVERSAL BLUETOOTH) ============ -->
-<div id="strukModal" class="modal-bg hide"><div class="modal-box" style="max-width:340px">
+<div id="strukModal" class="modal-bg hide" style="z-index:196"><div class="modal-box" style="max-width:340px">
 <div class="row" style="margin-bottom:8px">
   <div class="adminhead" style="margin:0">🧾 Struk 58mm</div>
   <span id="btStatusPill" class="badge alert">🔴 Belum Terhubung</span>
