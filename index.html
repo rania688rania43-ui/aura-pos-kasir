@@ -403,6 +403,16 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 }
 .btn-pair-cart:active,
 .btn-pair-pesan:active{background:#4a5a46;transform:scale(.98)}
+.btn-pair-cart.is-gray,
+.btn-pair-pesan.is-gray{
+  background:#cbd5e1;color:#64748b;box-shadow:none;
+}
+.btn-cart-trash{
+  border:0;background:#f1f5f9;color:#64748b;border-radius:8px;
+  width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;margin-top:4px;transition:background .15s,color .15s;
+}
+.btn-cart-trash:active{background:#fee2e2;color:#dc2626}
 .satuan-row-card{
   background:#f8fafc;border:1.5px solid #d5ddd2;border-radius:12px;
   padding:10px 12px;margin-top:8px;
@@ -3726,6 +3736,7 @@ function calcCurrentItem(){
     el("itemSubtotal").textContent="Rp0";
     if(el("ksItemVal"))el("ksItemVal").textContent="Rp0";
     if(el("ksItemDesc"))el("ksItemDesc").textContent="—";
+    updateKasirActionButtonsState(false);
     return null;
   }
   var p=data.perfumes[idx];
@@ -3742,7 +3753,24 @@ function calcCurrentItem(){
   el("itemSubtotal").textContent=fmt(sub);
   if(el("ksItemVal"))el("ksItemVal").textContent=fmt(sub);
   if(el("ksItemDesc"))el("ksItemDesc").textContent=pShortName+" · "+vol+"ml · "+formatPctDisplay(pct);
-  return {parfum:p.name,hargaMl:p.price,campuran:m.name,vol:vol,pct:pct,oil:oil,sol:sol,botol:b.name,subtotal:sub};
+  var resObj={parfum:p.name,hargaMl:p.price,campuran:m.name,vol:vol,pct:pct,oil:oil,sol:sol,botol:b.name,subtotal:sub};
+  updateKasirActionButtonsState(true);
+  return resObj;
+}
+function updateKasirActionButtonsState(forceReady){
+  var ready=false;
+  if(forceReady===true){
+    ready=true;
+  }else if(kasirMode==="satuan"){
+    ready=satuanDraft.some(function(it){return (+it.qty||0)>0;});
+  }else{
+    var idx=+el("perfumeSelect").value,mixIdx=+el("mixSelect").value,botIdx=+el("purchaseSelect").value;
+    var vol=parseFloat(el("capacityInput").value)||0;
+    ready=(idx>=0&&!isNaN(idx)&&mixIdx>=0&&!isNaN(mixIdx)&&botIdx>=0&&!isNaN(botIdx)&&vol>0&&currentPct!==null&&!!data.perfumes[idx]&&!!data.mixes[mixIdx]&&!!data.purchases[botIdx]);
+  }
+  var cBtn=el("addToCartBtn"),pBtn=el("racikBtn");
+  if(cBtn)cBtn.classList.toggle("is-gray",!ready);
+  if(pBtn)pBtn.classList.toggle("is-gray",!ready&&cart.length===0);
 }
 
 /* ================== MODE KASIR (RACIKAN VS SATUAN) & CART ================== */
@@ -3755,6 +3783,7 @@ function setKasirMode(mode){
   if(el("kasirSatuanCard"))el("kasirSatuanCard").classList.toggle("hide",mode!=="satuan");
   if(mode==="racik")calcCurrentItem();
   else recalcSatuanTotals();
+  updateKasirActionButtonsState();
 }
 if(el("modeRacikBtn"))el("modeRacikBtn").onclick=function(){setKasirMode("racik");};
 if(el("modeSatuanBtn"))el("modeSatuanBtn").onclick=function(){setKasirMode("satuan");};
@@ -3798,6 +3827,7 @@ function recalcSatuanTotals(){
   if(kasirMode==="satuan"){
     if(el("ksItemVal"))el("ksItemVal").textContent=fmt(tot);
     if(el("ksItemDesc"))el("ksItemDesc").textContent=satuanDraft.length?(satuanDraft.length+" item satuan dipilih"):"Mode Satuan";
+    updateKasirActionButtonsState();
   }
   return tot;
 }
@@ -3982,18 +4012,33 @@ function renderCart(){
       ?(esc(String(it.parfum).replace(/^\[Satuan\]\s*/,""))+' ('+it.satuanQty+' '+it.satuanUnit+')')
       :(esc(it.parfum)+' ('+it.vol+'ml · '+it.pct+'%)');
     var subTxt=it.isSatuan?'Pembelian Satuan':(esc(it.campuran)+' · '+esc(it.botol));
-    return '<div class="item"><div class="row"><div><strong>'+titleTxt+'</strong><div class="small">'+subTxt+'</div></div><div style="text-align:right"><strong>'+fmt(it.subtotal)+'</strong><div><button type="button" onclick="window._rmCart('+i+')" class="btn danger sm" style="margin-top:4px">Hapus</button></div></div></div></div>';
+    var trashSvg='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+    return '<div class="item"><div class="row"><div><strong>'+titleTxt+'</strong><div class="small">'+subTxt+'</div></div><div style="text-align:right"><strong>'+fmt(it.subtotal)+'</strong><div><button type="button" onclick="window._rmCart('+i+')" class="btn-cart-trash" title="Hapus item">'+trashSvg+'</button></div></div></div></div>';
   }).join("");
   if(botBtn)botBtn.textContent="📋 Pesan · "+fmt(total);
   updateKasirSticky();
+  updateKasirActionButtonsState();
 }
 if(el("cartBottomPesanBtn"))el("cartBottomPesanBtn").onclick=function(){
   if(el("racikBtn"))el("racikBtn").click();
 };
-window._rmCart=function(i){cart.splice(i,1);renderCart();};
+window._rmCart=function(i){
+  var it=cart[i];
+  if(!it)return;
+  var nm=it.isSatuan?String(it.parfum).replace(/^\[Satuan\]\s*/,""):it.parfum;
+  modal("Hapus Item Ini?",
+    '<p class="note">Hapus <strong>'+esc(nm)+'</strong> dari keranjang?</p>',
+    function(){
+      cart.splice(i,1);
+      renderCart();
+      updateKasirActionButtonsState();
+      toast("Item dihapus dari keranjang.","warn");
+    });
+  if(el("modalSave"))el("modalSave").textContent="OK";
+};
 
 function getCartTotal(){
-  if(activeRacikJobId){
+  if(activeRacikJobId&&(!el("racikDetailModal").classList.contains("hide")||!el("customerModal").classList.contains("hide")||!el("payMethodModal").classList.contains("hide")||!el("calcFullModal").classList.contains("hide"))){
     var job=(racikQueue||[]).find(function(j){return j.id===activeRacikJobId;});
     if(job)return job.items.reduce(function(s,x){return s+x.subtotal;},0);
   }
@@ -4108,7 +4153,11 @@ if(el("racikBtn"))el("racikBtn").onclick=function(){
   toast("📋 Pesanan masuk Surat Tugas!","ok");
 };
 var editingJobLabel="";
-if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){el("racikDetailModal").classList.add("hide");};
+if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){
+  activeRacikJobId=null;
+  el("racikDetailModal").classList.add("hide");
+  updateKasirSticky();
+};
 if(el("racikDetailEditBtn"))el("racikDetailEditBtn").onclick=function(){
   if(cart.length>0){
     toast("⚠️ Selesaikan dulu Keranjang aktif sebelum menambah pesanan!","warn");
