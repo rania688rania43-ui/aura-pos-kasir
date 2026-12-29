@@ -891,23 +891,26 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="line" style="margin-top:8px;border-top:1px dashed #d5ddd2;padding-top:8px"><span id="itemFormula">Total Racikan</span><strong id="itemSubtotal">Rp0</strong></div>
 </div>
 
-<!-- TOMBOL BERGANDENGAN DIAM DI BAWAH FORM (+ KERANJANG & PESAN) -->
-<div class="kasir-action-pair">
+<!-- TOMBOL AKSI ATAS (BERGANDENGAN SAAT KERANJANG KOSONG, TUNGGAL SAAT KERANJANG ISI) -->
+<div class="kasir-action-pair" id="kasirTopActionPair">
   <button type="button" class="btn-pair-cart" id="addToCartBtn">🛒 + Keranjang</button>
   <button type="button" class="btn-pair-pesan" id="racikBtn">📋 Pesan</button>
 </div>
 
-<!-- KARTU KERANJANG DI BAWAH FORM (DENGAN TOMBOL HAPUS & KOSONGKAN) -->
+<!-- KARTU KERANJANG DI BAWAH FORM -->
 <div class="card">
   <div class="row">
     <div class="adminhead" style="margin:0;display:inline-flex;align-items:center;gap:8px">
       <span class="cart-icon-wrap" style="font-size:20px">🛒<span class="cart-notif-badge hide" id="cartCount" style="background:#dc2626">0</span></span>
-      <span>Keranjang</span>
+      <span id="cartTitleText">Keranjang</span>
     </div>
     <button type="button" id="clearCartBtn" class="btn danger sm">Kosongkan</button>
   </div>
+  <div id="cartEditingBanner" class="hide" style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:8px;padding:6px 10px;margin-top:8px;font-size:12px;font-weight:700"></div>
   <div id="cartList" style="margin:8px 0"><p class="note">Keranjang masih kosong.</p></div>
-  <div class="line total"><span>TOTAL KERANJANG</span><strong id="cartTotal">Rp0</strong></div>
+  <div id="cartBottomPesanWrap" class="hide" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
+    <button type="button" class="btn" id="cartBottomPesanBtn" style="margin:0;padding:13px;font-size:15px">📋 Pesan · Rp0</button>
+  </div>
 </div>
 
 <!-- POP-UP PILIH ITEM SATUAN -->
@@ -1025,7 +1028,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
   <div class="calc-footer">
     <div class="grid" style="gap:10px">
-      <button type="button" class="btn secondary" id="racikDetailEditBtn" style="margin:0;padding:14px;font-size:15px">Edit</button>
+      <button type="button" class="btn secondary" id="racikDetailEditBtn" style="margin:0;padding:14px 8px;font-size:14px">+ Tambah Pesanan</button>
       <button type="button" class="btn" id="racikDetailPayBtn" style="margin:0;padding:14px;font-size:15px">Bayar</button>
     </div>
   </div>
@@ -3948,13 +3951,29 @@ function updateKasirSticky(){
   if(el("ksCartCount"))el("ksCartCount").textContent=cart.length+" item";
 }
 function renderCart(){
+  if(!cart.length)editingJobLabel="";
+  var hasCart=(cart.length>0);
+  var topPair=el("kasirTopActionPair"),topPesan=el("racikBtn"),botWrap=el("cartBottomPesanWrap"),botBtn=el("cartBottomPesanBtn");
+  if(topPesan)topPesan.classList.toggle("hide",hasCart);
+  if(topPair)topPair.style.gridTemplateColumns=hasCart?"1fr":"1fr 1fr";
+  if(botWrap)botWrap.classList.toggle("hide",!hasCart);
+
+  var ban=el("cartEditingBanner");
+  if(ban){
+    if(editingJobLabel&&hasCart){
+      ban.textContent="➕ Menambah pesanan: "+editingJobLabel+" (Tekan Pesan di bawah jika selesai)";
+      ban.classList.remove("hide");
+    }else{
+      ban.classList.add("hide");
+    }
+  }
   if(el("cartCount")){
     el("cartCount").textContent=cart.length;
-    el("cartCount").classList.toggle("hide",cart.length===0);
+    el("cartCount").classList.toggle("hide",!hasCart);
   }
-  if(!cart.length){
+  if(!hasCart){
     el("cartList").innerHTML='<p class="note">Keranjang masih kosong.</p>';
-    el("cartTotal").textContent="Rp0";updateKasirSticky();return;
+    updateKasirSticky();return;
   }
   var total=0;
   el("cartList").innerHTML=cart.map(function(it,i){
@@ -3965,8 +3984,12 @@ function renderCart(){
     var subTxt=it.isSatuan?'Pembelian Satuan':(esc(it.campuran)+' · '+esc(it.botol));
     return '<div class="item"><div class="row"><div><strong>'+titleTxt+'</strong><div class="small">'+subTxt+'</div></div><div style="text-align:right"><strong>'+fmt(it.subtotal)+'</strong><div><button type="button" onclick="window._rmCart('+i+')" class="btn danger sm" style="margin-top:4px">Hapus</button></div></div></div></div>';
   }).join("");
-  el("cartTotal").textContent=fmt(total);updateKasirSticky();
+  if(botBtn)botBtn.textContent="📋 Pesan · "+fmt(total);
+  updateKasirSticky();
 }
+if(el("cartBottomPesanBtn"))el("cartBottomPesanBtn").onclick=function(){
+  if(el("racikBtn"))el("racikBtn").click();
+};
 window._rmCart=function(i){cart.splice(i,1);renderCart();};
 
 function getCartTotal(){
@@ -3998,9 +4021,34 @@ function renderRacikQueue(){
     '</div>';
   }).join("");
   listEl.querySelectorAll("[data-rjob]").forEach(function(row){
-    row.onclick=function(){openRacikDetailModal(this.getAttribute("data-rjob"));};
+    row.onclick=function(){
+      if(cart.length>0){
+        toast("⚠️ Selesaikan dulu Keranjang aktif (tekan Pesan di bawah) sebelum membuka Surat Tugas!","warn");
+        return;
+      }
+      openRacikDetailModal(this.getAttribute("data-rjob"));
+    };
   });
 }
+window._rmRacikItem=function(itemIdx){
+  var jIdx=(racikQueue||[]).findIndex(function(j){return j.id===activeRacikJobId;});
+  if(jIdx<0)return;
+  var job=racikQueue[jIdx];
+  job.items.splice(itemIdx,1);
+  if(job.items.length===0){
+    racikQueue.splice(jIdx,1);
+    saveRacikQueue();
+    activeRacikJobId=null;
+    el("racikDetailModal").classList.add("hide");
+    renderRacikQueue();
+    toast("🗑️ Semua item dihapus, Surat Tugas dibatalkan.","warn");
+    return;
+  }
+  saveRacikQueue();
+  renderRacikQueue();
+  openRacikDetailModal(activeRacikJobId);
+  toast("🗑️ Item dihapus dari Surat Tugas.","warn");
+};
 function openRacikDetailModal(jobId){
   var job=(racikQueue||[]).find(function(j){return j.id===jobId;});
   if(!job)return;
@@ -4011,13 +4059,16 @@ function openRacikDetailModal(jobId){
   if(el("racikDetailTime"))el("racikDetailTime").textContent="Masuk jam "+job.time+" · "+job.items.length+" item";
   if(el("racikDetailTotal"))el("racikDetailTotal").textContent=fmtSp(tot);
   if(el("racikDetailItems")){
-    el("racikDetailItems").innerHTML=job.items.map(function(it){
+    el("racikDetailItems").innerHTML=job.items.map(function(it,iIdx){
+      var delBtn='<button type="button" onclick="window._rmRacikItem('+iIdx+')" title="Hapus item" style="border:0;background:#fee2e2;color:#dc2626;border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex-shrink:0">🗑️</button>';
       if(it.isSatuan){
         var sNm=String(it.parfum||"").replace(/^\[Satuan\]\s*/,"").replace(/^\d+\s*-\s*/,"");
         return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px;border-left:4px solid #d97706">'+
-          '<div style="font-size:13px;line-height:1.7;color:#1e293b">'+
-            '<div>Item Satuan : <strong>'+esc(sNm)+'</strong></div>'+
-            '<div>Jumlah : <strong>'+it.satuanQty+' '+esc(it.satuanUnit||'pcs')+'</strong></div>'+
+          '<div class="row" style="align-items:flex-start">'+
+            '<div style="font-size:13px;line-height:1.7;color:#1e293b;flex:1">'+
+              '<div>Item Satuan : <strong>'+esc(sNm)+'</strong></div>'+
+              '<div>Jumlah : <strong>'+it.satuanQty+' '+esc(it.satuanUnit||'pcs')+'</strong> · <strong>'+fmt(it.subtotal)+'</strong></div>'+
+            '</div>'+delBtn+
           '</div>'+
         '</div>';
       }
@@ -4025,16 +4076,15 @@ function openRacikDetailModal(jobId){
       var mNm=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
       var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
       return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px">'+
-        '<div style="font-size:13px;line-height:1.7;color:#1e293b">'+
-          '<div>Nama Parfum : <strong>'+esc(pNm)+' ('+it.pct+'%)</strong></div>'+
-          '<div>Kapasitas : <strong>'+it.vol+' ml</strong></div>'+
-          '<div>Bibit : <strong>'+it.oil.toFixed(1)+' ml</strong></div>'+
-          '<div>'+esc(mNm)+' : <strong>'+it.sol.toFixed(1)+' ml</strong></div>'+
-          '<div>Botol : <strong>'+esc(bNm)+'</strong></div>'+
+        '<div class="row" style="align-items:flex-start">'+
+          '<div style="font-size:13px;line-height:1.7;color:#1e293b;flex:1">'+
+            '<div>Nama Parfum : <strong>'+esc(pNm)+' ('+it.pct+'%)</strong></div>'+
+            '<div>Kapasitas : <strong>'+it.vol+' ml</strong> (Bibit '+it.oil.toFixed(1)+' ml + '+esc(mNm)+' '+it.sol.toFixed(1)+' ml)</div>'+
+            '<div>Botol : <strong>'+esc(bNm)+'</strong> · <strong>'+fmt(it.subtotal)+'</strong></div>'+
+          '</div>'+delBtn+
         '</div>'+
       '</div>';
     }).join("");
-
   }
   el("racikDetailModal").classList.remove("hide");
 }
@@ -4057,19 +4107,27 @@ if(el("racikBtn"))el("racikBtn").onclick=function(){
   renderRacikQueue();
   toast("📋 Pesanan masuk Surat Tugas!","ok");
 };
+var editingJobLabel="";
 if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){el("racikDetailModal").classList.add("hide");};
 if(el("racikDetailEditBtn"))el("racikDetailEditBtn").onclick=function(){
+  if(cart.length>0){
+    toast("⚠️ Selesaikan dulu Keranjang aktif sebelum menambah pesanan!","warn");
+    return;
+  }
   var idx=(racikQueue||[]).findIndex(function(j){return j.id===activeRacikJobId;});
   if(idx<0)return;
   var job=racikQueue[idx];
-  cart=cart.concat(job.items);
+  var outletJobs=(racikQueue||[]).filter(function(j){return j.outlet===session.outlet;});
+  var num=outletJobs.findIndex(function(j){return j.id===job.id;})+1;
+  editingJobLabel="Surat Tugas #"+num;
+  cart=clone(job.items);
   racikQueue.splice(idx,1);
   saveRacikQueue();
   activeRacikJobId=null;
   el("racikDetailModal").classList.add("hide");
   renderCart();
   renderRacikQueue();
-  toast("Pesanan dikembalikan ke Keranjang.","ok");
+  toast("➕ "+editingJobLabel+" dimuat ke Keranjang. Tambahkan item lalu tekan Pesan.","ok");
 };
 
 function getGlobalCustomers(){if(!Array.isArray(data.customers))data.customers=customers||[];return data.customers;}
