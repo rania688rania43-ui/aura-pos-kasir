@@ -855,13 +855,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
     <div class="racik-form-row">
       <label>Kapasitas (ml)</label>
-      <div class="cap-wrap" id="capWrap">
+      <div>
         <div class="cap-input-display empty" id="capDisplay">
           <span id="capDisplayText">-- Pilih ml --</span>
           <span style="font-size:10px;color:#5c6e58">▼</span>
         </div>
         <input type="hidden" id="capacityInput" value="">
-        <div class="cap-menu hide" id="capMenu"></div>
       </div>
     </div>
 
@@ -880,7 +879,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <label>Botol / Kemasan</label>
       <div>
         <div class="cap-input-display empty" id="purchasePickDisplay">
-          <span id="purchasePickText">-- Pilih Botol / Kemasan --</span>
+          <span id="purchasePickText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">-- Pilih Botol --</span>
           <span style="font-size:10px;color:#5c6e58">▼</span>
         </div>
         <input type="hidden" id="purchaseSelect" value="-1">
@@ -985,6 +984,19 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <input id="perfumePickerSearch" placeholder="🔍 Ketik nama parfum (misal: Baccarot, Bvlgari)...">
   </div>
   <div id="perfumePickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
+</div>
+
+<!-- POP-UP PILIH KAPASITAS (ML) 1 HALAMAN PENUH + KETIK MANUAL DI ATAS -->
+<div id="capPickerModal" class="calc-full-screen hide" style="z-index:160">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="capPickerCloseBtn">←</button>
+    <div class="calc-title">Pilih Kapasitas (ml)</div>
+  </div>
+  <div style="padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;gap:8px;align-items:center">
+    <input id="capManualTopInput" type="number" min="1" step="1" inputmode="numeric" placeholder="⌨️ Ketik manual ml (misal: 75)..." style="flex:1">
+    <button type="button" class="btn sm" id="capManualTopOkBtn" style="padding:10px 16px;font-size:13.5px;flex-shrink:0">OK</button>
+  </div>
+  <div id="capPickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
 </div>
 
 <!-- POP-UP PILIH CAMPURAN -->
@@ -3510,7 +3522,7 @@ function setSelectedPurchase(idx){
     if(txt)txt.textContent=labelB;
     if(disp){disp.classList.remove("empty");disp.classList.add("field-filled");}
   }else{
-    if(txt)txt.textContent="-- Pilih Botol / Kemasan --";
+    if(txt)txt.textContent="-- Pilih Botol --";
     if(disp){disp.classList.add("empty");disp.classList.remove("field-filled");}
   }
   calcCurrentItem();
@@ -3560,34 +3572,28 @@ if(el("purchasePickerSearch"))el("purchasePickerSearch").oninput=function(){
   renderPurchaseOptions(this.value);
 };
 
+function renderCapacityPicker(){
+  var listEl=el("capPickerList");if(!listEl)return;
+  var curVal=parseFloat(el("capacityInput").value)||0;
+  var caps=data.capacities.slice().sort(function(a,b){return a.size-b.size;});
+  listEl.innerHTML=caps.map(function(x){
+    var isSel=(curVal===x.size);
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-cval="'+x.size+'">'+
+      '<div style="font-weight:700;font-size:14.5px;color:#3b312a">'+x.size+' ml</div>'+
+      (isSel?'<span class="badge ok">✓ Dipilih</span>':'')+
+    '</div>';
+  }).join("")||'<p class="note" style="text-align:center;margin-top:20px">Belum ada daftar ukuran.</p>';
+  listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
+    row.onclick=function(){
+      setCapacityValue(+this.getAttribute("data-cval"));
+      el("capPickerModal").classList.add("hide");
+    };
+  });
+}
 function renderSelects(){
   setSelectedPerfume(+el("perfumeSelect").value);
   setSelectedMix(+el("mixSelect").value);
   setSelectedPurchase(+el("purchaseSelect").value);
-  var caps=data.capacities.slice().sort(function(a,b){return a.size-b.size;});
-  var capHtml=caps.map(function(x){
-    return '<div class="cap-opt" data-val="'+x.size+'"><span>'+x.size+' ml</span><span class="small">Pilih</span></div>';
-  }).join("");
-  capHtml+='<div class="cap-opt manual" data-val="MANUAL"><span>⌨️ Ketik Manual (Bebas ml)</span><span>→</span></div>';
-  el("capMenu").innerHTML=capHtml;
-  document.querySelectorAll("#capMenu .cap-opt").forEach(function(opt){
-    opt.onclick=function(e){
-      e.stopPropagation();
-      var v=this.getAttribute("data-val");
-      el("capMenu").classList.add("hide");
-      if(v==="MANUAL"){
-        modal("Input Kapasitas Manual",
-          '<label>Masukkan Ukuran (ml)</label><input id="mManualCap" type="number" min="1" step="1" placeholder="Contoh: 150">',
-          function(){
-            var num=parseFloat(el("mManualCap").value)||0;
-            if(num<=0){toast("Masukkan angka lebih dari 0.","err");return false;}
-            setCapacityValue(num);
-          });
-      }else{
-        setCapacityValue(+v);
-      }
-    };
-  });
 }
 function setCapacityValue(val){
   el("capacityInput").value=val||"";
@@ -3600,13 +3606,20 @@ function setCapacityValue(val){
   }
   calcCurrentItem();
 }
-el("capDisplay").onclick=function(e){
-  e.stopPropagation();
-  el("capMenu").classList.toggle("hide");
+if(el("capDisplay"))el("capDisplay").onclick=function(){
+  if(el("capManualTopInput"))el("capManualTopInput").value="";
+  renderCapacityPicker();
+  el("capPickerModal").classList.remove("hide");
 };
-document.addEventListener("click",function(e){
-  if(!e.target.closest("#capWrap")&&el("capMenu"))el("capMenu").classList.add("hide");
-});
+if(el("capPickerCloseBtn"))el("capPickerCloseBtn").onclick=function(){
+  el("capPickerModal").classList.add("hide");
+};
+if(el("capManualTopOkBtn"))el("capManualTopOkBtn").onclick=function(){
+  var num=parseFloat(el("capManualTopInput")?el("capManualTopInput").value:0)||0;
+  if(num<=0){toast("Masukkan angka kapasitas lebih dari 0.","err");return;}
+  setCapacityValue(num);
+  el("capPickerModal").classList.add("hide");
+};
 /* ================== POP-UP KUALITAS RACIKAN (HARGA REAL-TIME + 4 PINTASAN + GESER) ================== */
 var knob=el("scKnob"),wrap=el("scWrap"),fill=el("scFill"),dragging=false,draftPct=50;
 function formatPctDisplay(v){
@@ -7588,7 +7601,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["satuanPickerModal","customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","mixPickerModal","purchasePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["satuanPickerModal","customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","capPickerModal","mixPickerModal","purchasePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
