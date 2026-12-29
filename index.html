@@ -4245,28 +4245,26 @@ if(el("racikBtn"))el("racikBtn").onclick=function(){
 };
 var editingJobLabel="";
 function buildOrderGuide58(job,num){
-  var tot=job.items.reduce(function(a,b){return a+b.subtotal;},0);
-  var out="================================\n  PANDUAN RACIK — PESANAN #"+num+"\n  Cabang : "+job.outlet+"\n  Waktu  : "+job.time+"\n================================\n";
+  var out="================================\n    *** SURAT TUGAS RACIK ***   \n           PESANAN #"+num+"           \n================================\nCabang : "+job.outlet+"\nWaktu  : "+job.time+"\nTotal  : "+job.items.length+" Item\n================================\n";
   job.items.forEach(function(it,idx){
     if(it.isSatuan){
-      var sNm=String(it.parfum||"").replace(/^\[Satuan\]\s*/,"").replace(/^\d+\s*-\s*/,"");
-      out+=(idx+1)+". Item Satuan : "+sNm+"\n"+
-        "   Jumlah      : "+it.satuanQty+" "+(it.satuanUnit||"pcs")+"\n"+
-        "   Subtotal    : "+fmt(it.subtotal)+"\n--------------------------------\n";
+      var sNm=String(it.parfum||"").replace(/^\[Satuan\]\s*/,"").replace(/^\d+\s*-\s*/,"").toUpperCase();
+      out+="["+(idx+1)+"] SATUAN (TANPA RACIK)\n"+
+        "    Barang : "+sNm+"\n"+
+        "    AMBIL  : "+it.satuanQty+" "+(it.satuanUnit||"pcs").toUpperCase()+"\n--------------------------------\n";
       return;
     }
-    var pNm=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
-    var mNm=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
-    var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
-    var mPad=mNm.length<11?(mNm+"           ").slice(0,11):mNm;
-    out+=(idx+1)+". Nama Parfum : "+pNm+" ("+it.pct+"%)\n"+
-      "   Kapasitas   : "+it.vol+" ml\n"+
-      "   Bibit       : "+it.oil.toFixed(1)+" ml\n"+
-      "   "+mPad+" : "+it.sol.toFixed(1)+" ml\n"+
-      "   Botol       : "+bNm+"\n"+
-      "   Subtotal    : "+fmt(it.subtotal)+"\n--------------------------------\n";
+    var pNm=String(it.parfum||"").replace(/^\d+\s*-\s*/,"").toUpperCase();
+    var mNm=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"").toUpperCase();
+    var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"").toUpperCase();
+    var mPad=mNm.length<10?(mNm+"          ").slice(0,10):mNm;
+    out+="["+(idx+1)+"] "+pNm+"\n"+
+      "    Kadar      : "+it.pct+"% ("+it.vol+" ml)\n"+
+      "    >> BIBIT   : "+it.oil.toFixed(1)+" ml\n"+
+      "    >> "+mPad+" : "+it.sol.toFixed(1)+" ml\n"+
+      "    >> BOTOL   : "+bNm+"\n--------------------------------\n";
   });
-  out+="TOTAL PESANAN  : "+fmt(tot)+"\n================================\n   * Lembar Panduan Peracikan *  \n\n\n";
+  out+="   * CEK TAKARAN SEBELUM TUTUP * \n   * BUKAN BUKTI PEMBAYARAN *    \n\n\n";
   return out;
 }
 if(el("racikDetailPrintBtn"))el("racikDetailPrintBtn").onclick=function(){
