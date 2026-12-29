@@ -922,6 +922,40 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 
+<!-- POP-UP KEYPAD KALKULATOR UNIVERSAL UNTUK SEMUA INPUT ANGKA -->
+<div id="universalNumPadModal" class="calc-full-screen hide" style="z-index:190">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="uniNumPadCloseBtn">←</button>
+    <div class="calc-title" id="uniNumPadTitle">Masukkan Angka</div>
+  </div>
+  <div class="calc-body">
+    <div class="calc-tagihan-box" style="text-align:center">
+      <div class="ct-lbl" id="uniNumPadSub">Ketuk angka di bawah</div>
+      <div class="ct-val" id="uniNumPadVal" style="font-size:32px;color:#5c6e58;margin-top:6px">0</div>
+      <div class="small" id="uniNumPadExtra" style="margin-top:4px;font-weight:700;color:#5c6e58"></div>
+    </div>
+    <div class="calc-numpad" id="uniNumPadKeys">
+      <button type="button" class="calc-key" data-ukey="1">1</button>
+      <button type="button" class="calc-key" data-ukey="2">2</button>
+      <button type="button" class="calc-key" data-ukey="3">3</button>
+      <button type="button" class="calc-key" data-ukey="4">4</button>
+      <button type="button" class="calc-key" data-ukey="5">5</button>
+      <button type="button" class="calc-key" data-ukey="6">6</button>
+      <button type="button" class="calc-key" data-ukey="7">7</button>
+      <button type="button" class="calc-key" data-ukey="8">8</button>
+      <button type="button" class="calc-key" data-ukey="9">9</button>
+      <button type="button" class="calc-key" data-ukey="0">0</button>
+      <button type="button" class="calc-key" data-ukey="00">00</button>
+      <button type="button" class="calc-key" data-ukey=".">.</button>
+      <button type="button" class="calc-key fn" data-ukey="BACK">⌫</button>
+      <button type="button" class="calc-key fn" data-ukey="RESET" style="grid-column:span 2">Reset</button>
+    </div>
+  </div>
+  <div class="calc-footer">
+    <button type="button" class="calc-submit-btn" id="uniNumPadOkBtn">✅ OK</button>
+  </div>
+</div>
+
 <!-- POP-UP PILIH ITEM SATUAN -->
 <div id="satuanPickerModal" class="calc-full-screen hide" style="z-index:161">
   <div class="calc-header">
@@ -3863,7 +3897,7 @@ function renderSatuanDraft(){
           '<div class="small">'+catLbl+' · '+fmt(it.price)+'/'+unit+'</div>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
-          '<input type="number" min="1" step="1" class="satuan-qty-inp" value="'+(it.qty||"")+'" data-sidx="'+idx+'">'+
+          '<input type="number" min="1" step="1" readonly placeholder="0" class="satuan-qty-inp" value="'+(it.qty>0?it.qty:"")+'" data-sidx="'+idx+'">'+
           '<span class="small" style="font-weight:800">'+unit+'</span>'+
           '<button type="button" onclick="window._rmSatuanDraft('+idx+')" class="btn danger sm" style="margin:0;padding:5px 8px">✕</button>'+
         '</div>'+
@@ -3875,13 +3909,27 @@ function renderSatuanDraft(){
     '</div>';
   }).join("");
   listEl.querySelectorAll(".satuan-qty-inp").forEach(function(inp){
-    inp.oninput=function(){
+    inp.onclick=function(){
       var i=+this.getAttribute("data-sidx");
-      satuanDraft[i].qty=parseFloat(this.value)||0;
-      var sub=calcSatuanRowPrice(satuanDraft[i]);
-      var subEl=el("satSubRow_"+i);
-      if(subEl)subEl.textContent=fmt(sub);
-      recalcSatuanTotals();
+      var it=satuanDraft[i];
+      var unit=getSatuanUnit(it.cat);
+      openUniversalNumPad({
+        title:it.displayName,
+        sub:"Masukkan jumlah ("+unit+") · Harga "+fmt(it.price)+"/"+unit,
+        unit:unit,
+        initial:it.qty>0?String(it.qty):"",
+        allowDecimal:false,
+        onPreview:function(numVal){
+          var raw=(numVal||0)*(+it.price||0);
+          var step=Math.max(1,+data.rounding||1000);
+          var est=raw>0?(Math.ceil(raw/step)*step):0;
+          return "Estimasi Subtotal: "+fmtSp(est);
+        },
+        onConfirm:function(numVal){
+          satuanDraft[i].qty=numVal||0;
+          renderSatuanDraft();
+        }
+      });
     };
   });
   recalcSatuanTotals();
@@ -3943,11 +3991,10 @@ if(el("satuanPickerSearch"))el("satuanPickerSearch").oninput=renderSatuanPickerL
 if(el("satuanPickerNextBtn"))el("satuanPickerNextBtn").onclick=function(){
   Object.keys(satuanPickerSelected).forEach(function(k){
     var u=satuanPickerSelected[k];
-    var defQty=(u.cat==="perfumes")?10:(u.cat==="mixes"?100:1);
     if(!satuanDraft.some(function(d){return d.cat===u.cat&&d.name===u.name;})){
       satuanDraft.push({
         cat:u.cat,name:u.name,displayName:u.displayName,
-        price:u.price||0,qty:defQty,subtotal:0
+        price:u.price||0,qty:0,subtotal:0
       });
     }
   });
@@ -7601,7 +7648,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["satuanPickerModal","customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","capPickerModal","mixPickerModal","purchasePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["universalNumPadModal","satuanPickerModal","customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","capPickerModal","mixPickerModal","purchasePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
@@ -7661,6 +7708,102 @@ document.querySelectorAll("#settingSubTabs .report-tab").forEach(function(btn){
     });
   };
 });
+/* ================== KEYPAD KALKULATOR UNIVERSAL UNTUK SEMUA INPUT ANGKA ================== */
+var uniNumStr="",uniNumOpts=null;
+function refreshUniNumDisplay(){
+  var valEl=el("uniNumPadVal"),extEl=el("uniNumPadExtra");
+  var dispStr=uniNumStr||"0";
+  var unitTxt=(uniNumOpts&&uniNumOpts.unit)?(" "+uniNumOpts.unit):"";
+  if(valEl){
+    if(uniNumOpts&&uniNumOpts.isCurrency){
+      valEl.textContent=fmtSp(parseFloat(dispStr)||0);
+    }else{
+      valEl.textContent=dispStr+unitTxt;
+    }
+  }
+  if(extEl){
+    if(uniNumOpts&&typeof uniNumOpts.onPreview==="function"){
+      extEl.textContent=uniNumOpts.onPreview(parseFloat(dispStr)||0)||"";
+    }else{
+      extEl.textContent="";
+    }
+  }
+}
+function openUniversalNumPad(opts){
+  uniNumOpts=opts||{};
+  var initRaw=String(uniNumOpts.initial||"").trim();
+  uniNumStr=(initRaw&&initRaw!=="0")?initRaw:"";
+  if(el("uniNumPadTitle"))el("uniNumPadTitle").textContent=uniNumOpts.title||"Masukkan Angka";
+  if(el("uniNumPadSub"))el("uniNumPadSub").textContent=uniNumOpts.sub||"Ketuk angka lalu tekan OK";
+  refreshUniNumDisplay();
+  el("universalNumPadModal").classList.remove("hide");
+}
+if(el("uniNumPadCloseBtn"))el("uniNumPadCloseBtn").onclick=function(){
+  el("universalNumPadModal").classList.add("hide");
+  uniNumOpts=null;
+};
+document.querySelectorAll("#uniNumPadKeys .calc-key").forEach(function(btn){
+  btn.onclick=function(){
+    var k=this.getAttribute("data-ukey");
+    if(k==="RESET"){
+      uniNumStr="";
+    }else if(k==="BACK"){
+      uniNumStr=uniNumStr.slice(0,-1);
+    }else if(k==="."){
+      if(uniNumOpts&&uniNumOpts.allowDecimal===false)return;
+      if(uniNumStr.indexOf(".")<0)uniNumStr=(uniNumStr||"0")+".";
+    }else{
+      if(uniNumStr==="0"||uniNumStr===""){
+        uniNumStr=(k==="0"||k==="00")?"0":k;
+      }else if(uniNumStr.length<12){
+        uniNumStr+=k;
+      }
+    }
+    refreshUniNumDisplay();
+  };
+});
+if(el("uniNumPadOkBtn"))el("uniNumPadOkBtn").onclick=function(){
+  var numVal=parseFloat(uniNumStr)||0;
+  var cb=uniNumOpts?uniNumOpts.onConfirm:null;
+  el("universalNumPadModal").classList.add("hide");
+  uniNumOpts=null;
+  if(typeof cb==="function")cb(numVal);
+};
+
+document.addEventListener("focusin",function(e){
+  var inp=e.target;
+  if(!inp||inp.tagName!=="INPUT"||inp.type!=="number")return;
+  if(inp.classList.contains("satuan-qty-inp"))return;
+  if(inp.disabled)return;
+  inp.blur();
+  var labelTxt="Masukkan Angka";
+  var rowWrap=inp.closest(".dist-pick-row,.audit-item-row,tr,div");
+  if(inp.id==="capManualTopInput"){
+    labelTxt="Kapasitas Manual (ml)";
+  }else if(rowWrap){
+    var lblEl=rowWrap.querySelector(".di-name,.ai-name,td:first-child,label");
+    if(lblEl)labelTxt=lblEl.textContent.trim();
+  }
+  var unit="";
+  var nextSp=inp.nextElementSibling;
+  if(nextSp&&nextSp.tagName==="SPAN")unit=nextSp.textContent.trim();
+  var isCurr=(labelTxt.toLowerCase().indexOf("harga")>=0||labelTxt.toLowerCase().indexOf("nominal")>=0||labelTxt.toLowerCase().indexOf("pembulatan")>=0);
+  var allowDec=(inp.step&&inp.step.indexOf(".")>=0);
+  openUniversalNumPad({
+    title:labelTxt,
+    sub:"Nilai sebelumnya: "+(inp.value||"0")+(unit?" "+unit:""),
+    unit:unit,
+    isCurrency:isCurr,
+    initial:inp.value,
+    allowDecimal:allowDec,
+    onConfirm:function(numVal){
+      inp.value=(numVal>0||inp.value!=="")?String(numVal):"";
+      inp.dispatchEvent(new Event("input",{bubbles:true}));
+      inp.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+  });
+});
+
 pruneOldData();
 renderLoginOutlets();
 try{
