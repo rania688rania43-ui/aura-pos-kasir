@@ -195,8 +195,12 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                      getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
                       getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-                      getWindow().setStatusBarColor(android.graphics.Color.WHITE);
+                      getWindow().setStatusBarColor(android.graphics.Color.parseColor("#FFFFFF"));
+                  }
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      getWindow().setStatusBarContrastEnforced(false);
                   }
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                       getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
