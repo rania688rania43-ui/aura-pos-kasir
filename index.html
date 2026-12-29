@@ -341,7 +341,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   border-bottom:3px solid #5c6e58;
 }
 .kasir-form-box{
-  min-height:285px;
+  height:328px;
+  min-height:328px;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
@@ -829,7 +830,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <button type="button" class="btn secondary sm" id="clearSatuanFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
     </div>
     <button type="button" class="btn secondary" id="openSatuanPickerBtn" style="margin:0">+ Pilih Item Satuan</button>
-    <div id="satuanDraftList" style="margin-top:8px;max-height:190px;overflow-y:auto"><p class="note" style="text-align:center;margin:28px 0">Belum ada item satuan dipilih.</p></div>
+    <div id="satuanDraftList" style="margin-top:8px;max-height:175px;overflow-y:auto"><p class="note" style="text-align:center;margin:48px 0">Belum ada item satuan dipilih.</p></div>
   </div>
   <div class="line" style="margin-top:8px;border-top:1px dashed #d5ddd2;padding-top:8px"><span>Total Item Satuan</span><strong id="satuanSubtotal">Rp0</strong></div>
 </div>
@@ -1054,20 +1055,20 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div id="purchasePickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
 </div>
 
-<!-- DAFTAR SURAT TUGAS RACIK (ANTRIAN DIKERJAKAN) -->
+<!-- DAFTAR PESANAN (ANTRIAN DIKERJAKAN) -->
 <div class="card hide" id="racikQueueCard">
   <div class="row">
-    <div class="adminhead" style="margin:0">📋 Surat Tugas Racik (<span id="racikQueueCount">0</span>)</div>
+    <div class="adminhead" style="margin:0">📋 Pesanan (<span id="racikQueueCount">0</span>)</div>
     <span class="small">Ketuk untuk detail</span>
   </div>
   <div id="racikQueueList" style="margin-top:8px"></div>
 </div>
 
-<!-- POP-UP DETAIL SURAT TUGAS RACIK -->
+<!-- POP-UP DETAIL PESANAN -->
 <div id="racikDetailModal" class="calc-full-screen hide" style="z-index:158">
   <div class="calc-header" style="justify-content:space-between">
     <button type="button" id="racikDetailBackBtn" style="border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:10px;padding:7px 13px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">← Kembali</button>
-    <div style="font-size:16px;font-weight:800;color:var(--text)" id="racikDetailTitle">Surat Tugas Racik</div>
+    <div style="font-size:16px;font-weight:800;color:var(--text)" id="racikDetailTitle">Detail Pesanan</div>
     <div style="width:74px"></div>
   </div>
   <div class="calc-body" style="justify-content:flex-start">
@@ -4120,7 +4121,7 @@ function renderRacikQueue(){
     }).join(", ");
     return '<div class="item" data-rjob="'+job.id+'" style="cursor:pointer;border-left:4px solid var(--blue)">'+
       '<div class="row">'+
-        '<div><strong>📋 Surat Tugas #'+(idx+1)+' · '+job.items.length+' item</strong><div class="small" style="margin-top:2px">'+summary+'</div></div>'+
+        '<div><strong>📋 Pesanan #'+(idx+1)+' · '+job.items.length+' item</strong><div class="small" style="margin-top:2px">'+summary+'</div></div>'+
         '<div style="text-align:right"><strong style="color:var(--blue)">'+fmt(tot)+'</strong><div class="small">🕒 '+job.time+'</div></div>'+
       '</div>'+
     '</div>';
@@ -4128,7 +4129,7 @@ function renderRacikQueue(){
   listEl.querySelectorAll("[data-rjob]").forEach(function(row){
     row.onclick=function(){
       if(cart.length>0){
-        toast("⚠️ Selesaikan dulu Keranjang aktif (tekan Pesan di bawah) sebelum membuka Surat Tugas!","warn");
+        toast("⚠️ Selesaikan dulu Keranjang aktif (tekan Pesan di bawah) sebelum membuka Pesanan!","warn");
         return;
       }
       openRacikDetailModal(this.getAttribute("data-rjob"));
@@ -4146,13 +4147,13 @@ window._rmRacikItem=function(itemIdx){
     activeRacikJobId=null;
     el("racikDetailModal").classList.add("hide");
     renderRacikQueue();
-    toast("🗑️ Semua item dihapus, Surat Tugas dibatalkan.","warn");
+    toast("Semua item dihapus, Pesanan dibatalkan.","warn");
     return;
   }
   saveRacikQueue();
   renderRacikQueue();
   openRacikDetailModal(activeRacikJobId);
-  toast("🗑️ Item dihapus dari Surat Tugas.","warn");
+  toast("Item dihapus dari Pesanan.","warn");
 };
 function openRacikDetailModal(jobId){
   var job=(racikQueue||[]).find(function(j){return j.id===jobId;});
@@ -4160,19 +4161,21 @@ function openRacikDetailModal(jobId){
   activeRacikJobId=jobId;
   var idx=racikQueue.filter(function(j){return j.outlet===session.outlet;}).findIndex(function(j){return j.id===jobId;});
   var tot=job.items.reduce(function(a,b){return a+b.subtotal;},0);
-  if(el("racikDetailTitle"))el("racikDetailTitle").textContent="Surat Tugas #"+(idx+1);
+  if(el("racikDetailTitle"))el("racikDetailTitle").textContent="Pesanan #"+(idx+1);
   if(el("racikDetailTime"))el("racikDetailTime").textContent="Masuk jam "+job.time+" · "+job.items.length+" item";
   if(el("racikDetailTotal"))el("racikDetailTotal").textContent=fmtSp(tot);
   if(el("racikDetailItems")){
+    var trashSvg='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
     el("racikDetailItems").innerHTML=job.items.map(function(it,iIdx){
-      var delBtn='<button type="button" onclick="window._rmRacikItem('+iIdx+')" title="Hapus item" style="border:0;background:#fee2e2;color:#dc2626;border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex-shrink:0">🗑️</button>';
+      var delBtn='<button type="button" onclick="window._rmRacikItem('+iIdx+')" title="Hapus item" class="btn-cart-trash" style="margin-top:0">'+trashSvg+'</button>';
       if(it.isSatuan){
         var sNm=String(it.parfum||"").replace(/^\[Satuan\]\s*/,"").replace(/^\d+\s*-\s*/,"");
-        return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px;border-left:4px solid #d97706">'+
+        return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px;border-left:4px solid #5c6e58">'+
           '<div class="row" style="align-items:flex-start">'+
-            '<div style="font-size:13px;line-height:1.7;color:#1e293b;flex:1">'+
+            '<div style="font-size:13px;line-height:1.75;color:#1e293b;flex:1">'+
               '<div>Item Satuan : <strong>'+esc(sNm)+'</strong></div>'+
-              '<div>Jumlah : <strong>'+it.satuanQty+' '+esc(it.satuanUnit||'pcs')+'</strong> · <strong>'+fmt(it.subtotal)+'</strong></div>'+
+              '<div>Jumlah : <strong>'+it.satuanQty+' '+esc(it.satuanUnit||'pcs')+'</strong></div>'+
+              '<div>Subtotal : <strong>'+fmt(it.subtotal)+'</strong></div>'+
             '</div>'+delBtn+
           '</div>'+
         '</div>';
@@ -4182,10 +4185,13 @@ function openRacikDetailModal(jobId){
       var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
       return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px">'+
         '<div class="row" style="align-items:flex-start">'+
-          '<div style="font-size:13px;line-height:1.7;color:#1e293b;flex:1">'+
+          '<div style="font-size:13px;line-height:1.75;color:#1e293b;flex:1">'+
             '<div>Nama Parfum : <strong>'+esc(pNm)+' ('+it.pct+'%)</strong></div>'+
-            '<div>Kapasitas : <strong>'+it.vol+' ml</strong> (Bibit '+it.oil.toFixed(1)+' ml + '+esc(mNm)+' '+it.sol.toFixed(1)+' ml)</div>'+
-            '<div>Botol : <strong>'+esc(bNm)+'</strong> · <strong>'+fmt(it.subtotal)+'</strong></div>'+
+            '<div>Kapasitas : <strong>'+it.vol+' ml</strong></div>'+
+            '<div>Bibit : <strong>'+it.oil.toFixed(1)+' ml</strong></div>'+
+            '<div>'+esc(mNm)+' : <strong>'+it.sol.toFixed(1)+' ml</strong></div>'+
+            '<div>Botol : <strong>'+esc(bNm)+'</strong></div>'+
+            '<div>Subtotal : <strong>'+fmt(it.subtotal)+'</strong></div>'+
           '</div>'+delBtn+
         '</div>'+
       '</div>';
@@ -4210,7 +4216,7 @@ if(el("racikBtn"))el("racikBtn").onclick=function(){
   cart=[];
   renderCart();
   renderRacikQueue();
-  toast("📋 Pesanan masuk Surat Tugas!","ok");
+  toast("📋 Masuk ke daftar Pesanan!","ok");
 };
 var editingJobLabel="";
 if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){
@@ -4228,7 +4234,7 @@ if(el("racikDetailEditBtn"))el("racikDetailEditBtn").onclick=function(){
   var job=racikQueue[idx];
   var outletJobs=(racikQueue||[]).filter(function(j){return j.outlet===session.outlet;});
   var num=outletJobs.findIndex(function(j){return j.id===job.id;})+1;
-  editingJobLabel="Surat Tugas #"+num;
+  editingJobLabel="Pesanan #"+num;
   cart=clone(job.items);
   racikQueue.splice(idx,1);
   saveRacikQueue();
