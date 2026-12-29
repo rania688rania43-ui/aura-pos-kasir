@@ -340,6 +340,39 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   color:#3b4938;font-weight:800;
   border-bottom:3px solid #5c6e58;
 }
+.kasir-form-box{
+  min-height:310px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.kasir-action-pair{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:10px 0;
+}
+.btn-pair-cart{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:14px 10px;font-size:15px;font-weight:800;border-radius:12px;
+  background:#5c6e58;color:#fff;border:0;cursor:pointer;
+  box-shadow:0 3px 10px rgba(92,110,88,.25);
+}
+.btn-pair-cart:active{background:#4a5a46;transform:scale(.98)}
+.btn-pair-pesan{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:14px 10px;font-size:15px;font-weight:800;border-radius:12px;
+  background:#7c5c43;color:#fff;border:0;cursor:pointer;
+  box-shadow:0 3px 10px rgba(124,92,67,.25);
+}
+.btn-pair-pesan:active{background:#634833;transform:scale(.98)}
+.ks-cart-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  color:#fff;border-radius:999px;padding:2px 9px;margin-left:6px;
+  font-size:11px;font-weight:800;cursor:pointer;
+}
+.ks-cart-pill:active{background:rgba(255,255,255,.3)}
 .satuan-row-card{
   background:#f8fafc;border:1.5px solid #d5ddd2;border-radius:12px;
   padding:10px 12px;margin-top:8px;
@@ -739,7 +772,10 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div class="ks-cart">
       <div class="ks-label">TOTAL KERANJANG</div>
       <div class="ks-val" id="ksCartVal">Rp0</div>
-      <div class="ks-item" id="ksCartCount">0 item</div>
+      <div class="ks-item" style="display:flex;align-items:center;justify-content:flex-end">
+        <span id="ksCartCount">0 item</span>
+        <button type="button" class="ks-cart-pill" id="openCartModalBtn">🛒 Keranjang</button>
+      </div>
     </div>
   </div>
   <div class="kasir-underline-tabs">
@@ -748,21 +784,84 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   </div>
 </div>
 
-<!-- FORM MODE SATUAN (TERSEMBUNYI SAAT MODE RACIK) -->
-<div class="card hide" id="kasirSatuanCard">
-  <div class="row" style="margin-bottom:8px">
-    <label style="margin:0">Daftar Item Satuan</label>
-    <button type="button" class="btn secondary sm" id="clearSatuanFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
+<!-- FORM MODE SATUAN (TINGGI SERAGAM DENGAN RACIKAN) -->
+<div class="card kasir-form-box hide" id="kasirSatuanCard">
+  <div>
+    <div class="row" style="margin-bottom:8px">
+      <label style="margin:0">Daftar Item Satuan</label>
+      <button type="button" class="btn secondary sm" id="clearSatuanFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
+    </div>
+    <button type="button" class="btn secondary" id="openSatuanPickerBtn" style="margin:0">+ Pilih Item Satuan</button>
+    <div id="satuanDraftList" style="margin-top:8px;max-height:190px;overflow-y:auto"><p class="note" style="text-align:center;margin:28px 0">Belum ada item satuan dipilih.</p></div>
   </div>
-  <button type="button" class="btn secondary" id="openSatuanPickerBtn" style="margin:0">+ Pilih Item Satuan</button>
-  <div id="satuanDraftList" style="margin-top:8px"><p class="note" style="text-align:center">Belum ada item satuan dipilih.</p></div>
-  <div class="line" style="margin-top:8px"><span>Total Item Satuan</span><strong id="satuanSubtotal">Rp0</strong></div>
-  <button type="button" class="btn-add-cart-lg" id="addSatuanToCartBtn">
-    <span>🛒 + Tambah ke Keranjang</span>
-  </button>
+  <div class="line" style="margin-top:8px;border-top:1px dashed #d5ddd2;padding-top:8px"><span>Total Item Satuan</span><strong id="satuanSubtotal">Rp0</strong></div>
 </div>
 
-<!-- POP-UP PILIH ITEM SATUAN (CENTANG MULTI-ITEM + PENCARIAN SEPERTI DISTRIBUSI) -->
+<!-- FORM MODE RACIK (TINGGI SERAGAM DENGAN SATUAN) -->
+<div class="card kasir-form-box" id="kasirRacikCard">
+  <div>
+    <div class="row" style="margin-bottom:4px">
+      <label style="margin:0">Pilih Parfum</label>
+      <button type="button" class="btn secondary sm" id="clearKasirFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
+    </div>
+    <div class="cap-input-display empty" id="perfumePickDisplay">
+      <span id="perfumePickText">-- Pilih Parfum --</span>
+      <span style="font-size:11px;color:var(--blue)">▼</span>
+    </div>
+    <input type="hidden" id="perfumeSelect" value="-1">
+    <div class="grid">
+      <div>
+        <label>Kapasitas (ml)</label>
+        <div class="cap-wrap" id="capWrap">
+          <div class="cap-input-display empty" id="capDisplay">
+            <span id="capDisplayText">Masukan ml</span>
+            <span style="font-size:11px;color:var(--blue)">▼</span>
+          </div>
+          <input type="hidden" id="capacityInput" value="">
+          <div class="cap-menu hide" id="capMenu"></div>
+        </div>
+      </div>
+      <div><label>Campuran</label><select id="mixSelect"></select></div>
+    </div>
+    <label>Botol / Kemasan</label><select id="purchaseSelect"></select>
+
+    <label>Kualitas Racikan</label>
+    <div class="cap-input-display empty" id="qualityPickDisplay">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="qualityPickText">Pilih kualitas</span>
+        <span id="status" class="status good hide" style="margin:0;font-size:11px">RECOMMENDED</span>
+      </div>
+      <span style="font-size:11px;color:var(--blue)">▼</span>
+    </div>
+  </div>
+  <div class="line" style="margin-top:8px;border-top:1px dashed #d5ddd2;padding-top:8px"><span id="itemFormula">Komposisi</span><strong id="itemSubtotal">Rp0</strong></div>
+</div>
+
+<!-- TOMBOL BERGANDENGAN DIAM DI BAWAH FORM (+ KERANJANG & PESAN) -->
+<div class="kasir-action-pair">
+  <button type="button" class="btn-pair-cart" id="addToCartBtn">🛒 + Keranjang</button>
+  <button type="button" class="btn-pair-pesan" id="racikBtn">📋 Pesan</button>
+</div>
+
+<!-- POP-UP ISI KERANJANG (DIBUKA DARI TOMBOL KERANJANG DI BANNER ATAS) -->
+<div id="cartModal" class="modal-bg hide" style="z-index:163">
+  <div class="modal-box" style="max-width:420px">
+    <div class="row" style="margin-bottom:8px">
+      <div class="adminhead" style="margin:0;display:inline-flex;align-items:center;gap:8px">
+        <span>🛒 Isi Keranjang (<span id="cartCount">0</span>)</span>
+      </div>
+      <button type="button" id="clearCartBtn" class="btn danger sm">Kosongkan</button>
+    </div>
+    <div id="cartList" style="margin:8px 0;max-height:52vh;overflow-y:auto"><p class="note">Keranjang masih kosong.</p></div>
+    <div class="line total"><span>TOTAL KERANJANG</span><strong id="cartTotal">Rp0</strong></div>
+    <div class="grid" style="margin-top:10px">
+      <button type="button" class="btn secondary" id="closeCartModalBtn" style="margin:0">Tutup</button>
+      <button type="button" class="btn" id="cartModalPesanBtn" style="margin:0">📋 Pesan Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- POP-UP PILIH ITEM SATUAN -->
 <div id="satuanPickerModal" class="calc-full-screen hide" style="z-index:161">
   <div class="calc-header">
     <button type="button" class="calc-back-btn" id="satuanPickerCloseBtn">←</button>
@@ -776,43 +875,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <button type="button" class="calc-submit-btn" id="satuanPickerNextBtn">Masukkan ke Daftar (0 item) →</button>
   </div>
 </div>
-<!-- FORM MODE RACIK (BAWAAN) -->
-<div class="card" id="kasirRacikCard">
-<div class="row" style="margin-bottom:4px">
-  <label style="margin:0">Pilih Parfum</label>
-  <button type="button" class="btn secondary sm" id="clearKasirFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
-</div>
-<div class="cap-input-display empty" id="perfumePickDisplay">
-  <span id="perfumePickText">-- Pilih Parfum --</span>
-  <span style="font-size:11px;color:var(--blue)">▼</span>
-</div>
-<input type="hidden" id="perfumeSelect" value="-1">
-<div class="grid">
-  <div>
-    <label>Kapasitas (ml)</label>
-    <div class="cap-wrap" id="capWrap">
-      <div class="cap-input-display empty" id="capDisplay">
-        <span id="capDisplayText">Masukan ml</span>
-        <span style="font-size:11px;color:var(--blue)">▼</span>
-      </div>
-      <input type="hidden" id="capacityInput" value="">
-      <div class="cap-menu hide" id="capMenu"></div>
-    </div>
-  </div>
-  <div><label>Campuran</label><select id="mixSelect"></select></div>
-</div>
-<label>Botol / Kemasan</label><select id="purchaseSelect"></select>
 
-<label>Kualitas Racikan</label>
-<div class="cap-input-display empty" id="qualityPickDisplay">
-  <div style="display:flex;align-items:center;gap:8px">
-    <span id="qualityPickText">Pilih kualitas</span>
-    <span id="status" class="status good hide" style="margin:0;font-size:11px">RECOMMENDED</span>
-  </div>
-  <span style="font-size:11px;color:var(--blue)">▼</span>
-</div>
-
-<!-- POP-UP KUALITAS RACIKAN (HARGA REAL-TIME + 4 PINTASAN BERSIH + GESER) -->
+<!-- POP-UP KUALITAS RACIKAN -->
 <div id="pctModal" class="modal-bg hide" style="z-index:166">
   <div class="modal-box" style="max-width:360px">
     <div class="adminhead" style="text-align:center;font-size:16px">Kualitas Racikan</div>
@@ -848,13 +912,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     </div>
   </div>
 </div>
-<div class="line"><span id="itemFormula">Komposisi</span><strong id="itemSubtotal">Rp0</strong></div>
-<button type="button" class="btn-add-cart-lg" id="addToCartBtn">
-  <span>🛒 + Tambah ke Keranjang</span>
-</button>
-</div>
 
-<!-- POP-UP PILIH PARFUM (PENCARIAN KAKU DI ATAS + URUT ABJAD TANPA KODE) -->
+<!-- POP-UP PILIH PARFUM -->
 <div id="perfumePickerModal" class="calc-full-screen hide" style="z-index:160">
   <div class="calc-header">
     <button type="button" class="calc-back-btn" id="perfumePickerCloseBtn">←</button>
@@ -864,20 +923,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <input id="perfumePickerSearch" placeholder="🔍 Ketik nama parfum (misal: Baccarot, Bvlgari)...">
   </div>
   <div id="perfumePickerList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
-</div>
-
-<!-- KARTU KERANJANG (TOMBOL RACIK) -->
-<div class="card">
-<div class="row">
-  <div class="adminhead" style="margin:0;display:inline-flex;align-items:center;gap:8px">
-    <span class="cart-icon-wrap" style="font-size:20px">🛒<span class="cart-notif-badge hide" id="cartCount" style="background:#dc2626">0</span></span>
-    <span>Keranjang</span>
-  </div>
-  <button type="button" id="clearCartBtn" class="btn danger sm">Kosongkan</button>
-</div>
-<div id="cartList" style="margin:8px 0"><p class="note">Keranjang masih kosong.</p></div>
-<div class="line total"><span>TOTAL TAGIHAN</span><strong id="cartTotal">Rp0</strong></div>
-<button type="button" class="btn" id="racikBtn" style="padding:14px;font-size:16px">🧪 Racik</button>
 </div>
 
 <!-- DAFTAR SURAT TUGAS RACIK (ANTRIAN DIKERJAKAN) -->
@@ -3719,9 +3764,9 @@ if(el("clearSatuanFormBtn"))el("clearSatuanFormBtn").onclick=function(){
   renderSatuanDraft();
   toast("Daftar satuan dikosongkan.","ok");
 };
-if(el("addSatuanToCartBtn"))el("addSatuanToCartBtn").onclick=function(){
+function pushSatuanDraftToCart(){
   var valid=satuanDraft.filter(function(it){return (+it.qty||0)>0;});
-  if(!valid.length){toast("Pilih minimal 1 item satuan & isi jumlahnya.","err");return;}
+  if(!valid.length)return 0;
   valid.forEach(function(it){
     var sub=calcSatuanRowPrice(it);
     var unit=getSatuanUnit(it.cat);
@@ -3744,8 +3789,18 @@ if(el("addSatuanToCartBtn"))el("addSatuanToCartBtn").onclick=function(){
   });
   satuanDraft=[];
   renderSatuanDraft();
+  return valid.length;
+}
+if(el("openCartModalBtn"))el("openCartModalBtn").onclick=function(){
   renderCart();
-  toast("✅ "+valid.length+" item satuan masuk keranjang!","ok");
+  el("cartModal").classList.remove("hide");
+};
+if(el("closeCartModalBtn"))el("closeCartModalBtn").onclick=function(){
+  el("cartModal").classList.add("hide");
+};
+if(el("cartModalPesanBtn"))el("cartModalPesanBtn").onclick=function(){
+  el("cartModal").classList.add("hide");
+  if(el("racikBtn"))el("racikBtn").click();
 };
 
 function updateKasirSticky(){
@@ -3845,26 +3900,23 @@ function openRacikDetailModal(jobId){
   el("racikDetailModal").classList.remove("hide");
 }
 if(el("racikBtn"))el("racikBtn").onclick=function(){
-  var directItem=calcCurrentItem();
-  if(!cart.length){
-    if(!directItem){toast("Lengkapi pilihan parfum atau isi keranjang dulu!","err");return;}
-    racikQueue.push({id:"RCK-"+Date.now().toString().slice(-6),outlet:session.outlet,time:nowTime(),items:[directItem]});
-    saveRacikQueue();
-    resetKasirFormInputs();
-    renderRacikQueue();
-    toast("🧪 Masuk Surat Tugas Racik!","ok");
-    return;
-  }
-  if(directItem){
-    cart.push(directItem);
-    resetKasirFormInputs();
+  if(kasirMode==="satuan"){
+    var addedSat=pushSatuanDraftToCart();
+    if(!cart.length&&!addedSat){toast("Pilih item satuan atau isi keranjang dulu!","err");return;}
+  }else{
+    var directItem=calcCurrentItem();
+    if(directItem){
+      cart.push(directItem);
+      resetKasirFormInputs();
+    }
+    if(!cart.length){toast("Lengkapi pilihan parfum atau isi keranjang dulu!","err");return;}
   }
   racikQueue.push({id:"RCK-"+Date.now().toString().slice(-6),outlet:session.outlet,time:nowTime(),items:clone(cart)});
   saveRacikQueue();
   cart=[];
   renderCart();
   renderRacikQueue();
-  toast("🧪 Masuk Surat Tugas Racik!","ok");
+  toast("📋 Pesanan masuk Surat Tugas!","ok");
 };
 if(el("racikDetailBackBtn"))el("racikDetailBackBtn").onclick=function(){el("racikDetailModal").classList.add("hide");};
 if(el("racikDetailEditBtn"))el("racikDetailEditBtn").onclick=function(){
@@ -4053,6 +4105,13 @@ if(el("custPageSearch"))el("custPageSearch").oninput=renderCustomerPage;
 /* ================== POP-UP BAYAR & KALKULATOR UTUH ================== */
 var selectedPayMethod="Tunai",calcInputStr="0";
 el("addToCartBtn").onclick=function(){
+  if(kasirMode==="satuan"){
+    var cnt=pushSatuanDraftToCart();
+    if(!cnt){toast("Pilih minimal 1 item satuan & isi jumlahnya.","err");return;}
+    renderCart();
+    toast("✅ "+cnt+" item satuan masuk keranjang ("+cart.length+" item)","ok");
+    return;
+  }
   var it=calcCurrentItem();
   if(!it){toast("Lengkapi pilihan parfum, kapasitas, campuran, botol & kualitas.","err");return;}
   cart.push(it);
@@ -7283,7 +7342,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["cartModal","satuanPickerModal","customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
