@@ -819,6 +819,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="kasir-underline-tabs">
     <button type="button" class="kasir-utab active" id="modeRacikBtn">Racikan</button>
     <button type="button" class="kasir-utab" id="modeSatuanBtn">Satuan</button>
+    <button type="button" class="kasir-utab" id="modeMixBtn">Mix</button>
   </div>
 </div>
 
@@ -1007,10 +1008,34 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <button type="button" id="pctPlusBtn" style="width:38px;height:38px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#0d6efd;font-size:18px;font-weight:bold;cursor:pointer;flex-shrink:0">▶</button>
     </div>
 
+    <!-- PENGATUR TAKARAN TIAP PARFUM (KHUSUS MODE MIX) -->
+    <div id="mixSplitBox" class="hide" style="border-top:1px dashed #cbd5e1;padding-top:10px;margin-top:8px">
+      <div class="row" style="margin-bottom:6px">
+        <label style="margin:0">Takaran Masing-Masing Parfum</label>
+        <span class="badge info" id="mixSplitRemBadge">Sisa: 0 ml</span>
+      </div>
+      <div id="mixSplitList" style="max-height:175px;overflow-y:auto"></div>
+    </div>
+
     <div class="grid" style="margin-top:14px">
       <button type="button" class="btn secondary" id="pctCancelBtn" style="margin:0">Batal</button>
       <button type="button" class="btn" id="pctApplyBtn" style="margin:0">Terapkan</button>
     </div>
+  </div>
+</div>
+
+<!-- POP-UP MULTI-CENTANG PARFUM UNTUK MIX (TANPA INPUT ML DULU) -->
+<div id="mixParfumMultiModal" class="calc-full-screen hide" style="z-index:161">
+  <div class="calc-header">
+    <button type="button" class="calc-back-btn" id="mixParfumMultiCloseBtn">←</button>
+    <div class="calc-title">Pilih Parfum Mix</div>
+  </div>
+  <div style="padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0">
+    <input id="mixParfumMultiSearch" placeholder="🔍 Cari & centang beberapa parfum...">
+  </div>
+  <div id="mixParfumMultiList" style="flex:1;overflow-y:auto;padding:8px 14px"></div>
+  <div class="calc-footer">
+    <button type="button" class="calc-submit-btn" id="mixParfumMultiOkBtn">Pilih (0 Parfum) →</button>
   </div>
 </div>
 
@@ -3502,7 +3527,72 @@ function renderPerfumeOptions(filter){
     };
   });
 }
+var mixPerfumeIdxs=[],mixPerfumeOils=[],mixMultiDraftSet={};
+function updateMixPerfumeDisplay(){
+  var disp=el("perfumePickDisplay"),txt=el("perfumePickText");
+  if(mixPerfumeIdxs.length>0){
+    var names=mixPerfumeIdxs.map(function(i){
+      var p=data.perfumes[i];
+      return p?(p.displayName||String(p.name||"").replace(/^\d+\s*-\s*/,"")):"";
+    }).filter(Boolean);
+    if(txt)txt.textContent=names.join(" + ");
+    if(disp)disp.classList.remove("empty");
+  }else{
+    if(txt)txt.textContent="-- Pilih Parfum Mix --";
+    if(disp)disp.classList.add("empty");
+  }
+  calcCurrentItem();
+}
+function renderMixParfumMultiList(filter){
+  var listEl=el("mixParfumMultiList");if(!listEl)return;
+  var q=(filter||"").trim(),outNow=session?session.outlet:"";
+  var items=data.perfumes.map(function(x,i){
+    if(outNow&&isItemDisabledInOutlet(outNow,"perfumes",x.name))return {x:x,i:i,cleanName:"",score:0};
+    var cleanName=(x.displayName||String(x.name||"").replace(/^\d+\s*-\s*/,"")).trim();
+    var sc=q?Math.max(fuzzyScoreParfum(cleanName,q),fuzzyScoreParfum(x.code||"",q)):100;
+    return {x:x,i:i,cleanName:cleanName,score:sc};
+  }).filter(function(o){return o.score>0;});
+  items.sort(function(a,b){
+    if(q&&b.score!==a.score)return b.score-a.score;
+    return a.cleanName.localeCompare(b.cleanName,"id",{sensitivity:"base"});
+  });
+  var selCnt=Object.keys(mixMultiDraftSet).length;
+  var okBtn=el("mixParfumMultiOkBtn");
+  if(okBtn){okBtn.textContent="Pilih ("+selCnt+" Parfum) →";okBtn.disabled=(selCnt<2);}
+  listEl.innerHTML=items.map(function(o){
+    var isSel=!!mixMultiDraftSet[o.i];
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" data-mpidx="'+o.i+'">'+
+      '<div style="flex:1;min-width:0;font-weight:700;font-size:14.5px;color:#3b312a">'+esc(o.cleanName)+'</div>'+
+      '<div class="dist-pick-chk">'+(isSel?'✓':'')+'</div>'+
+    '</div>';
+  }).join("")||'<p class="note" style="text-align:center;margin-top:20px">Parfum tidak ditemukan.</p>';
+  listEl.querySelectorAll(".dist-pick-row").forEach(function(row){
+    row.onclick=function(){
+      var idx=+this.getAttribute("data-mpidx");
+      if(mixMultiDraftSet[idx])delete mixMultiDraftSet[idx];
+      else mixMultiDraftSet[idx]=true;
+      renderMixParfumMultiList(el("mixParfumMultiSearch")?el("mixParfumMultiSearch").value:"");
+    };
+  });
+}
+if(el("mixParfumMultiCloseBtn"))el("mixParfumMultiCloseBtn").onclick=function(){el("mixParfumMultiModal").classList.add("hide");};
+if(el("mixParfumMultiSearch"))el("mixParfumMultiSearch").oninput=function(){renderMixParfumMultiList(this.value);};
+if(el("mixParfumMultiOkBtn"))el("mixParfumMultiOkBtn").onclick=function(){
+  mixPerfumeIdxs=Object.keys(mixMultiDraftSet).map(function(k){return +k;}).sort(function(a,b){return a-b;});
+  mixPerfumeOils=[];
+  el("mixParfumMultiModal").classList.add("hide");
+  updateMixPerfumeDisplay();
+};
 if(el("perfumePickDisplay"))el("perfumePickDisplay").onclick=function(){
+  if(kasirMode==="mix"){
+    mixMultiDraftSet={};
+    mixPerfumeIdxs.forEach(function(i){mixMultiDraftSet[i]=true;});
+    if(el("mixParfumMultiSearch"))el("mixParfumMultiSearch").value="";
+    renderMixParfumMultiList("");
+    el("mixParfumMultiModal").classList.remove("hide");
+    setTimeout(function(){if(el("mixParfumMultiSearch"))el("mixParfumMultiSearch").focus();},80);
+    return;
+  }
   if(el("perfumePickerSearch"))el("perfumePickerSearch").value="";
   renderPerfumeOptions("");
   el("perfumePickerModal").classList.remove("hide");
@@ -3666,19 +3756,98 @@ if(el("capManualTopOkBtn"))el("capManualTopOkBtn").onclick=function(){
   el("capPickerModal").classList.add("hide");
 };
 /* ================== POP-UP KUALITAS RACIKAN (HARGA REAL-TIME + 4 PINTASAN + GESER) ================== */
-var knob=el("scKnob"),wrap=el("scWrap"),fill=el("scFill"),dragging=false,draftPct=50;
+var knob=el("scKnob"),wrap=el("scWrap"),fill=el("scFill"),dragging=false,draftPct=50,draftMixOils=[];
 function formatPctDisplay(v){
   return Number.isInteger(v)?(v+"%"):(String(v).replace(".",",")+"%");
 }
-function previewItemPrice(pctVal){
-  var idx=+el("perfumeSelect").value,mixIdx=+el("mixSelect").value,botIdx=+el("purchaseSelect").value;
+function autoSplitMixOils(totalOil,count,existing){
+  var tot=+(totalOil||0).toFixed(1);
+  if(count<=0)return [];
+  if(Array.isArray(existing)&&existing.length===count){
+    var sumEx=existing.reduce(function(a,b){return a+(+b||0);},0);
+    if(Math.abs(sumEx-tot)<0.05)return existing.map(function(v){return +(+v).toFixed(1);});
+  }
+  var base=Math.floor((tot/count)*10)/10;
+  var arr=[],used=0;
+  for(var i=0;i<count;i++){
+    if(i===count-1)arr.push(+(tot-used).toFixed(1));
+    else{arr.push(base);used=+(used+base).toFixed(1);}
+  }
+  return arr;
+}
+function renderMixSplitControls(){
+  var box=el("mixSplitBox"),listEl=el("mixSplitList"),remBdg=el("mixSplitRemBadge");
+  if(!box||!listEl)return;
+  var isMix=(kasirMode==="mix"&&mixPerfumeIdxs.length>=2);
+  box.classList.toggle("hide",!isMix);
+  if(!isMix)return;
   var vol=parseFloat(el("capacityInput").value)||0;
-  if(idx<0||mixIdx<0||botIdx<0||vol<=0||!data.perfumes[idx]||!data.mixes[mixIdx]||!data.purchases[botIdx])return 0;
-  var p=data.perfumes[idx],m=data.mixes[mixIdx],b=data.purchases[botIdx];
+  if(vol<=0){
+    if(remBdg)remBdg.textContent="Pilih kapasitas dulu";
+    listEl.innerHTML='<p class="note">Pilih kapasitas (ml) dulu untuk mengatur takaran.</p>';
+    return;
+  }
+  var maxOil=+(vol*(draftPct/100)).toFixed(1);
+  draftMixOils=autoSplitMixOils(maxOil,mixPerfumeIdxs.length,draftMixOils);
+  var usedOil=+(draftMixOils.reduce(function(a,b){return a+b;},0)).toFixed(1);
+  var remOil=+(maxOil-usedOil).toFixed(1);
+  var isFull=(remOil<=0.05);
+  if(remBdg){
+    remBdg.textContent=isFull?("Penuh ("+maxOil+" ml)"):("Sisa: "+remOil+" / "+maxOil+" ml");
+    remBdg.className="badge "+(isFull?"ok":"wait");
+  }
+  listEl.innerHTML=mixPerfumeIdxs.map(function(pIdx,i){
+    var p=data.perfumes[pIdx];
+    var nm=p?(p.displayName||String(p.name||"").replace(/^\d+\s*-\s*/,"")):"-";
+    var val=draftMixOils[i]||0;
+    return '<div class="row" style="padding:6px 4px;border-bottom:1px solid #f1f5f9">'+
+      '<strong style="font-size:12.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(nm)+'</strong>'+
+      '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">'+
+        '<button type="button" onclick="window._adjMixOil('+i+',-1)" style="width:28px;height:28px;border-radius:7px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:900;cursor:pointer"'+(val<=0?' disabled':'')+'>−</button>'+
+        '<span style="min-width:46px;text-align:center;font-weight:800;font-size:12.5px;color:#3b4938">'+val.toFixed(1)+' ml</span>'+
+        '<button type="button" onclick="window._adjMixOil('+i+',1)" style="width:28px;height:28px;border-radius:7px;border:1px solid #5c6e58;background:'+(isFull?'#e2e8f0':'#eef3ec')+';color:'+(isFull?'#94a3b8':'#3b4938')+';font-weight:900;cursor:pointer"'+(isFull?' disabled':'')+'>+</button>'+
+      '</div>'+
+    '</div>';
+  }).join("");
+}
+window._adjMixOil=function(i,delta){
+  var vol=parseFloat(el("capacityInput").value)||0;
+  var maxOil=+(vol*(draftPct/100)).toFixed(1);
+  var usedOil=+(draftMixOils.reduce(function(a,b){return a+b;},0)).toFixed(1);
+  var remOil=+(maxOil-usedOil).toFixed(1);
+  if(delta>0){
+    if(remOil<=0.05)return;
+    var add=Math.min(1,remOil);
+    draftMixOils[i]=+((draftMixOils[i]||0)+add).toFixed(1);
+  }else{
+    var cur=draftMixOils[i]||0;
+    if(cur<=0)return;
+    var sub=Math.min(1,cur);
+    draftMixOils[i]=+(cur-sub).toFixed(1);
+  }
+  refreshModalPctUI();
+};
+function previewItemPrice(pctVal){
+  var mixIdx=+el("mixSelect").value,botIdx=+el("purchaseSelect").value;
+  var vol=parseFloat(el("capacityInput").value)||0;
+  if(mixIdx<0||botIdx<0||vol<=0||!data.mixes[mixIdx]||!data.purchases[botIdx])return 0;
+  var m=data.mixes[mixIdx],b=data.purchases[botIdx];
   var oil=vol*(pctVal/100),sol=vol-oil;
-  var raw=(oil*p.price)+(sol*m.price)+b.price;
   var step=Math.max(1,+data.rounding||1000);
-  return Math.ceil(raw/step)*step;
+  if(kasirMode==="mix"){
+    if(mixPerfumeIdxs.length<2)return 0;
+    var oils=autoSplitMixOils(oil,mixPerfumeIdxs.length,draftMixOils);
+    var oilCost=0;
+    mixPerfumeIdxs.forEach(function(pIdx,i){
+      var p=data.perfumes[pIdx];
+      if(p)oilCost+=(oils[i]||0)*(p.price||0);
+    });
+    return Math.ceil((oilCost+(sol*m.price)+b.price)/step)*step;
+  }
+  var idx=+el("perfumeSelect").value;
+  if(idx<0||!data.perfumes[idx])return 0;
+  var p=data.perfumes[idx];
+  return Math.ceil(((oil*p.price)+(sol*m.price)+b.price)/step)*step;
 }
 function refreshModalPctUI(){
   var lim=getAutoCfg().minRecPct||30;
@@ -3686,6 +3855,7 @@ function refreshModalPctUI(){
   var col=draftPct<=lim?"#dc2626":"#16a34a";
   if(knob){knob.style.left=pos+"%";knob.style.borderColor=col;}
   if(fill){fill.style.width=pos+"%";fill.style.background=col;}
+  renderMixSplitControls();
   var pr=previewItemPrice(draftPct);
   if(el("modalPctPrice"))el("modalPctPrice").textContent=pr>0?fmtSp(pr):"Rp 0";
   if(el("modalPctBig")){
@@ -3728,11 +3898,24 @@ function moveKnob(clientX){
 }
 if(el("qualityPickDisplay"))el("qualityPickDisplay").onclick=function(){
   draftPct=(currentPct!==null&&currentPct!==undefined)?currentPct:50;
+  draftMixOils=mixPerfumeOils.slice();
   el("pctModal").classList.remove("hide");
   refreshModalPctUI();
 };
 if(el("pctCancelBtn"))el("pctCancelBtn").onclick=function(){el("pctModal").classList.add("hide");};
 if(el("pctApplyBtn"))el("pctApplyBtn").onclick=function(){
+  if(kasirMode==="mix"&&mixPerfumeIdxs.length>=2){
+    var vol=parseFloat(el("capacityInput").value)||0;
+    if(vol>0){
+      var maxOil=+(vol*(draftPct/100)).toFixed(1);
+      var usedOil=+(draftMixOils.reduce(function(a,b){return a+b;},0)).toFixed(1);
+      if(Math.abs(maxOil-usedOil)>0.15){
+        toast("⚠️ Total takaran parfum harus pas "+maxOil+" ml (sisa "+(maxOil-usedOil).toFixed(1)+" ml).","err");
+        return;
+      }
+      mixPerfumeOils=draftMixOils.slice();
+    }
+  }
   currentPct=draftPct;
   el("pctModal").classList.add("hide");
   refreshKnob();calcCurrentItem();
@@ -3760,11 +3943,13 @@ if(wrap)wrap.addEventListener("click",function(e){moveKnob(e.clientX);});
 
 /* ================== CALC ITEM ================== */
 function resetKasirFormInputs(){
+  mixPerfumeIdxs=[];mixPerfumeOils=[];
   setSelectedPerfume(-1);
   setSelectedMix(-1);
   setSelectedPurchase(-1);
   setCapacityValue("");
   currentPct=null;
+  if(kasirMode==="mix")updateMixPerfumeDisplay();
   refreshKnob();calcCurrentItem();
 }
 if(el("clearKasirFormBtn"))el("clearKasirFormBtn").onclick=function(){
@@ -3772,7 +3957,7 @@ if(el("clearKasirFormBtn"))el("clearKasirFormBtn").onclick=function(){
   toast("Pilihan form dikosongkan.","ok");
 };
 function refreshKasirFieldColors(){
-  var pOk=(+el("perfumeSelect").value)>=0;
+  var pOk=(kasirMode==="mix")?(mixPerfumeIdxs.length>=2):((+el("perfumeSelect").value)>=0);
   var cOk=(parseFloat(el("capacityInput").value)||0)>0;
   var mOk=(+el("mixSelect").value)>=0;
   var bOk=(+el("purchaseSelect").value)>=0;
@@ -3785,10 +3970,44 @@ function refreshKasirFieldColors(){
 }
 function calcCurrentItem(){
   refreshKasirFieldColors();
-  var idx=+el("perfumeSelect").value;
   var mixIdx=+el("mixSelect").value;
   var botIdx=+el("purchaseSelect").value;
   var vol=parseFloat(el("capacityInput").value)||0;
+  var step=Math.max(1,+data.rounding||1000);
+  if(kasirMode==="mix"){
+    if(mixPerfumeIdxs.length<2 || mixIdx<0 || isNaN(mixIdx) || botIdx<0 || isNaN(botIdx) || vol<=0 || currentPct===null || !data.mixes[mixIdx] || !data.purchases[botIdx]){
+      el("itemFormula").textContent="Total Mix";
+      el("itemSubtotal").textContent="Rp0";
+      if(el("ksItemVal"))el("ksItemVal").textContent="Rp0";
+      if(el("ksItemDesc"))el("ksItemDesc").textContent="Pilih minimal 2 parfum mix";
+      updateKasirActionButtonsState(false);
+      return null;
+    }
+    var mMix=data.mixes[mixIdx],bMix=data.purchases[botIdx],pctMix=currentPct;
+    var oilMix=+(vol*pctMix/100).toFixed(2),solMix=+(vol-oilMix).toFixed(2);
+    mixPerfumeOils=autoSplitMixOils(oilMix,mixPerfumeIdxs.length,mixPerfumeOils);
+    var oilCost=0,mixParts=[],shortNames=[];
+    mixPerfumeIdxs.forEach(function(pIdx,i){
+      var pObj=data.perfumes[pIdx];
+      var mlVal=mixPerfumeOils[i]||0;
+      if(pObj){
+        oilCost+=mlVal*(pObj.price||0);
+        var sNm=pObj.displayName||String(pObj.name||"").replace(/^\d+\s*-\s*/,"");
+        shortNames.push(sNm+" "+mlVal+"ml");
+        mixParts.push({parfum:pObj.name,displayName:sNm,oil:mlVal,price:pObj.price||0});
+      }
+    });
+    var subMix=Math.ceil((oilCost+(solMix*mMix.price)+bMix.price)/step)*step;
+    var joinedTitle="Mix: "+shortNames.join(" + ");
+    refreshKnob();
+    el("itemFormula").textContent="Total Mix ("+mixParts.length+" Parfum)";
+    el("itemSubtotal").textContent=fmt(subMix);
+    if(el("ksItemVal"))el("ksItemVal").textContent=fmt(subMix);
+    if(el("ksItemDesc"))el("ksItemDesc").textContent=shortNames.join(" + ")+" · "+vol+"ml";
+    updateKasirActionButtonsState(true);
+    return {isMix:true,mixParts:mixParts,parfum:joinedTitle,hargaMl:0,campuran:mMix.name,vol:vol,pct:pctMix,oil:oilMix,sol:solMix,botol:bMix.name,subtotal:subMix};
+  }
+  var idx=+el("perfumeSelect").value;
   if(idx<0 || isNaN(idx) || mixIdx<0 || isNaN(mixIdx) || botIdx<0 || isNaN(botIdx) || vol<=0 || currentPct===null || !data.perfumes[idx] || !data.mixes[mixIdx] || !data.purchases[botIdx]){
     el("itemFormula").textContent="Total Racikan";
     el("itemSubtotal").textContent="Rp0";
@@ -3803,7 +4022,6 @@ function calcCurrentItem(){
   var pct=currentPct;
   var oil=vol*pct/100,sol=vol-oil;
   var raw=(oil*p.price)+(sol*m.price)+b.price;
-  var step=Math.max(1,+data.rounding||1000);
   var sub=Math.ceil(raw/step)*step;
   refreshKnob();
   var pShortName=p.displayName||(p.name.indexOf(" - ")>=0?p.name.split(" - ")[1]:p.name);
@@ -3821,6 +4039,9 @@ function updateKasirActionButtonsState(forceReady){
     ready=true;
   }else if(kasirMode==="satuan"){
     ready=satuanDraft.some(function(it){return (+it.qty||0)>0;});
+  }else if(kasirMode==="mix"){
+    var mIdx=+el("mixSelect").value,bIdx=+el("purchaseSelect").value,vMix=parseFloat(el("capacityInput").value)||0;
+    ready=(mixPerfumeIdxs.length>=2&&mIdx>=0&&!isNaN(mIdx)&&bIdx>=0&&!isNaN(bIdx)&&vMix>0&&currentPct!==null&&!!data.mixes[mIdx]&&!!data.purchases[bIdx]);
   }else{
     var idx=+el("perfumeSelect").value,mixIdx=+el("mixSelect").value,botIdx=+el("purchaseSelect").value;
     var vol=parseFloat(el("capacityInput").value)||0;
@@ -3831,20 +4052,27 @@ function updateKasirActionButtonsState(forceReady){
   if(pBtn)pBtn.classList.toggle("is-gray",!ready&&cart.length===0);
 }
 
-/* ================== MODE KASIR (RACIKAN VS SATUAN) & CART ================== */
+/* ================== MODE KASIR (RACIKAN / SATUAN / MIX) & CART ================== */
 var kasirMode="racik",satuanDraft=[],satuanPickerSelected={};
 function setKasirMode(mode){
   kasirMode=mode;
   if(el("modeRacikBtn"))el("modeRacikBtn").classList.toggle("active",mode==="racik");
   if(el("modeSatuanBtn"))el("modeSatuanBtn").classList.toggle("active",mode==="satuan");
-  if(el("kasirRacikCard"))el("kasirRacikCard").classList.toggle("hide",mode!=="racik");
+  if(el("modeMixBtn"))el("modeMixBtn").classList.toggle("active",mode==="mix");
+  if(el("kasirRacikCard"))el("kasirRacikCard").classList.toggle("hide",mode==="satuan");
   if(el("kasirSatuanCard"))el("kasirSatuanCard").classList.toggle("hide",mode!=="satuan");
-  if(mode==="racik")calcCurrentItem();
-  else recalcSatuanTotals();
+  if(mode==="satuan"){
+    recalcSatuanTotals();
+  }else{
+    if(mode==="mix")updateMixPerfumeDisplay();
+    else setSelectedPerfume(+el("perfumeSelect").value);
+    calcCurrentItem();
+  }
   updateKasirActionButtonsState();
 }
 if(el("modeRacikBtn"))el("modeRacikBtn").onclick=function(){setKasirMode("racik");};
 if(el("modeSatuanBtn"))el("modeSatuanBtn").onclick=function(){setKasirMode("satuan");};
+if(el("modeMixBtn"))el("modeMixBtn").onclick=function(){setKasirMode("mix");};
 
 function getSatuanUnit(cat){
   return (cat==="purchases")?"pcs":"ml";
@@ -4206,9 +4434,26 @@ function openRacikDetailModal(jobId){
           '</div>'+
         '</div>';
       }
-      var pNm=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
       var mNm=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
       var bNm=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
+      if(it.isMix&&Array.isArray(it.mixParts)){
+        var mixRows=it.mixParts.map(function(mp,mIdx){
+          return alignRow("Bibit "+(mIdx+1),esc(mp.displayName)+" ("+mp.oil+" ml)");
+        }).join("");
+        return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px;border-left:4px solid #7c5c43">'+
+          '<div class="row" style="align-items:flex-start">'+
+            '<div style="font-size:13px;line-height:1.75;color:#1e293b;flex:1">'+
+              alignRow("Jenis","Mix Parfum ("+it.pct+"%)")+
+              mixRows+
+              alignRow("Kapasitas",it.vol+' ml')+
+              alignRow(mNm,it.sol.toFixed(1)+' ml')+
+              alignRow("Botol",esc(bNm))+
+              alignRow("Subtotal",fmt(it.subtotal))+
+            '</div>'+delBtn+
+          '</div>'+
+        '</div>';
+      }
+      var pNm=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
       return '<div class="item" style="margin-bottom:10px;background:#fff;padding:12px">'+
         '<div class="row" style="align-items:flex-start">'+
           '<div style="font-size:13px;line-height:1.75;color:#1e293b;flex:1">'+
@@ -4768,7 +5013,13 @@ el("calcPayPrintBtn").onclick=function(){
   var cur=stocks[out].current;
   var faktorSusut=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
   payItems.forEach(function(it){
-    if(it.oil>0)cur.perfumes[it.parfum]=Math.max(0,(cur.perfumes[it.parfum]||0)-(it.oil*faktorSusut));
+    if(it.isMix&&Array.isArray(it.mixParts)){
+      it.mixParts.forEach(function(mp){
+        if(mp.oil>0)cur.perfumes[mp.parfum]=Math.max(0,(cur.perfumes[mp.parfum]||0)-(mp.oil*faktorSusut));
+      });
+    }else if(it.oil>0){
+      cur.perfumes[it.parfum]=Math.max(0,(cur.perfumes[it.parfum]||0)-(it.oil*faktorSusut));
+    }
     if(it.sol>0)cur.mixes[it.campuran]=Math.max(0,(cur.mixes[it.campuran]||0)-it.sol);
     var bObj=data.purchases.find(function(x){return x.name===it.botol;});
     var bQty=it.botolQty||(it.isSatuan?0:1);
@@ -7773,7 +8024,7 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
-  var modals=["universalNumPadModal","satuanPickerModal","customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","capPickerModal","mixPickerModal","purchasePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
+  var modals=["universalNumPadModal","mixParfumMultiModal","satuanPickerModal","customerModal","racikDetailModal","pctModal","expCatPickerModal","expNumPadModal","perfumePickerModal","capPickerModal","mixPickerModal","purchasePickerModal","distPickerModal","staffPhotoModal","pinPadModal","calcFullModal","payMethodModal","editModal","strukModal","waModal","exitModal"];
   for(var i=0;i<modals.length;i++){
     var m=el(modals[i]);
     if(m&&!m.classList.contains("hide")){
