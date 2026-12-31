@@ -3724,7 +3724,8 @@ function renderCapacityPicker(){
   });
 }
 function renderSelects(){
-  setSelectedPerfume(+el("perfumeSelect").value);
+  if(kasirMode==="mix")updateMixPerfumeDisplay();
+  else setSelectedPerfume(+el("perfumeSelect").value);
   setSelectedMix(+el("mixSelect").value);
   setSelectedPurchase(+el("purchaseSelect").value);
 }
@@ -4296,7 +4297,7 @@ function pushSatuanDraftToCart(){
 /* Keranjang tampil langsung di kartu bawah form */
 
 function updateKasirSticky(){
-  var total=getCartTotal();
+  var total=cart.reduce(function(s,x){return s+(+x.subtotal||0);},0);
   if(el("ksCartVal"))el("ksCartVal").textContent=fmt(total);
   if(el("ksCartCount"))el("ksCartCount").textContent=cart.length+" item";
 }
@@ -6006,31 +6007,6 @@ el("closingBtn").onclick=async function(){
     saveSales();renderReport();toast("✅ Closing berhasil! Data tanggal "+d+" dikunci.","ok");
   }catch(e){toast("Gagal terhubung.","err");}
   finally{this.disabled=false;this.innerHTML=oldHtml;}
-};
-el("waReportBtn").onclick=function(){
-  if(!session)return;
-  var d=el("reportDate").value||todayStr();
-  if(!isExpenseReadyForClosing(session.outlet,d)){
-    toast("⚠️ Lengkapi tab Pengeluaran terlebih dahulu!","err");
-    setClosingTab("pengeluaran");
-    return;
-  }
-  var list=sales.filter(function(s){return s.outlet===session.outlet&&s.date===d;});
-  var dayExps=getDailyExpenses(session.outlet,d);
-  var omzet=0,cash=0,nonCash=0,expTot=0;
-  list.forEach(function(s){omzet+=s.total;if(s.method==="Tunai")cash+=s.total;else nonCash+=s.total;});
-  dayExps.forEach(function(ex){expTot+=ex.amount;});
-  var expLines=dayExps.length?("\n\nPengeluaran:\n"+dayExps.map(function(ex,i){return (i+1)+". "+ex.category+(ex.employee?" ("+ex.employee+")":"")+(ex.note?" - "+ex.note:"")+": "+fmt(ex.amount);}).join("\n")):"\n\nPengeluaran: Tidak ada (Rp0)";
-  openWaModal("CLOSING "+session.outlet+"\nTanggal: "+d+"\nPenjaga: "+getActiveStaffLabel()+"\nTotal Nota: "+list.length+"\nTunai: "+fmt(cash)+"\nQRIS/Transfer: "+fmt(nonCash)+"\nTOTAL OMZET: "+fmt(omzet)+expLines+"\nTotal Keluar: "+fmt(expTot)+"\nSETOR TUNAI BERSIH: "+fmt(Math.max(0,cash-expTot)),data.shop.pusatWa);
-};
-el("exportSalesCsvBtn").onclick=function(){
-  var rows=[["OUTLET","NO_NOTA","TANGGAL","WAKTU","PENJAGA","METODE","DETAIL_ITEM","TOTAL"]];
-  sales.forEach(function(s){
-    var det=s.items.map(function(i){return i.parfum+" ("+i.vol+"ml "+i.pct+"% "+i.campuran+" "+i.botol+")";}).join(" | ");
-    rows.push([s.outlet,s.id,s.date,s.time,s.staff||"",s.method,det,s.total]);
-  });
-  downloadXls("Laporan_AuraPOS_"+todayStr()+".xls",rows);
-  toast("✅ Laporan Excel (.xls) diunduh.","ok");
 };
 
 /* ================== EXCEL GABUNGAN MASTER (.XLS) ================== */
