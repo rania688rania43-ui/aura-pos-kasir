@@ -3037,9 +3037,19 @@ window._toggleMenu=function(uid,e){
   var dd=el("dd_"+uid);if(!dd)return;
   var isOpen=dd.classList.contains("open");
   closeAllDropdowns();
-  if(!isOpen)dd.classList.add("open");
+  if(!isOpen){
+    dd.classList.add("open");
+    var rect=dd.getBoundingClientRect();
+    var limitBottom=(window.innerHeight||640)-72;
+    if(rect.bottom>limitBottom){
+      dd.style.top="auto";
+      dd.style.bottom="38px";
+    }else{
+      dd.style.bottom="auto";
+      dd.style.top="38px";
+    }
+  }
 };
-
 /* ================== WA MODAL ================== */
 var waCurrentText="",waCurrentNumber="";
 function openWaModal(txt,number){
