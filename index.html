@@ -4304,11 +4304,18 @@ function updateKasirSticky(){
 function renderCart(){
   if(!cart.length)editingJobLabel="";
   var hasCart=(cart.length>0);
+  var clrCartEl=el("clearCartBtn");
+  if(clrCartEl){
+    clrCartEl.disabled=!hasCart;
+    clrCartEl.style.background=hasCart?"#dc2626":"#e2e8f0";
+    clrCartEl.style.color=hasCart?"#ffffff":"#94a3b8";
+    clrCartEl.style.boxShadow=hasCart?"":"none";
+    clrCartEl.style.cursor=hasCart?"pointer":"default";
+  }
   var topPair=el("kasirTopActionPair"),topPesan=el("racikBtn"),botWrap=el("cartBottomPesanWrap"),botBtn=el("cartBottomPesanBtn");
   if(topPesan)topPesan.classList.toggle("hide",hasCart);
   if(topPair)topPair.style.gridTemplateColumns=hasCart?"1fr":"1fr 1fr";
   if(botWrap)botWrap.classList.toggle("hide",!hasCart);
-
   var ban=el("cartEditingBanner");
   if(ban){
     if(editingJobLabel&&hasCart){
