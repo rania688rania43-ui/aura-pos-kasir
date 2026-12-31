@@ -6751,9 +6751,17 @@ document.querySelectorAll("#distPickerTabs .cat-pill-btn").forEach(function(btn)
   };
 });
 if(el("distPickerNextBtn"))el("distPickerNextBtn").onclick=function(){
+  var movedToOrderCount=0;
   Object.keys(distPickerSelected).forEach(function(k){
     var u=distPickerSelected[k];
     if((+u.qtyIn||0)<=0)return;
+    var inOrder=distOrderDraft.find(function(x){return x.cat===u.cat&&x.name===u.name;});
+    if(inOrder){
+      inOrder.checked=true;
+      inOrder.qtyIn=u.qtyIn;
+      movedToOrderCount++;
+      return;
+    }
     var exist=distExtraDraft.find(function(x){return x.cat===u.cat&&x.name===u.name;});
     if(exist){
       exist.qtyIn=u.qtyIn;
@@ -6763,6 +6771,9 @@ if(el("distPickerNextBtn"))el("distPickerNextBtn").onclick=function(){
   });
   el("distPickerModal").classList.add("hide");
   renderDistCart();
+  if(movedToOrderCount>0){
+    toast("✅ "+movedToOrderCount+" item sudah ada di Barang Order, jumlahnya otomatis diperbarui.","ok");
+  }
 };
 
 function getHargaBeliZeroList(){
