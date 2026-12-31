@@ -6570,11 +6570,9 @@ function renderDistItems(forceReload){
     distLoadedOutlet=session.outlet;
     var low=getLowStockItems(session.outlet);
     distOrderDraft=low.map(function(it){
-      var suggest=Math.max(1,Math.ceil((it.min||0)-(it.qty||0)));
-      if(it.catKey==="perfumes"||it.catKey==="mixes")suggest=Math.max(100,Math.ceil(suggest/50)*50);
       return {
-        checked:true,cat:it.catKey,name:it.name,displayName:it.displayName||it.name,
-        unit:it.unit,sisa:+it.qty.toFixed(1),min:it.min,qtyIn:suggest,fromOrder:true
+        checked:false,cat:it.catKey,name:it.name,displayName:it.displayName||it.name,
+        unit:it.unit,sisa:+it.qty.toFixed(1),min:it.min,qtyIn:0,fromOrder:true
       };
     });
   }
