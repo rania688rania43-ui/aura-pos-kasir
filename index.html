@@ -6078,25 +6078,51 @@ el("closingBtn").onclick=async function(){
   }
   var list=sales.filter(function(s){return s.outlet===session.outlet&&s.date===d;});
   var dayExps=getDailyExpenses(session.outlet,d);
-  if(!list.length&&!dayExps.length){toast("Belum ada transaksi tanggal "+d,"err");return;}
   if(!data.shop.webhook){toast("Link Google Sheets belum diisi.","err");return;}
-   var oldHtml=this.innerHTML;this.disabled=true;this.innerHTML='<div style="font-size:16px;font-weight:900">⏳ MENGIRIM...</div><div style="font-size:11px;opacity:.9">Mohon tunggu sebentar</div>';
-  var snap=[];
-  ensureOutletStock(session.outlet);
-  data.perfumes.forEach(function(p){
-    var q=stocks[session.outlet].current.perfumes[p.name]||0;
-    if(q>0){
-      var m=getStokMin(session.outlet,"perfumes",p.name);
-      snap.push({cat:"Bibit",name:p.name,displayName:p.displayName||p.name,qty:q.toFixed(1)+" ml",min:m,status:q<=m?"WAJIB ORDER":"AMAN"});
-    }
-  });
-  try{
-    fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),transactions:list,expenses:dayExps,stockSnapshot:snap})}).catch(function(){});
-    closedDates[session.outlet+"|"+d]=true;
-    saveClosedDates();
-    saveSales();renderReport();toast("✅ Closing berhasil! Data tanggal "+d+" dikunci.","ok");
-  }catch(e){toast("Gagal terhubung.","err");}
-  finally{this.disabled=false;this.innerHTML=oldHtml;}
+  var btnRef=this;
+  function executeClosingSend(isZeroSales){
+    var oldHtml=btnRef.innerHTML;btnRef.disabled=true;btnRef.innerHTML='<div style="font-size:16px;font-weight:900">⏳ MENGIRIM...</div><div style="font-size:11px;opacity:.9">Mohon tunggu sebentar</div>';
+    var snap=[];
+    ensureOutletStock(session.outlet);
+    data.perfumes.forEach(function(p){
+      var q=stocks[session.outlet].current.perfumes[p.name]||0;
+      if(q>0){
+        var m=getStokMin(session.outlet,"perfumes",p.name);
+        snap.push({cat:"Bibit",name:p.name,displayName:p.displayName||p.name,qty:q.toFixed(1)+" ml",min:m,status:q<=m?"WAJIB ORDER":"AMAN"});
+      }
+    });
+    var txPayload=list.length?list:(isZeroSales?[{
+      id:"NIHIL-"+session.outlet.replace(/\D/g,"").padStart(2,"0")+"-"+d.replace(/-/g,"").slice(2),
+      outlet:session.outlet,staff:getActiveStaffLabel(),date:d,time:nowTime(),
+      method:"Nihil",items:[{parfum:"Tidak ada transaksi",vol:0,pct:0,campuran:"-",botol:"-",subtotal:0}],total:0
+    }]:[]);
+    try{
+      fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),noSalesConfirmed:!!isZeroSales,transactions:txPayload,expenses:dayExps,stockSnapshot:snap})}).catch(function(){});
+      closedDates[session.outlet+"|"+d]=true;
+      saveClosedDates();
+      saveSales();renderReport();toast("✅ Closing berhasil! Data tanggal "+d+" dikunci.","ok");
+    }catch(e){toast("Gagal terhubung.","err");}
+    finally{btnRef.disabled=false;btnRef.innerHTML=oldHtml;}
+  }
+  if(!list.length){
+    modal("Konfirmasi Closing Tanpa Transaksi",
+      '<p class="note">Belum ada transaksi penjualan pada tanggal <strong>'+d+'</strong>.</p>'+
+      '<label style="display:flex;align-items:center;gap:10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;margin-top:10px;cursor:pointer;color:#1e293b;font-size:13.5px">'+
+        '<input type="checkbox" id="mNoSalesChk" style="width:20px;height:20px;margin:0;accent-color:#5c6e58;flex-shrink:0">'+
+        '<span>Tidak ada transaksi hari ini (Rp0)</span>'+
+      '</label>',
+      function(){
+        var chk=el("mNoSalesChk");
+        if(!chk||!chk.checked){
+          toast("⚠️ Centang dulu \"Tidak ada transaksi hari ini\".","err");
+          return false;
+        }
+        executeClosingSend(true);
+      });
+    el("modalSave").textContent="Kirim Closing";
+    return;
+  }
+  executeClosingSend(false);
 };
 
 /* ================== EXCEL GABUNGAN MASTER (.XLS) ================== */
