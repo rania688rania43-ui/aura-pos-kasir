@@ -777,7 +777,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="topbar-left">
     <button type="button" class="btn-back-top hide" id="topBackBtn" title="Kembali">←</button>
     <span id="activeSessionLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">1. Kampung Utan · Karyawan</span>
-    <select id="adminOutletSwitch" class="hide" style="width:auto;padding:4px 8px;font-size:12px;font-weight:800;border-radius:8px;border:1px solid #d6c3b0;background:#fff;color:#2c2520"></select>
     <button type="button" class="btn-shift-mini hide" id="changeShiftBtn" title="Ganti Penjaga">🔄 Jaga</button>
   </div>
   <div class="topbar-right">
@@ -1420,8 +1419,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     </div>
   </div>
   <div class="card" style="margin-top:4px">
-    <p class="note">Pilih menu pengelolaan stok di bawah ini. Gunakan panah <strong>←</strong> di pojok kiri atas untuk kembali.</p>
-    <div class="stok-menu-grid">
+    <label style="margin-top:0">Pilih Cabang Toko</label>
+    <select id="ksOutletSelect" style="font-weight:700"></select>
+    <p class="note" id="ksOutletHint" style="margin-top:6px">Pilih cabang toko di atas terlebih dahulu untuk membuka menu stok.</p>
+
+    <div class="stok-menu-grid" id="ksMenuGridWrap" style="opacity:.45;pointer-events:none;margin-top:10px">
       <div class="stok-menu-card" data-kssub="secStokAwal">
         <div class="sm-icon">🏁</div>
         <div class="sm-title">Stok Awal</div>
@@ -1443,9 +1445,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
         <div class="sm-desc">Cek sisa stok real-time</div>
       </div>
     </div>
+
+    <div id="ksResetOutletWrap" class="hide" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+      <button type="button" class="btn danger" id="ksResetOutletBtn" style="margin:0">🧹 Reset Data Cabang Ini ke 0</button>
+    </div>
   </div>
 </div>
-
 <!-- SUB 1: STOK AWAL -->
 <div id="secStokAwal" class="hide">
 <div class="card">
@@ -2754,6 +2759,36 @@ function applyCentralSyncFilters(){
     if(expenses.length!==beforeE)saveExpenses();
     if(distHistory.length!==beforeD){saveDistHistory();saveDistQueue();}
   }
+  if(data.outletResetEpochs&&typeof data.outletResetEpochs==="object"){
+    var localOutEpochs={};
+    try{localOutEpochs=JSON.parse(localStorage.getItem("auraPosOutletEpochsV1")||"{}");}catch(e){}
+    var outChanged=false;
+    Object.keys(data.outletResetEpochs).forEach(function(oNm){
+      var srvEp=Number(data.outletResetEpochs[oNm]||0);
+      var locEp=Number(localOutEpochs[oNm]||0);
+      if(srvEp>0&&srvEp>locEp){
+        sales=sales.filter(function(s){return s.outlet!==oNm;});
+        expenses=expenses.filter(function(x){return x.outlet!==oNm;});
+        distHistory=distHistory.filter(function(d){return d.outlet!==oNm;});
+        distQueue=distQueue.filter(function(d){return d.outlet!==oNm;});
+        delReqs=delReqs.filter(function(r){return r.outlet!==oNm;});
+        auditSessions=auditSessions.filter(function(a){return a.outlet!==oNm;});
+        racikQueue=racikQueue.filter(function(j){return j.outlet!==oNm;});
+        delete stocks[oNm];
+        Object.keys(noExpenseFlags).forEach(function(k){if(k.indexOf(oNm+"|")===0)delete noExpenseFlags[k];});
+        Object.keys(closedDates).forEach(function(k){if(k.indexOf(oNm+"|")===0)delete closedDates[k];});
+        localOutEpochs[oNm]=srvEp;
+        outChanged=true;
+      }
+    });
+    if(outChanged){
+      saveSales();saveStocks();saveDistHistory();saveDistQueue();
+      saveExpenses();saveNoExpenseFlags();saveClosedDates();saveReqs();
+      saveAuditSessions();saveRacikQueue();
+      try{localStorage.setItem("auraPosOutletEpochsV1",JSON.stringify(localOutEpochs));}catch(e){}
+      if(session)ensureOutletStock(session.outlet);
+    }
+  }
   return false;
 }
 var data=null,sales=[],stocks={},stockIns=[],cart=[],currentPct=null,session=null,delReqs=[],activeRacikJobId=null,selectedCustomer=null;
@@ -3242,40 +3277,20 @@ document.querySelectorAll("#pinPadKeys .pin-key").forEach(function(btn){
 function renderLoginStaffSelects(){}
 function updateSessionHeaderLabel(){
   if(!session)return;
-  var sw=el("adminOutletSwitch");
   var lblEl=el("activeSessionLabel");
   if(session.role==="staff"){
     lblEl.innerHTML='<span>'+esc(session.outlet)+'</span> <span style="color:#fef08a;margin-left:4px">'+esc(session.staff1||"Karyawan")+'</span>';
-    if(sw)sw.classList.add("hide");
   }else if(session.role==="admin_branch"){
     lblEl.innerHTML='<span style="color:#fef08a;margin-right:4px">Admin</span> <span>'+esc(session.outlet)+'</span>';
-    if(sw)sw.classList.add("hide");
   }else if(session.role==="view"){
     lblEl.innerHTML='<span>'+esc(session.outlet)+'</span> <span style="color:#fef08a;margin-left:4px">View Only</span>';
-    if(sw)sw.classList.add("hide");
   }else if(session.role==="management"){
     lblEl.innerHTML='<span style="color:#fef08a">MANAGEMENT</span> <span>Semua Cabang</span>';
-    if(sw)sw.classList.add("hide");
   }else{
     lblEl.innerHTML='<span style="color:#fef08a">ADMIN</span>';
-    if(sw){
-      sw.classList.remove("hide");
-      sw.innerHTML=data.outlets.map(function(o){
-        return '<option value="'+esc(o)+'"'+(o===session.outlet?' selected':'')+'>'+esc(o)+'</option>';
-      }).join("");
-    }
   }
   if(el("changeShiftBtn"))el("changeShiftBtn").classList.add("hide");
 }
-if(el("adminOutletSwitch"))el("adminOutletSwitch").onchange=function(){
-  if(!session||session.role!=="admin")return;
-  var nextOut=this.value;
-  if(!nextOut)return;
-  session.outlet=nextOut;
-  ensureOutletStock(nextOut);
-  cart=[];all();
-  toast("🏪 Stok cabang aktif: "+nextOut,"ok");
-};
 async function verifikasiAktivasiPerangkat(pinMasuk){
   var pinClean=String(pinMasuk).trim();
   var devId=getDeviceId();
@@ -7728,8 +7743,86 @@ document.querySelectorAll(".master-tab").forEach(function(t){
 });
 
 /* ================== SUB-MENU KELOLA STOK ================== */
-var activeKsSub=null;
+var activeKsSub=null,ksSelectedOutlet="";
+function renderKsHubSelect(){
+  var sel=el("ksOutletSelect");
+  if(!sel)return;
+  sel.innerHTML='<option value="">-- Pilih Cabang Toko --</option>'+data.outlets.map(function(o){
+    return '<option value="'+esc(o)+'"'+(o===ksSelectedOutlet?' selected':'')+'>🏪 '+esc(o)+'</option>';
+  }).join("");
+  refreshKsHubLockState();
+}
+function refreshKsHubLockState(){
+  var hasOut=!!ksSelectedOutlet;
+  var grid=el("ksMenuGridWrap"),hint=el("ksOutletHint"),rstWrap=el("ksResetOutletWrap"),rstBtn=el("ksResetOutletBtn");
+  if(grid){
+    grid.style.opacity=hasOut?"1":".45";
+    grid.style.pointerEvents=hasOut?"auto":"none";
+  }
+  if(hint){
+    hint.textContent=hasOut?("Cabang aktif: "+ksSelectedOutlet+". Pilih menu pengelolaan stok di bawah ini."):"Pilih cabang toko di atas terlebih dahulu untuk membuka menu stok.";
+    hint.style.color=hasOut?"#15803d":"var(--muted)";
+    hint.style.fontWeight=hasOut?"700":"400";
+  }
+  if(rstWrap)rstWrap.classList.toggle("hide",!hasOut);
+  if(rstBtn&&hasOut)rstBtn.textContent="🧹 Reset Data "+ksSelectedOutlet+" ke 0";
+}
+if(el("ksOutletSelect"))el("ksOutletSelect").onchange=function(){
+  ksSelectedOutlet=this.value||"";
+  if(ksSelectedOutlet&&session){
+    session.outlet=ksSelectedOutlet;
+    ensureOutletStock(ksSelectedOutlet);
+  }
+  refreshKsHubLockState();
+};
+if(el("ksResetOutletBtn"))el("ksResetOutletBtn").onclick=function(){
+  var targetOut=ksSelectedOutlet;
+  if(!targetOut){toast("Pilih cabang toko terlebih dahulu.","err");return;}
+  modal("🔒 Reset Cabang "+targetOut+" ke 0",
+    "<p class='note'>Semua <strong>nota penjualan, pengeluaran, distribusi, cek stok, & saldo stok</strong> khusus cabang <strong>"+esc(targetOut)+"</strong> akan dikosongkan ke <strong>0</strong> (18 cabang lain tetap aman). Masukkan <strong>PIN Admin Utama</strong>:</p>"+
+    "<label>PIN Admin Utama</label><input id='mResetOneOutPin' type='password' inputmode='numeric' placeholder='Masukkan PIN Admin'>",
+    function(){
+      var pinIn=(el("mResetOneOutPin")?el("mResetOneOutPin").value:"").trim();
+      var validPin=String(data.shop.devPass||"9999").trim();
+      if(pinIn!==validPin){
+        toast("❌ PIN Admin salah! Reset dibatalkan.","err");
+        return false;
+      }
+      var newEp=Date.now();
+      if(!data.outletResetEpochs)data.outletResetEpochs={};
+      data.outletResetEpochs[targetOut]=newEp;
+      var localOutEpochs={};
+      try{localOutEpochs=JSON.parse(localStorage.getItem("auraPosOutletEpochsV1")||"{}");}catch(e){}
+      localOutEpochs[targetOut]=newEp;
+      try{localStorage.setItem("auraPosOutletEpochsV1",JSON.stringify(localOutEpochs));}catch(e){}
+      sales=sales.filter(function(s){return s.outlet!==targetOut;});
+      expenses=expenses.filter(function(x){return x.outlet!==targetOut;});
+      distHistory=distHistory.filter(function(d){return d.outlet!==targetOut;});
+      distQueue=distQueue.filter(function(d){return d.outlet!==targetOut;});
+      delReqs=delReqs.filter(function(r){return r.outlet!==targetOut;});
+      auditSessions=auditSessions.filter(function(a){return a.outlet!==targetOut;});
+      racikQueue=racikQueue.filter(function(j){return j.outlet!==targetOut;});
+      delete stocks[targetOut];
+      Object.keys(noExpenseFlags).forEach(function(k){if(k.indexOf(targetOut+"|")===0)delete noExpenseFlags[k];});
+      Object.keys(closedDates).forEach(function(k){if(k.indexOf(targetOut+"|")===0)delete closedDates[k];});
+      ensureOutletStock(targetOut);
+      saveMaster();saveSales();saveStocks();saveDistHistory();saveDistQueue();
+      saveExpenses();saveNoExpenseFlags();saveClosedDates();saveReqs();
+      saveAuditSessions();saveRacikQueue();
+      if(data.shop.webhook){
+        fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"CLEAR_OUTLET",outlet:targetOut,resetEpoch:newEp})}).catch(function(){});
+      }
+      pushCloudMaster();
+      all();
+      toast("✅ Data cabang "+targetOut+" berhasil di-reset ke 0!","ok");
+    });
+};
 function openKsSub(subId){
+  if(!ksSelectedOutlet){
+    toast("Pilih cabang toko terlebih dahulu.","err");
+    return;
+  }
+  if(session)session.outlet=ksSelectedOutlet;
   activeKsSub=subId;
   el("ksHubView").classList.add("hide");
   ["secStokAwal","secAudit","secStokMin","secStokSystem"].forEach(function(id){
@@ -7737,7 +7830,13 @@ function openKsSub(subId){
   });
   if(subId==="secStokAwal")renderStokAwal();
   if(subId==="secAudit"){renderAuditSession();renderAuditHistoryNew();}
-  if(subId==="secStokMin")renderMinOutletSelect();
+  if(subId==="secStokMin"){
+    if(el("minOutletSelect")){
+      renderMinOutletSelect();
+      el("minOutletSelect").value=ksSelectedOutlet;
+      renderMinTable();
+    }
+  }
   if(subId==="secStokSystem")renderStokSystem();
   updateTopBackBtn();
   window.scrollTo(0,0);
@@ -7748,6 +7847,7 @@ function closeKsSub(){
     if(el(id))el(id).classList.add("hide");
   });
   if(el("ksHubView"))el("ksHubView").classList.remove("hide");
+  renderKsHubSelect();
   updateTopBackBtn();
 }
 document.querySelectorAll("#ksHubView .stok-menu-card").forEach(function(card){
