@@ -8467,14 +8467,9 @@ document.addEventListener("focusin",function(e){
   });
 });
 
+try{localStorage.removeItem("auraPosActiveSessionV1");}catch(e){}
 pruneOldData();
 renderLoginOutlets();
-try{
-  var savedSes=JSON.parse(localStorage.getItem("auraPosActiveSessionV1"));
-  if(savedSes&&savedSes.outlet&&savedSes.role&&getSesiPerangkat()){
-    startUserSession(savedSes.outlet,savedSes.role,savedSes.staff1||"");
-  }
-}catch(e){}
 renderMinOutletSelect();
 pullCloudData();
 var syncMs=Math.max(30,parseInt(getAutoCfg().syncSec,10)||120)*1000;
