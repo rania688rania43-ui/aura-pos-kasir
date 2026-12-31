@@ -731,6 +731,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="hero" id="loginHero" style="text-align:center">
     <h1 style="text-align:center;width:100%">AURA PERFUME</h1>
     <div class="hero-capsules">
+      <button type="button" class="btn-admin-gold" id="homeCustomerBtn">Customer</button>
       <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Laporan</button>
       <button type="button" class="btn-admin-gold" id="homeAdminBtn">Pengaturan</button>
     </div>
@@ -797,7 +798,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <button type="button" class="tab role-mgmt hide" id="tMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Laporan</span><span id="notifBadge" class="badge alert hide">0</span></button>
 <button type="button" class="tab role-mgmt hide" id="tExpenseMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>Keluar</span></button>
 <button type="button" class="tab role-admin hide" id="tNotif"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span>Notif</span><span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-staff role-mgmt role-admin role-view hide" id="tCustomer"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Customer</span></button>
 </div>
 <!-- ============ KASIR ============ -->
 <section id="secKasir">
@@ -3284,6 +3284,8 @@ function updateSessionHeaderLabel(){
     lblEl.innerHTML='<span style="color:#fef08a;margin-right:4px">Admin</span> <span>'+esc(session.outlet)+'</span>';
   }else if(session.role==="view"){
     lblEl.innerHTML='<span>'+esc(session.outlet)+'</span> <span style="color:#fef08a;margin-left:4px">View Only</span>';
+  }else if(session.isHomeCustomer){
+    lblEl.innerHTML='<span style="color:#fef08a">DATA CUSTOMER</span> <span>Semua Toko</span>';
   }else if(session.role==="management"){
     lblEl.innerHTML='<span style="color:#fef08a">MANAGEMENT</span> <span>Semua Cabang</span>';
   }else{
@@ -3460,6 +3462,18 @@ if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
   if(!sHp||sHp.tipe!=="ADMIN"){toast("⛔ Khusus Admin Pusat.","err");return;}
   startUserSession(data.outlets[0]||"1. Kampung Utan","admin","");
 };
+if(el("homeCustomerBtn"))el("homeCustomerBtn").onclick=function(){
+  var sHp=getSesiPerangkat();
+  if(!sHp){renderLoginOutlets();return;}
+  var roleMap=(sHp.tipe==="ADMIN")?"admin":((sHp.tipe==="MANAGEMENT")?"management":"staff");
+  var kry=(sHp.tipe==="KARYAWAN")?(data.employees||[]).find(function(k){return String(k.pin||"").trim()===String(sHp.pin||"").trim();}):null;
+  var outHome=(kry&&kry.outlet&&kry.outlet!=="BACKUP")?kry.outlet:(data.outlets[0]||"1. Kampung Utan");
+  startUserSession(outHome,roleMap,sHp.nama||"");
+  session.isHomeCustomer=true;
+  updateSessionHeaderLabel();
+  if(el("navTabs"))el("navTabs").classList.add("hide");
+  setTab("tCustomer");
+};
 if(el("homeMgmtBtn"))el("homeMgmtBtn").onclick=function(){
   var sHp=getSesiPerangkat();
   if(!sHp||(sHp.tipe!=="MANAGEMENT"&&sHp.tipe!=="ADMIN")){toast("⛔ Khusus Management / Admin.","err");return;}
@@ -3509,6 +3523,7 @@ function startUserSession(outlet,role,staffLabel){
 }
 function performLogout(){
   session=null;cart=[];hasUnsavedChanges=false;ksSelectedOutlet="";
+  if(el("navTabs"))el("navTabs").classList.remove("hide");
   try{localStorage.removeItem("auraPosActiveSessionV1");}catch(e){}
   el("mainApp").classList.add("hide");
   el("mainApp").classList.remove("view-only-lock");
@@ -7995,6 +8010,7 @@ var TAB_MAP={
 };
 function getHomeTab(){
   if(!session)return "tKasir";
+  if(session.isHomeCustomer)return "tCustomer";
   if(session.role==="management")return "tMgmt";
   if(session.role==="admin")return "tKelolaStok";
   return "tKasir";
@@ -8002,6 +8018,7 @@ function getHomeTab(){
 function updateTopBackBtn(){
   var btn=el("topBackBtn");
   if(!btn||!session)return;
+  if(session.isHomeCustomer){btn.classList.remove("hide");return;}
   var home=getHomeTab();
   var inSub=(currentTabId==="tKelolaStok"&&activeKsSub) ||
             (currentTabId==="tMgmt"&&!el("mgmtDetailView").classList.contains("hide")) ||
@@ -8011,6 +8028,7 @@ function updateTopBackBtn(){
 }
 el("topBackBtn").onclick=function(){
   if(!session)return;
+  if(session.isHomeCustomer){performLogout();return;}
   if(currentTabId==="tKelolaStok"&&activeKsSub==="secAudit"&&el("auditDetailCard").style.display==="block"){
     el("auditDetailCard").style.display="none";
     updateTopBackBtn();
