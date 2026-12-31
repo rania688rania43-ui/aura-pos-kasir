@@ -6888,6 +6888,25 @@ window._printDist=function(id){
   var d=distHistory.find(function(x){return x.id===id;});
   if(d)showReceiptPreview(buildDistReceipt58(d));
 };
+window._adminDelDistAll=function(distId){
+  if(!session||(session.role!=="admin"&&session.role!=="admin_branch"))return;
+  var didx=distHistory.findIndex(function(x){return x.id===distId;});
+  if(didx<0)return;
+  var dist=distHistory[didx];
+  ensureOutletStock(dist.outlet);
+  var cur=stocks[dist.outlet].current;
+  (dist.items||[]).forEach(function(it){
+    if(cur[it.cat])cur[it.cat][it.name]=Math.max(0,(cur[it.cat][it.name]||0)-it.qtyNet);
+  });
+  saveStocks();
+  recordDeletedId(dist.id);
+  distHistory.splice(didx,1);
+  saveDistHistory();
+  pushCloudMaster();
+  el("editModal").classList.add("hide");
+  all();
+  toast("✅ Seluruh distribusi "+dist.id+" dihapus & stok dikembalikan.","ok");
+};
 window._adminDelDistItem=function(distId,itemIdx){
   if(!session||(session.role!=="admin"&&session.role!=="admin_branch"))return;
   var didx=distHistory.findIndex(function(x){return x.id===distId;});
@@ -6916,7 +6935,9 @@ window._adminDelDistItem=function(distId,itemIdx){
 window._viewDist=function(id){
   var d=distHistory.find(function(x){return x.id===id;});
   if(!d)return;
-  var html='<div class="small">Tanggal: '+d.date+' · '+d.time+(d.staff?' · Oleh: '+esc(d.staff):'')+'</div><div class="small">Dokumen: '+esc(d.doc)+'</div>';
+  var isAdm=(session&&(session.role==="admin"||session.role==="admin_branch"));
+  var delAllBtnHtml=isAdm?('<button type="button" onclick="window._adminDelDistAll(\''+d.id+'\')" class="btn danger" style="margin-top:8px;padding:10px;font-size:13px">🗑️ Hapus Semua Distribusi Ini ('+d.items.length+' Item)</button>'):'';
+  var html='<div class="small">Tanggal: '+d.date+' · '+d.time+(d.staff?' · Oleh: '+esc(d.staff):'')+'</div><div class="small">Dokumen: '+esc(d.doc)+'</div>'+delAllBtnHtml;
   html+='<div style="margin-top:8px">';
   d.items.forEach(function(it,idx){
     var isAdd=(it.cat==="additionals");
