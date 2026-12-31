@@ -341,7 +341,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   border-bottom:3px solid #5c6e58;
 }
 .kasir-form-box{
-  height:328px;
   min-height:328px;
   display:flex;
   flex-direction:column;
@@ -363,9 +362,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 .racik-form-row select,
 .racik-form-row .cap-input-display{
   width:100%;
-  height:42px;
   min-height:42px;
-  padding:0 12px;
+  padding:8px 12px;
   border:1.5px solid #c5d1c2;
   border-radius:10px;
   background-color:#fff;
@@ -373,6 +371,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   font-weight:500;
   color:#3b312a;
   box-sizing:border-box;
+  line-height:1.35;
 }
 .racik-form-row .cap-input-display.empty,
 .racik-form-row select.empty{
@@ -831,7 +830,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       <button type="button" class="btn secondary sm" id="clearSatuanFormBtn" style="padding:4px 10px;font-size:11.5px">Clear</button>
     </div>
     <button type="button" class="btn secondary" id="openSatuanPickerBtn" style="margin:0">+ Pilih Item Satuan</button>
-    <div id="satuanDraftList" style="margin-top:8px;max-height:175px;overflow-y:auto"><p class="note" style="text-align:center;margin:48px 0">Belum ada item satuan dipilih.</p></div>
+    <div id="satuanDraftList" style="margin-top:8px"><p class="note" style="text-align:center;margin:48px 0">Belum ada item satuan dipilih.</p></div>
   </div>
   <div class="line" style="margin-top:8px;border-top:1px dashed #d5ddd2;padding-top:8px"><span>Total Item Satuan</span><strong id="satuanSubtotal">Rp0</strong></div>
 </div>
@@ -3775,6 +3774,7 @@ function autoSplitMixOils(totalOil,count,existing){
   }
   return arr;
 }
+var draftMixLastMax=0;
 function renderMixSplitControls(){
   var box=el("mixSplitBox"),listEl=el("mixSplitList"),remBdg=el("mixSplitRemBadge");
   if(!box||!listEl)return;
@@ -3788,8 +3788,11 @@ function renderMixSplitControls(){
     return;
   }
   var maxOil=+(vol*(draftPct/100)).toFixed(1);
-  draftMixOils=autoSplitMixOils(maxOil,mixPerfumeIdxs.length,draftMixOils);
-  var usedOil=+(draftMixOils.reduce(function(a,b){return a+b;},0)).toFixed(1);
+  if(draftMixOils.length!==mixPerfumeIdxs.length||Math.abs(draftMixLastMax-maxOil)>0.05){
+    draftMixOils=autoSplitMixOils(maxOil,mixPerfumeIdxs.length,[]);
+    draftMixLastMax=maxOil;
+  }
+  var usedOil=+(draftMixOils.reduce(function(a,b){return a+(+b||0);},0)).toFixed(1);
   var remOil=+(maxOil-usedOil).toFixed(1);
   var isFull=(remOil<=0.05);
   if(remBdg){
@@ -3799,28 +3802,36 @@ function renderMixSplitControls(){
   listEl.innerHTML=mixPerfumeIdxs.map(function(pIdx,i){
     var p=data.perfumes[pIdx];
     var nm=p?(p.displayName||String(p.name||"").replace(/^\d+\s*-\s*/,"")):"-";
-    var val=draftMixOils[i]||0;
-    return '<div class="row" style="padding:6px 4px;border-bottom:1px solid #f1f5f9">'+
-      '<strong style="font-size:12.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(nm)+'</strong>'+
+    var val=+(draftMixOils[i]||0);
+    return '<div class="row" style="padding:7px 4px;border-bottom:1px solid #f1f5f9">'+
+      '<strong style="font-size:12.5px;flex:1;min-width:0;padding-right:6px">'+esc(nm)+'</strong>'+
       '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">'+
-        '<button type="button" onclick="window._adjMixOil('+i+',-1)" style="width:28px;height:28px;border-radius:7px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:900;cursor:pointer"'+(val<=0?' disabled':'')+'>−</button>'+
-        '<span style="min-width:46px;text-align:center;font-weight:800;font-size:12.5px;color:#3b4938">'+val.toFixed(1)+' ml</span>'+
-        '<button type="button" onclick="window._adjMixOil('+i+',1)" style="width:28px;height:28px;border-radius:7px;border:1px solid #5c6e58;background:'+(isFull?'#e2e8f0':'#eef3ec')+';color:'+(isFull?'#94a3b8':'#3b4938')+';font-weight:900;cursor:pointer"'+(isFull?' disabled':'')+'>+</button>'+
+        '<button type="button" class="mix-adj-btn" data-mi="'+i+'" data-md="-1" style="width:32px;height:32px;border-radius:8px;border:1px solid #cbd5e1;background:'+(val<=0?'#f1f5f9':'#fff')+';color:'+(val<=0?'#cbd5e1':'#1e293b')+';font-size:16px;font-weight:900;cursor:pointer"'+(val<=0?' disabled':'')+'>−</button>'+
+        '<span style="min-width:50px;text-align:center;font-weight:800;font-size:13px;color:#3b4938">'+val.toFixed(1)+' ml</span>'+
+        '<button type="button" class="mix-adj-btn" data-mi="'+i+'" data-md="1" style="width:32px;height:32px;border-radius:8px;border:1px solid #5c6e58;background:'+(isFull?'#e2e8f0':'#eef3ec')+';color:'+(isFull?'#94a3b8':'#3b4938')+';font-size:16px;font-weight:900;cursor:pointer"'+(isFull?' disabled':'')+'>+</button>'+
       '</div>'+
     '</div>';
   }).join("");
+  listEl.querySelectorAll(".mix-adj-btn").forEach(function(btn){
+    btn.onclick=function(e){
+      e.stopPropagation();
+      var idx=+this.getAttribute("data-mi");
+      var dlt=+this.getAttribute("data-md");
+      window._adjMixOil(idx,dlt);
+    };
+  });
 }
 window._adjMixOil=function(i,delta){
   var vol=parseFloat(el("capacityInput").value)||0;
   var maxOil=+(vol*(draftPct/100)).toFixed(1);
-  var usedOil=+(draftMixOils.reduce(function(a,b){return a+b;},0)).toFixed(1);
+  var usedOil=+(draftMixOils.reduce(function(a,b){return a+(+b||0);},0)).toFixed(1);
   var remOil=+(maxOil-usedOil).toFixed(1);
   if(delta>0){
     if(remOil<=0.05)return;
     var add=Math.min(1,remOil);
-    draftMixOils[i]=+((draftMixOils[i]||0)+add).toFixed(1);
+    draftMixOils[i]=+(+(draftMixOils[i]||0)+add).toFixed(1);
   }else{
-    var cur=draftMixOils[i]||0;
+    var cur=+(draftMixOils[i]||0);
     if(cur<=0)return;
     var sub=Math.min(1,cur);
     draftMixOils[i]=+(cur-sub).toFixed(1);
