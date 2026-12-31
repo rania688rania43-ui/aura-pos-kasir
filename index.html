@@ -4317,30 +4317,27 @@ function buildCompactCustRowHTML(c,idx,isSel,allowPick){
   var pend=delReqs.some(function(r){return r.type==="customer"&&r.targetId===c.phone&&r.status==="pending";});
   if(allowPick){
     var selTag=isOff?'<span class="badge alert" style="font-size:10px;padding:1px 6px;flex-shrink:0">Nonaktif</span>'
-      :(isSel?'<span class="badge ok" style="font-size:10px;padding:1px 6px;flex-shrink:0">✓ Dipilih</span>':'');
-    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" onclick="window._pickCust('+idx+')" style="padding:11px 12px;gap:8px;'+(isOff?'opacity:.6;background:#f8fafc':'')+'">'+
-      '<div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0">'+
-        '<strong style="font-size:14px;color:#3b312a;max-width:135px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0">'+esc(c.name)+'</strong>'+
-        '<span style="color:#cbd5e1;flex-shrink:0">·</span>'+
-        '<span style="font-size:13.5px;font-weight:700;color:#5c6e58;white-space:nowrap;flex-shrink:0">'+esc(c.phone)+'</span>'+
+      :(isSel?'<span class="badge ok" style="font-size:10px;padding:1px 6px;flex-shrink:0">✓</span>':'');
+    return '<div class="dist-pick-row '+(isSel?'checked':'')+'" onclick="window._pickCust('+idx+')" style="padding:11px 12px;gap:10px;'+(isOff?'opacity:.6;background:#f8fafc':'')+'">'+
+      '<strong style="font-size:14px;color:#3b312a;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.name)+'</strong>'+
+      '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">'+
+        '<span style="font-size:13.5px;font-weight:700;color:#5c6e58;font-variant-numeric:tabular-nums;white-space:nowrap">'+esc(c.phone)+'</span>'+
+        selTag+
       '</div>'+
-      selTag+
     '</div>';
   }
-  var tagHtml=custPageEditActive?'<span class="badge wait" style="font-size:10.5px;padding:2px 7px;flex-shrink:0">Atur →</span>'
+  var tagHtml=custPageEditActive?'<span class="badge wait" style="font-size:10px;padding:1px 6px;flex-shrink:0">Atur</span>'
     :(isOff?'<span class="badge alert" style="font-size:10px;padding:1px 6px;flex-shrink:0">Nonaktif</span>'
     :(pend?'<span class="badge wait" style="font-size:10px;padding:1px 6px;flex-shrink:0">⏳</span>':''));
   var rowClick=custPageEditActive?(' onclick="window._custActionPen('+idx+')"'):'';
-  var rowStyle="padding:11px 12px;gap:8px;cursor:"+(custPageEditActive?"pointer":"default")+";"+(custPageEditActive?"border-color:#f59e0b;background:#fffbeb;":(isOff?"opacity:.6;background:#f8fafc;":""));
+  var rowStyle="padding:11px 12px;gap:10px;cursor:"+(custPageEditActive?"pointer":"default")+";"+(custPageEditActive?"border-color:#f59e0b;background:#fffbeb;":(isOff?"opacity:.6;background:#f8fafc;":""));
   return '<div class="dist-pick-row"'+rowClick+' style="'+rowStyle+'">'+
-    '<div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0">'+
-      '<strong style="font-size:14px;color:#3b312a;max-width:135px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0">'+esc(c.name)+'</strong>'+
-      '<span style="color:#cbd5e1;flex-shrink:0">·</span>'+
-      '<span style="font-size:13.5px;font-weight:700;color:#5c6e58;white-space:nowrap;flex-shrink:0">'+esc(c.phone)+'</span>'+
+    '<strong style="font-size:14px;color:#3b312a;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(c.name)+'</strong>'+
+    '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">'+
+      '<span style="font-size:13.5px;font-weight:700;color:#5c6e58;font-variant-numeric:tabular-nums;white-space:nowrap">'+esc(c.phone)+'</span>'+
+      tagHtml+
     '</div>'+
-    tagHtml+
   '</div>';
-}
 function renderCustomerSearchList(filter){
   var listEl=el("custSearchList");if(!listEl)return;
   var q=(filter||"").toLowerCase().trim();
