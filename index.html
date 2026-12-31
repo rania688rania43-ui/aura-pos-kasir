@@ -5962,13 +5962,32 @@ function renderReport(){
     }
   }
 
+  var newSalesCnt=list.filter(function(s){return !s.synced;}).length;
+  var newExpsCnt=dayExps.filter(function(x){return !x.synced;}).length;
+  var totalNewToSync=newSalesCnt+newExpsCnt;
+  var cBtn=el("closingBtn");
+  if(cBtn){
+    if(isClosed&&totalNewToSync===0){
+      cBtn.style.background="#94a3b8";
+      cBtn.style.boxShadow="none";
+      cBtn.innerHTML='<div style="font-size:16px;font-weight:900;letter-spacing:.4px">✅ SUDAH CLOSING</div><div style="font-size:11.5px;font-weight:600;opacity:.92;margin-top:2px">Belum ada tambahan transaksi / pengeluaran</div>';
+    }else if(isClosed&&totalNewToSync>0){
+      cBtn.style.background="#d97706";
+      cBtn.style.boxShadow="0 3px 10px rgba(217,119,6,.28)";
+      cBtn.innerHTML='<div style="font-size:16px;font-weight:900;letter-spacing:.4px">🔄 CLOSING SUSULAN (+'+totalNewToSync+' Data)</div><div style="font-size:11.5px;font-weight:600;opacity:.92;margin-top:2px">Kirim tambahan nota / pengeluaran baru</div>';
+    }else{
+      cBtn.style.background="";
+      cBtn.style.boxShadow="";
+      cBtn.innerHTML='<div style="font-size:17px;font-weight:900;letter-spacing:.4px">🔒 CLOSING</div><div style="font-size:11.5px;font-weight:600;opacity:.92;margin-top:2px">Kirim Online Penjualan Hari Ini</div>';
+    }
+  }
   el("statOmzet").textContent=fmt(omzet);
   el("statCount").textContent=list.length+" Nota";
   el("statCash").textContent=fmt(cash);
   el("statNonCash").textContent=fmt(nonCash);
   if(el("statExpenseTot"))el("statExpenseTot").textContent=fmt(expTot);
   if(el("statNetCash"))el("statNetCash").textContent=fmt(availCash);
-  el("syncStatusNote").textContent=isClosed?"🔒 Tanggal "+d+" sudah di-Closing (Pengubahan butuh persetujuan Admin).":(!ready?"⚠️ Lengkapi tab Pengeluaran terlebih dahulu sebelum Closing.":(unsynced>0?("Ada "+unsynced+" nota belum dikirim."):"Semua transaksi hari ini sudah terkirim."));
+  el("syncStatusNote").textContent=(isClosed&&totalNewToSync===0)?"✅ Tanggal "+d+" sudah di-Closing. Semua data sudah terkirim.":((isClosed&&totalNewToSync>0)?("Ada "+totalNewToSync+" data baru setelah Closing siap dikirim."):(!ready?"⚠️ Lengkapi tab Pengeluaran terlebih dahulu sebelum Closing.":(unsynced>0?("Ada "+unsynced+" nota belum dikirim."):"Siap melakukan Closing hari ini.")));
   el("salesList").innerHTML=list.map(function(s){
     var badge=s.synced?'<span class="badge ok">Online</span>':'<span class="badge wait">Offline</span>';
     var summaryItems=s.items.map(function(i){return i.isSatuan?(String(i.parfum).replace(/^\[Satuan\]\s*/,"")+" "+i.satuanQty+i.satuanUnit):(i.parfum+" "+i.vol+"ml");}).join(", ");
@@ -6071,13 +6090,21 @@ el("closingBtn").onclick=async function(){
   if(!session)return;
   if(this.disabled)return;
   var d=el("reportDate").value||todayStr();
-  if(!isExpenseReadyForClosing(session.outlet,d)){
+  var alreadyClosed=isDateClosed(session.outlet,d);
+  var list=sales.filter(function(s){return s.outlet===session.outlet&&s.date===d;});
+  var dayExps=getDailyExpenses(session.outlet,d);
+  var newSales=list.filter(function(s){return !s.synced;});
+  var newExps=dayExps.filter(function(x){return !x.synced;});
+  if(alreadyClosed){
+    if(newSales.length===0&&newExps.length===0){
+      toast("ℹ️ Tanggal "+d+" sudah di-Closing. Belum ada tambahan transaksi atau pengeluaran baru.","warn");
+      return;
+    }
+  }else if(!isExpenseReadyForClosing(session.outlet,d)){
     toast("⚠️ Wajib isi Pengeluaran hari ini (atau klik Tidak Ada Pengeluaran) sebelum Closing!","err");
     setClosingTab("pengeluaran");
     return;
   }
-  var list=sales.filter(function(s){return s.outlet===session.outlet&&s.date===d;});
-  var dayExps=getDailyExpenses(session.outlet,d);
   if(!data.shop.webhook){toast("Link Google Sheets belum diisi.","err");return;}
   var btnRef=this;
   function executeClosingSend(isZeroSales){
@@ -6091,20 +6118,22 @@ el("closingBtn").onclick=async function(){
         snap.push({cat:"Bibit",name:p.name,displayName:p.displayName||p.name,qty:q.toFixed(1)+" ml",min:m,status:q<=m?"WAJIB ORDER":"AMAN"});
       }
     });
-    var txPayload=list.length?list:(isZeroSales?[{
+    var txPayload=newSales.length?newSales:(isZeroSales?[{
       id:"NIHIL-"+session.outlet.replace(/\D/g,"").padStart(2,"0")+"-"+d.replace(/-/g,"").slice(2),
       outlet:session.outlet,staff:getActiveStaffLabel(),date:d,time:nowTime(),
       method:"Nihil",items:[{parfum:"Tidak ada transaksi",vol:0,pct:0,campuran:"-",botol:"-",subtotal:0}],total:0
     }]:[]);
     try{
-      fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),noSalesConfirmed:!!isZeroSales,transactions:txPayload,expenses:dayExps,stockSnapshot:snap})}).catch(function(){});
+      fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),noSalesConfirmed:!!isZeroSales,isAddonSync:alreadyClosed,transactions:txPayload,expenses:newExps,stockSnapshot:snap})}).catch(function(){});
+      newSales.forEach(function(s){s.synced=true;});
+      newExps.forEach(function(x){x.synced=true;});
       closedDates[session.outlet+"|"+d]=true;
-      saveClosedDates();
-      saveSales();renderReport();toast("✅ Closing berhasil! Data tanggal "+d+" dikunci.","ok");
+      saveClosedDates();saveSales();saveExpenses();renderReport();
+      toast(alreadyClosed?"✅ Tambahan data baru berhasil dikirim ke Cloud!":"✅ Closing berhasil! Data tanggal "+d+" terkunci.","ok");
     }catch(e){toast("Gagal terhubung.","err");}
     finally{btnRef.disabled=false;btnRef.innerHTML=oldHtml;}
   }
-  if(!list.length){
+  if(!alreadyClosed&&list.length===0&&newExps.length===0){
     modal("Konfirmasi Closing Tanpa Transaksi",
       '<p class="note">Belum ada transaksi penjualan pada tanggal <strong>'+d+'</strong>.</p>'+
       '<label style="display:flex;align-items:center;gap:10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;margin-top:10px;cursor:pointer;color:#1e293b;font-size:13.5px">'+
