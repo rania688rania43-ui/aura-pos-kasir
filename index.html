@@ -2928,14 +2928,24 @@ window.addEventListener("beforeunload",function(e){
 
 /* ================== MODAL ================== */
 var act=null;
+function defaultModalSaveHandler(){
+  if(act){var r=act();if(r===false)return;}
+  el("editModal").classList.add("hide");act=null;
+}
 function modal(title,html,fn){
   el("modalTitle").textContent=title;
   el("modalFields").innerHTML=html;
+  el("modalSave").textContent="Simpan";
+  el("modalSave").onclick=defaultModalSaveHandler;
   el("editModal").classList.remove("hide");
   act=fn;
 }
-el("modalCancel").onclick=function(){el("editModal").classList.add("hide");act=null;};
-el("modalSave").onclick=function(){if(act){var r=act();if(r===false)return;}el("editModal").classList.add("hide");act=null;};
+el("modalCancel").onclick=function(){
+  el("editModal").classList.add("hide");act=null;
+  el("modalSave").textContent="Simpan";
+  el("modalSave").onclick=defaultModalSaveHandler;
+};
+el("modalSave").onclick=defaultModalSaveHandler;
 
 /* ================== DROPDOWN ================== */
 function closeAllDropdowns(){document.querySelectorAll(".dropdown.open").forEach(function(d){d.classList.remove("open");});}
@@ -5460,8 +5470,8 @@ el("importMasterInput").onchange=function(e){
 
 el("rounding").onchange=function(){markDirty();calcCurrentItem();};
 el("resetBtn").onclick=function(){
-  modal("🔒 Konfirmasi Reset Data Bawaan",
-    "<p class='note'>Semua perubahan manual akan dikembalikan ke data awal kode. Masukkan <strong>PIN Admin Utama</strong> untuk melanjutkan:</p>"+
+  modal("🔒 Konfirmasi Reset Semua Data ke 0",
+    "<p class='note'>Semua <strong>nota tes, pengeluaran, distribusi, antrian pesanan, & stok</strong> akan dikosongkan ke <strong>0</strong>. Masukkan <strong>PIN Admin Utama</strong>:</p>"+
     "<label>PIN Admin Utama</label><input id='mResetPinInput' type='password' inputmode='numeric' placeholder='Masukkan PIN Admin'>",
     function(){
       var pinIn=(el("mResetPinInput")?el("mResetPinInput").value:"").trim();
@@ -5470,8 +5480,15 @@ el("resetBtn").onclick=function(){
         toast("❌ PIN Admin salah! Reset dibatalkan.","err");
         return false;
       }
-      data=clone(def);saveMaster();all();pushCloudMaster();
-      toast("✅ Data dikembalikan ke bawaan awal.","warn");
+      sales=[];stocks={};stockIns=[];distHistory=[];distQueue=[];
+      expenses=[];noExpenseFlags={};closedDates={};delReqs=[];
+      auditSessions=[];racikQueue=[];cart=[];satuanDraft=[];
+      saveSales();saveStocks();saveStockIns();saveDistHistory();saveDistQueue();
+      saveExpenses();saveNoExpenseFlags();saveClosedDates();saveReqs();
+      saveAuditSessions();saveRacikQueue();
+      if(session)ensureOutletStock(session.outlet);
+      all();
+      toast("✅ Semua transaksi & stok berhasil di-reset ke 0!","ok");
     });
 };
 
