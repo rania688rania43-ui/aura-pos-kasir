@@ -6155,8 +6155,8 @@ el("closingBtn").onclick=async function(){
       closedDates[session.outlet+"|"+d]=true;
       saveClosedDates();saveSales();saveExpenses();renderReport();
       toast(alreadyClosed?"✅ Tambahan data baru berhasil dikirim ke Cloud!":"✅ Closing berhasil! Data tanggal "+d+" terkunci.","ok");
-    }catch(e){toast("Gagal terhubung.","err");}
-    finally{btnRef.disabled=false;btnRef.innerHTML=oldHtml;}
+    }catch(e){btnRef.innerHTML=oldHtml;toast("Gagal terhubung.","err");}
+    finally{btnRef.disabled=false;}
   }
   if(!alreadyClosed&&list.length===0&&newExps.length===0){
     modal("Konfirmasi Closing Tanpa Transaksi",
