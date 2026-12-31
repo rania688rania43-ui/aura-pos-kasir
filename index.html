@@ -1083,10 +1083,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
           <div class="ct-lbl" id="racikDetailTime">Waktu masuk</div>
           <div class="ct-val" id="racikDetailTotal" style="font-size:22px">Rp 0</div>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
-          <span class="badge wait" style="white-space:nowrap">Sedang Diracik</span>
-          <button type="button" id="racikDetailPrintBtn" title="Cetak Panduan Racik" style="border:1px solid #c5d1c2;background:#eef3ec;color:#3b4938;border-radius:8px;width:34px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
-        </div>
+        <span class="badge wait" style="white-space:nowrap">Sedang Diracik</span>
       </div>
     </div>
     <div id="racikDetailItems" style="margin-top:10px"></div>
@@ -4120,7 +4117,7 @@ window._rmCart=function(i){
 };
 
 function getCartTotal(){
-  if(activeRacikJobId&&(!el("racikDetailModal").classList.contains("hide")||!el("customerModal").classList.contains("hide")||!el("payMethodModal").classList.contains("hide")||!el("calcFullModal").classList.contains("hide"))){
+  if(activeRacikJobId){
     var job=(racikQueue||[]).find(function(j){return j.id===activeRacikJobId;});
     if(job)return job.items.reduce(function(s,x){return s+x.subtotal;},0);
   }
