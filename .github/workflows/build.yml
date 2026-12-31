@@ -115,15 +115,44 @@ jobs:
                   @JavascriptInterface
                   public void saveExcelFile(String fileName, String content) {
                       try {
+                          byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                              android.content.ContentValues values = new android.content.ContentValues();
+                              values.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, fileName);
+                              values.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/vnd.ms-excel");
+                              values.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                              android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                              if (uri != null) {
+                                  OutputStream os = getContentResolver().openOutputStream(uri);
+                                  if (os != null) {
+                                      os.write(bytes);
+                                      os.flush();
+                                      os.close();
+                                  }
+                                  runOnUiThread(() -> Toast.makeText(MainActivity.this, "✅ Tersimpan di Download: " + fileName, Toast.LENGTH_LONG).show());
+                                  return;
+                              }
+                          }
                           java.io.File dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
                           if (!dir.exists()) dir.mkdirs();
                           java.io.File file = new java.io.File(dir, fileName);
                           java.io.FileOutputStream fos = new java.io.FileOutputStream(file);
-                          fos.write(content.getBytes(StandardCharsets.UTF_8));
+                          fos.write(bytes);
+                          fos.flush();
                           fos.close();
-                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Tersimpan di folder Download: " + fileName, Toast.LENGTH_LONG).show());
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "✅ Tersimpan di Download: " + fileName, Toast.LENGTH_LONG).show());
                       } catch (Exception e) {
-                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "Gagal menyimpan file Excel", Toast.LENGTH_SHORT).show());
+                          try {
+                              java.io.File fallbackDir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                              if (fallbackDir != null && !fallbackDir.exists()) fallbackDir.mkdirs();
+                              java.io.File f2 = new java.io.File(fallbackDir, fileName);
+                              java.io.FileOutputStream fos2 = new java.io.FileOutputStream(f2);
+                              fos2.write(content.getBytes(StandardCharsets.UTF_8));
+                              fos2.close();
+                              runOnUiThread(() -> Toast.makeText(MainActivity.this, "✅ Tersimpan di Android/data/.../Download: " + fileName, Toast.LENGTH_LONG).show());
+                          } catch (Exception ex2) {
+                              runOnUiThread(() -> Toast.makeText(MainActivity.this, "Gagal menyimpan Excel: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                          }
                       }
                   }
 
