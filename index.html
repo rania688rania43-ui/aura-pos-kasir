@@ -5942,7 +5942,7 @@ function renderReport(){
         var detail=(ex.employee?("👤 "+esc(ex.employee)+(ex.note?" · "+esc(ex.note):"")):(ex.note?esc(ex.note):""));
         var pendExp=delReqs.some(function(r){return r.type==="expense"&&r.targetId===ex.id&&r.status==="pending";});
         var actBtn="";
-    if(session.role==="admin"||(session.role==="admin_branch"&&adminBranchEditMode)){
+    if(session.role==="admin"||session.role==="admin_branch"){
           actBtn='<button type="button" onclick="window._delExpense(\''+ex.id+'\')" class="btn danger sm" style="margin:0">Hapus</button>';
         }else if(isStaffLocked){
           if(pendExp){
@@ -6033,7 +6033,7 @@ window._reprint=function(id){
 };
 window._editSale=function(id){
   var trx=sales.find(function(s){return s.id===id;});
-  if(!trx||(session.role!=="admin"&&!(session.role==="admin_branch"&&adminBranchEditMode)))return;
+  if(!trx||(session.role!=="admin"&&session.role!=="admin_branch"))return;
   modal("Edit Penjualan "+trx.id,
     '<label>Tanggal Transaksi</label><input type="date" id="mSaleDate" value="'+trx.date+'">'+
     '<label>Metode Bayar</label><select id="mSaleMethod"><option value="Tunai"'+(trx.method==="Tunai"?" selected":"")+'>Tunai</option><option value="QRIS"'+(trx.method==="QRIS"?" selected":"")+'>QRIS</option><option value="Transfer"'+(trx.method==="Transfer"?" selected":"")+'>Transfer</option></select>'+
@@ -6047,7 +6047,7 @@ window._editSale=function(id){
 };
 window._devDelSale=function(id){
   var idx=sales.findIndex(function(s){return s.id===id;});
-  if(idx<0||(session.role!=="admin"&&!(session.role==="admin_branch"&&adminBranchEditMode)))return;
+  if(idx<0||(session.role!=="admin"&&session.role!=="admin_branch"))return;
   var trx=sales[idx];
   modal("Hapus Nota "+trx.id,
     '<p class="note">Hapus transaksi <strong>'+trx.id+' ('+fmt(trx.total)+')</strong> dan kembalikan stok?</p>',
@@ -6835,7 +6835,7 @@ window._printDist=function(id){
   if(d)showReceiptPreview(buildDistReceipt58(d));
 };
 window._adminDelDistItem=function(distId,itemIdx){
-  if(!session||session.role!=="admin")return;
+  if(!session||(session.role!=="admin"&&session.role!=="admin_branch"))return;
   var didx=distHistory.findIndex(function(x){return x.id===distId;});
   if(didx<0)return;
   var dist=distHistory[didx];
@@ -6869,7 +6869,7 @@ window._viewDist=function(id){
     var subTxt=isAdd?(it.qtyIn+' '+it.unit+' · Rp0'):(it.qtyIn+' → '+it.qtyNet+' '+it.unit+' @'+fmt(it.hargaBeli));
     var pend=delReqs.some(function(r){return r.type==="distItem"&&r.targetId===d.id&&r.itemIdx===idx&&r.status==="pending";});
     var actionBtn="";
-    if(session&&session.role==="admin"){
+    if(session&&(session.role==="admin"||session.role==="admin_branch")){
       actionBtn='<button type="button" onclick="window._adminDelDistItem(\''+d.id+'\','+idx+')" class="btn danger sm" style="margin-top:4px;font-size:11px;padding:4px 8px">🗑️ Hapus Item</button>';
     }else{
       if(pend){
