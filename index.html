@@ -6628,6 +6628,7 @@ function renderDistCart(){
   if(el("distExtraCount"))el("distExtraCount").textContent=distExtraDraft.length;
   if(el("distOrderList")){
     el("distOrderList").innerHTML=distOrderDraft.map(function(it,idx){
+      var hasVal=(+it.qtyIn||0)>0;
       return '<div class="dist-pick-row '+(it.checked?'checked':'')+'" style="cursor:default">'+
         '<div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer" onclick="window._tglDistOrd('+idx+')">'+
           '<div class="dist-pick-chk">'+(it.checked?'✓':'')+'</div>'+
@@ -6635,58 +6636,66 @@ function renderDistCart(){
           '<div class="di-sub">Sisa: '+it.sisa+' '+it.unit+' (Min '+it.min+')</div></div>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
-          '<input type="number" min="0" step="1" class="dist-qty-inline" value="'+(it.qtyIn||"")+'" placeholder="0" data-oidx="'+idx+'">'+
+          '<div class="dist-qty-inline" onclick="window._openDistOrdNum('+idx+')" style="background:'+(hasVal?'#f0fdf4':'#fff')+';border:1.5px solid '+(hasVal?'#16a34a':'#93c5fd')+';color:'+(hasVal?'#14532d':'#94a3b8')+';cursor:pointer;user-select:none">'+(hasVal?it.qtyIn:'0')+'</div>'+
           '<span class="small" style="font-weight:700">'+it.unit+'</span>'+
         '</div>'+
       '</div>';
     }).join("")||'<p class="note">✅ Tidak ada barang wajib order (semua stok aman).</p>';
-    document.querySelectorAll("#distOrderList .dist-qty-inline").forEach(function(inp){
-      inp.readOnly=true;
-      inp.onclick=function(e){
-        e.stopPropagation();
-        var i=+this.getAttribute("data-oidx");
-        var item=distOrderDraft[i];
-        if(!item)return;
-        openUniversalNumPad({
-          title:item.displayName,
-          sub:"Masukkan jumlah masuk ("+item.unit+") · 0 = batal pilih",
-          unit:item.unit,
-          initial:item.qtyIn>0?String(item.qtyIn):"",
-          allowDecimal:false,
-          onConfirm:function(numVal){
-            distOrderDraft[i].qtyIn=numVal||0;
-            distOrderDraft[i].checked=((numVal||0)>0);
-            renderDistCart();
-          }
-        });
-      };
-    });
   }
   if(el("distExtraList")){
     el("distExtraList").innerHTML=distExtraDraft.map(function(it,idx){
+      var hasVal=(+it.qtyIn||0)>0;
       return '<div class="dist-pick-row checked" style="cursor:default;background:#fffbeb;border-color:#fcd34d">'+
         '<div style="flex:1;min-width:0;padding-right:6px">'+
           '<div class="di-name">'+esc(it.displayName)+' <span class="badge wait">Di Luar Order</span></div>'+
           '<div class="di-sub">'+(it.cat==="perfumes"?"Parfum":"Additional")+'</div>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
-          '<input type="number" min="1" step="1" class="dist-qty-inline" value="'+(it.qtyIn||"")+'" placeholder="Qty" data-eidx="'+idx+'">'+
+          '<div class="dist-qty-inline" onclick="window._openDistExtNum('+idx+')" style="background:#fff;border:1.5px solid #f59e0b;color:#3b312a;cursor:pointer;user-select:none">'+(hasVal?it.qtyIn:'0')+'</div>'+
           '<span class="small" style="font-weight:700">'+it.unit+'</span>'+
           '<button type="button" onclick="window._rmDistExtra('+idx+')" class="btn danger sm" style="margin:0;padding:5px 8px">✕</button>'+
         '</div>'+
       '</div>';
     }).join("")||'<p class="note">Belum ada tambahan di luar order.</p>';
-    document.querySelectorAll("#distExtraList .dist-qty-inline").forEach(function(inp){
-      inp.oninput=function(){
-        var i=+this.getAttribute("data-eidx");
-        distExtraDraft[i].qtyIn=parseFloat(this.value)||0;
-        recalcDistTotalsOnly();
-      };
-    });
   }
   recalcDistTotalsOnly();
 }
+window._openDistOrdNum=function(idx){
+  var item=distOrderDraft[idx];
+  if(!item)return;
+  openUniversalNumPad({
+    title:item.displayName,
+    sub:"Masukkan jumlah masuk ("+item.unit+") · 0 = batal pilih",
+    unit:item.unit,
+    initial:item.qtyIn>0?String(item.qtyIn):"",
+    allowDecimal:false,
+    onConfirm:function(numVal){
+      distOrderDraft[idx].qtyIn=numVal||0;
+      distOrderDraft[idx].checked=((numVal||0)>0);
+      renderDistCart();
+    }
+  });
+};
+window._openDistExtNum=function(idx){
+  var item=distExtraDraft[idx];
+  if(!item)return;
+  openUniversalNumPad({
+    title:item.displayName,
+    sub:"Masukkan jumlah masuk ("+item.unit+")",
+    unit:item.unit,
+    initial:item.qtyIn>0?String(item.qtyIn):"",
+    allowDecimal:false,
+    onConfirm:function(numVal){
+      distExtraDraft[idx].qtyIn=numVal||0;
+      renderDistCart();
+    }
+  });
+};
 window._tglDistOrd=function(idx){
+  if(!distOrderDraft[idx].checked&&(+distOrderDraft[idx].qtyIn||0)<=0){
+    window._openDistOrdNum(idx);
+    return;
+  }
   distOrderDraft[idx].checked=!distOrderDraft[idx].checked;
   renderDistCart();
 };
