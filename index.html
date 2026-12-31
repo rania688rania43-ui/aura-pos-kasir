@@ -2710,11 +2710,52 @@ var AUDIT_KEY="auraPos19AuditSessionsV2",REQ_KEY="auraPos19ReqV9";
 var DIST_KEY="auraPos19DistV9",DISTQ_KEY="auraPos19DistQueueV1",STOKMIN_KEY="auraPos19StokMinV1";
 var EXP_KEY="auraPos19ExpensesV1",EXP_NONE_KEY="auraPos19ExpNoneV1",CLOSED_KEY="auraPos19ClosedDatesV1";
 
-var RACIK_KEY="auraPosRacikQueueV1",CUST_KEY="auraPosCustomersV1";
+var RACIK_KEY="auraPosRacikQueueV1",CUST_KEY="auraPosCustomersV1",DEL_IDS_KEY="auraPosDeletedIdsV1",RESET_EPOCH_KEY="auraPosResetEpochV1";
 var racikQueue=JSON.parse(localStorage.getItem(RACIK_KEY)||"[]");
 var customers=JSON.parse(localStorage.getItem(CUST_KEY)||"[]");
+var deletedIds=JSON.parse(localStorage.getItem(DEL_IDS_KEY)||"[]");
+var localResetEpoch=Number(localStorage.getItem(RESET_EPOCH_KEY)||"0");
 function saveRacikQueue(){try{localStorage.setItem(RACIK_KEY,JSON.stringify(racikQueue));}catch(e){}}
 function saveCustomers(){try{localStorage.setItem(CUST_KEY,JSON.stringify(customers));}catch(e){}}
+function saveDeletedIds(){try{localStorage.setItem(DEL_IDS_KEY,JSON.stringify(deletedIds));}catch(e){}}
+function recordDeletedId(idStr){
+  if(!idStr)return;
+  if(deletedIds.indexOf(idStr)<0)deletedIds.unshift(idStr);
+  if(deletedIds.length>500)deletedIds=deletedIds.slice(0,500);
+  saveDeletedIds();
+  if(!Array.isArray(data.deletedIds))data.deletedIds=[];
+  if(data.deletedIds.indexOf(idStr)<0)data.deletedIds.unshift(idStr);
+  if(data.deletedIds.length>500)data.deletedIds=data.deletedIds.slice(0,500);
+  saveMaster();
+}
+function applyCentralSyncFilters(){
+  var serverEpoch=Number(data.resetEpoch||0);
+  if(serverEpoch>0&&serverEpoch>localResetEpoch){
+    sales=[];stocks={};stockIns=[];distHistory=[];distQueue=[];
+    expenses=[];noExpenseFlags={};closedDates={};delReqs=[];
+    auditSessions=[];racikQueue=[];cart=[];satuanDraft=[];
+    saveSales();saveStocks();saveStockIns();saveDistHistory();saveDistQueue();
+    saveExpenses();saveNoExpenseFlags();saveClosedDates();saveReqs();
+    saveAuditSessions();saveRacikQueue();
+    localResetEpoch=serverEpoch;
+    try{localStorage.setItem(RESET_EPOCH_KEY,String(serverEpoch));}catch(e){}
+    if(session)ensureOutletStock(session.outlet);
+    return true;
+  }
+  var mergedDel=Array.from(new Set([].concat(deletedIds||[],data.deletedIds||[])));
+  if(mergedDel.length){
+    deletedIds=mergedDel;saveDeletedIds();
+    var beforeS=sales.length,beforeE=expenses.length,beforeD=distHistory.length;
+    sales=sales.filter(function(s){return deletedIds.indexOf(s.id)<0;});
+    expenses=expenses.filter(function(x){return deletedIds.indexOf(x.id)<0;});
+    distHistory=distHistory.filter(function(d){return deletedIds.indexOf(d.id)<0;});
+    distQueue=distQueue.filter(function(d){return deletedIds.indexOf(d.id)<0;});
+    if(sales.length!==beforeS)saveSales();
+    if(expenses.length!==beforeE)saveExpenses();
+    if(distHistory.length!==beforeD){saveDistHistory();saveDistQueue();}
+  }
+  return false;
+}
 var data=null,sales=[],stocks={},stockIns=[],cart=[],currentPct=null,session=null,delReqs=[],activeRacikJobId=null,selectedCustomer=null;
 var distCart=[],distQueue=[],stokMinOverride={},expenses=[],noExpenseFlags={},closedDates={};
 try{data=JSON.parse(localStorage.getItem(KEY));}catch(e){}
@@ -5339,12 +5380,13 @@ async function pullCloudData(){
       (data.mixes||[]).forEach(function(m){if(m.code===undefined){var mm=String(m.name||"").match(/^(Al|Et|Eta)\s*-\s*(.+)$/i);if(mm){m.code=mm[1];m.displayName=mm[2];}else{m.code="";m.displayName=m.name||"";}}if(!m.displayName)m.displayName=m.name||"";if(m.price===undefined)m.price=(m.buy||0);delete m.min;delete m.buy;});
       (data.purchases||[]).forEach(function(b){if(b.code===undefined)b.code="";if(!b.displayName)b.displayName=b.name||"";if(b.price===undefined)b.price=(b.buy||0);delete b.min;delete b.buy;});
       (data.additionals||[]).forEach(function(a){if(a.code===undefined)a.code="";if(!a.displayName)a.displayName=a.name||"";a.price=0;});
+      applyCentralSyncFilters();
       saveMaster();renderLoginOutlets();renderOutletList();renderEmployeeSetting();renderExpCatSetting();if(session)all();
     }
     if(j&&j.stokMin){stokMinOverride=j.stokMin;saveStokMin();if(session)renderMinTable();}
     if(j&&Array.isArray(j.sales)&&j.sales.length){
       j.sales.forEach(function(cs){
-        if(cs.id&&!sales.some(function(ls){return ls.id===cs.id;})){
+        if(cs.id&&deletedIds.indexOf(cs.id)<0&&!sales.some(function(ls){return ls.id===cs.id;})){
           sales.push({
             outlet:cs.outlet,id:cs.id,date:String(cs.date).slice(0,10),time:cs.time,method:cs.method,staff:cs.staff||"",
             items:[{parfum:cs.summary,vol:(typeof cs.vol==="number"?cs.vol:0),pct:(typeof cs.pct==="number"?cs.pct:0),campuran:cs.campuran||"",botol:cs.botol||"",subtotal:cs.total}],
@@ -5480,15 +5522,25 @@ el("resetBtn").onclick=function(){
         toast("❌ PIN Admin salah! Reset dibatalkan.","err");
         return false;
       }
+      var newEpoch=Date.now();
+      data.resetEpoch=newEpoch;
+      data.deletedIds=[];
+      deletedIds=[];saveDeletedIds();
+      localResetEpoch=newEpoch;
+      try{localStorage.setItem(RESET_EPOCH_KEY,String(newEpoch));}catch(e){}
       sales=[];stocks={};stockIns=[];distHistory=[];distQueue=[];
       expenses=[];noExpenseFlags={};closedDates={};delReqs=[];
       auditSessions=[];racikQueue=[];cart=[];satuanDraft=[];
-      saveSales();saveStocks();saveStockIns();saveDistHistory();saveDistQueue();
+      saveMaster();saveSales();saveStocks();saveStockIns();saveDistHistory();saveDistQueue();
       saveExpenses();saveNoExpenseFlags();saveClosedDates();saveReqs();
       saveAuditSessions();saveRacikQueue();
+      if(data.shop.webhook){
+        fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"CLEAR_TRANSACTIONS",resetEpoch:newEpoch})}).catch(function(){});
+      }
+      pushCloudMaster();
       if(session)ensureOutletStock(session.outlet);
       all();
-      toast("✅ Semua transaksi & stok berhasil di-reset ke 0!","ok");
+      toast("✅ Reset Total Berhasil! HP & Cloud kembali ke 0.","ok");
     });
 };
 
@@ -5793,8 +5845,10 @@ window._delExpense=function(id){
   modal("Hapus Pengeluaran",
     '<p class="note">Hapus catatan pengeluaran <strong>'+esc(ex.category)+' ('+fmt(ex.amount)+')</strong>?</p>',
     function(){
+           recordDeletedId(ex.id);
       expenses.splice(idx,1);saveExpenses();renderReport();
       if(session&&session.role!=="staff")renderExpenseMgmt();
+      if(session&&(session.role==="admin"||session.role==="admin_branch"))pushCloudMaster();
       toast("Catatan pengeluaran dihapus.","warn");
     });
 };
@@ -5992,7 +6046,9 @@ window._devDelSale=function(id){
         var bObj=data.purchases.find(function(x){return x.name===it.botol;});
         if(bObj&&bObj.price>0)cur.purchases[it.botol]=(cur.purchases[it.botol]||0)+1;
       });
+      recordDeletedId(trx.id);
       saveStocks();sales.splice(idx,1);saveSales();all();
+      pushCloudMaster();
       toast("✅ Nota dihapus & stok dikembalikan.","ok");
     });
 };
@@ -6013,12 +6069,14 @@ el("closingBtn").onclick=async function(){
   var snap=[];
   ensureOutletStock(session.outlet);
   data.perfumes.forEach(function(p){
-    var q=stocks[session.outlet].current.perfumes[p.name]||0,m=getStokMin(session.outlet,"perfumes",p.name);
-    snap.push({cat:"Bibit",name:p.name,displayName:p.displayName||p.name,qty:q.toFixed(1)+" ml",min:m,status:q<=m?"WAJIB ORDER":"AMAN"});
+    var q=stocks[session.outlet].current.perfumes[p.name]||0;
+    if(q>0){
+      var m=getStokMin(session.outlet,"perfumes",p.name);
+      snap.push({cat:"Bibit",name:p.name,displayName:p.displayName||p.name,qty:q.toFixed(1)+" ml",min:m,status:q<=m?"WAJIB ORDER":"AMAN"});
+    }
   });
   try{
-    await fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),transactions:list,expenses:dayExps,stockSnapshot:snap})});
-      list.forEach(function(s){s.synced=true;});
+    fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),transactions:list,expenses:dayExps,stockSnapshot:snap})}).catch(function(){});
     closedDates[session.outlet+"|"+d]=true;
     saveClosedDates();
     saveSales();renderReport();toast("✅ Closing berhasil! Data tanggal "+d+" dikunci.","ok");
@@ -6211,6 +6269,7 @@ window._acceptReq=async function(reqId){
         saveStocks();
         dist.items.splice(iIdx,1);
         if(dist.items.length===0){
+          recordDeletedId(dist.id);
           distHistory.splice(didx,1);
         }else{
           var tN=0,tNet=0;
@@ -6235,7 +6294,8 @@ window._acceptReq=async function(reqId){
       saveStocks();stockIns.splice(sidx,1);saveStockIns();
     }
   }
-  r.status="accepted";saveReqs();all();await pushCloudReqs();
+  if(r.targetId)recordDeletedId(r.targetId);
+  r.status="accepted";saveReqs();all();await pushCloudReqs();await pushCloudMaster();
   toast("✅ Pengajuan diterima & stok diperbarui.","ok");
 };
 window._rejectReq=async function(reqId){
@@ -6745,6 +6805,7 @@ window._adminDelDistItem=function(distId,itemIdx){
   saveStocks();
   dist.items.splice(itemIdx,1);
   if(dist.items.length===0){
+    recordDeletedId(dist.id);
     distHistory.splice(didx,1);
   }else{
     var tN=0,tNet=0;
@@ -6752,6 +6813,7 @@ window._adminDelDistItem=function(distId,itemIdx){
     dist.totalNormal=tN;dist.totalNetto=tNet;
   }
   saveDistHistory();
+  pushCloudMaster();
   el("editModal").classList.add("hide");
   all();
   toast("✅ Item distribusi dihapus & stok disesuaikan.","ok");
