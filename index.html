@@ -3508,7 +3508,7 @@ function startUserSession(outlet,role,staffLabel){
   }
 }
 function performLogout(){
-  session=null;cart=[];hasUnsavedChanges=false;
+  session=null;cart=[];hasUnsavedChanges=false;ksSelectedOutlet="";
   try{localStorage.removeItem("auraPosActiveSessionV1");}catch(e){}
   el("mainApp").classList.add("hide");
   el("mainApp").classList.remove("view-only-lock");
