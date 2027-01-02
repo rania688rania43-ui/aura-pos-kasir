@@ -805,6 +805,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <button type="button" class="tab role-admin hide" id="tAdmin"><span class="tab-ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span><span>Master</span><span id="reqBadgeCount" class="badge alert hide">0</span></button>
 <button type="button" class="tab role-admin hide" id="tSetting"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></span><span>Setting</span></button>
 <button type="button" class="tab role-mgmt hide" id="tMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Laporan</span><span id="notifBadge" class="badge alert hide">0</span></button>
+<button type="button" class="tab role-mgmt role-admin hide" id="tAnalisa"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span><span>Analisa</span></button>
 <button type="button" class="tab role-mgmt hide" id="tExpenseMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>Keluar</span></button>
 <button type="button" class="tab role-admin hide" id="tNotif"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span>Notif</span><span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
 </div>
@@ -1988,6 +1989,95 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
       </div>
     </div>
     <div id="custPageList"></div>
+  </div>
+</section>
+
+<!-- ============ HALAMAN KHUSUS: PUSAT ANALISA & BALANCING 19 TOKO ============ -->
+<section id="secAnalisa" class="hide">
+  <div class="sec-sticky-top">
+    <div class="card" style="padding:9px 12px;margin:0 0 6px">
+      <div class="row" style="margin-bottom:6px">
+        <div class="adminhead" style="margin:0;font-size:14px">🔍 Pusat Analisa &amp; Balancing</div>
+        <button type="button" class="btn secondary sm" id="anExportBtn" style="padding:4px 8px;font-size:11px">📤 Export</button>
+      </div>
+      <div class="laporan-filter" style="margin:0;align-items:center">
+        <input type="date" id="anDateInput" style="padding:5px 8px;font-size:12px">
+        <select id="anMonthSelect" style="padding:5px 8px;font-size:12px"></select>
+        <select id="anYearSelect" style="padding:5px 8px;font-size:12px"></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="report-tabs" id="analisaSubTabs">
+    <button type="button" class="report-tab active" data-atab="closing">🚦 Status Closing</button>
+    <button type="button" class="report-tab" data-atab="balancing">⚖️ Balancing Data</button>
+    <button type="button" class="report-tab" data-atab="omzet">📈 Analisa Omzet</button>
+    <button type="button" class="report-tab" data-atab="anomali">🚨 Radar Anomali</button>
+  </div>
+
+  <!-- SUB-TAB 1: RADAR STATUS CLOSING HARIAN & REKAP BULANAN -->
+  <div class="analisa-section" data-asec="closing">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kp-label">SUDAH CLOSING (TGL PILIH)</div><div class="kp-val" id="anClDone" style="color:var(--green)">0 / 19</div><div class="kp-sub flat" id="anClDateLbl">—</div></div>
+      <div class="kpi-card"><div class="kp-label">BELUM CLOSING / ALFA</div><div class="kp-val" id="anClMiss" style="color:var(--red)">0 Toko</div><div class="kp-sub flat" id="anClPendingTx">0 toko ada nota belum closing</div></div>
+    </div>
+    <div class="card">
+      <div class="adminhead">🚦 Pantauan Closing Harian 19 Cabang</div>
+      <p class="note"><strong>🟢 Sudah Closing</strong> · <strong>🟡 Ada Nota Belum Closing</strong> · <strong>🔴 Belum Lapor / Tidak Closing</strong></p>
+      <div id="anClosingDailyList"></div>
+    </div>
+    <div class="card">
+      <div class="adminhead">📅 Rekap Kepatuhan Closing Bulan Terpilih</div>
+      <p class="note">Menghitung jumlah hari cabang berjualan namun tidak melakukan Closing pada bulan terpilih.</p>
+      <div id="anClosingMonthlyList"></div>
+    </div>
+  </div>
+
+  <!-- SUB-TAB 2: BALANCING STOK FISIK VS SISTEM & BARANG MASUK VS TERJUAL -->
+  <div class="analisa-section hide" data-asec="balancing">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kp-label">TOTAL SELISIH LOSE AUDIT</div><div class="kp-val" id="anBalLoseRp" style="color:var(--red)">Rp0</div><div class="kp-sub flat" id="anBalLoseMl">0 ml · 0 pcs hilang</div></div>
+      <div class="kpi-card"><div class="kp-label">CABANG TIDAK SEIMBANG</div><div class="kp-val" id="anBalMismatchCnt" style="color:#d97706">0 Toko</div><div class="kp-sub flat">rasio &lt;80% atau ada LOSE</div></div>
+    </div>
+    <div class="card">
+      <div class="adminhead">⚖️ Tabel Balancing &amp; Ketidakcocokan 19 Cabang</div>
+      <p class="note">Membandingkan <strong>Cairan/Botol Masuk Bersih vs Terjual</strong>, <strong>Selisih Cek Stok Fisik (LOSE)</strong>, serta <strong>Setoran Tunai Bersih</strong>.</p>
+      <div style="overflow-x:auto"><table class="data-table" id="anBalancingTable"></table></div>
+    </div>
+    <div class="card">
+      <div class="adminhead">🛡️ Rincian Selisih Audit Stok Fisik (LOSE / LEBIH)</div>
+      <div id="anAuditDiffList"></div>
+    </div>
+  </div>
+
+  <!-- SUB-TAB 3: ANALISA OMZET & PERTUMBUHAN BULAN KE BULAN -->
+  <div class="analisa-section hide" data-asec="omzet">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kp-label">OMZET BULAN TERPILIH</div><div class="kp-val" id="anOmzCur">Rp0</div><div class="kp-sub" id="anOmzDelta">—</div></div>
+      <div class="kpi-card"><div class="kp-label">OMZET BULAN SEBELUMNYA</div><div class="kp-val" id="anOmzPrev" style="color:#64748b">Rp0</div><div class="kp-sub flat">pembanding MoM</div></div>
+    </div>
+    <div class="card">
+      <div class="adminhead">📊 Performa &amp; Pertumbuhan Omzet per Cabang</div>
+      <p class="note">Membandingkan omzet bulan terpilih terhadap bulan sebelumnya beserta rata-rata nilai transaksi per nota.</p>
+      <div id="anOmzetBranchList"></div>
+    </div>
+  </div>
+
+  <!-- SUB-TAB 4: RADAR ANOMALI & DETEKSI KECURANGAN -->
+  <div class="analisa-section hide" data-asec="anomali">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kp-label">ITEM DI LUAR ORDER</div><div class="kp-val" id="anAnoExtraCnt" style="color:#d97706">0 Item</div><div class="kp-sub flat">permintaan manual cabang</div></div>
+      <div class="kpi-card"><div class="kp-label">AJUAN HAPUS &amp; LUPA CATAT</div><div class="kp-val" id="anAnoDelCnt" style="color:var(--red)">0 Kejadian</div><div class="kp-sub flat" id="anAnoLowPctSub">0 nota kadar ≤30%</div></div>
+    </div>
+    <div class="card">
+      <div class="adminhead">🚨 Peringkat Skor Kejanggalan Cabang</div>
+      <p class="note">Cabang dengan kombinasi <strong>LOSE stok, permintaan di luar order, pengajuan hapus nota, &amp; transaksi Lupa Catat</strong> terbanyak.</p>
+      <div id="anAnomaliBranchList"></div>
+    </div>
+    <div class="card">
+      <div class="adminhead">📋 Log Aktivitas Mencurigakan Terbaru</div>
+      <div id="anAnomaliLogList"></div>
+    </div>
   </div>
 </section>
 
@@ -8223,6 +8313,7 @@ function all(){
   else if(currentTabId==="tKelolaStok"&&activeKsSub){openKsSub(activeKsSub);}
   if(session&&(session.role==="management"||session.role==="admin")){
     if(currentTabId==="tMgmt")renderMgmt();
+    if(currentTabId==="tAnalisa")renderAnalisaPage();
     if(currentTabId==="tExpenseMgmt")renderExpenseMgmt();
   }
 }
@@ -8231,7 +8322,7 @@ var currentTabId="tKasir";
 var TAB_MAP={
   tKasir:"secKasir", tLaporan:"secLaporan", tOrder:"secOrder", tGrafik:"secGrafik",
   tStokMasuk:"secStokMasuk", tKelolaStok:"secKelolaStok",
-  tAdmin:"secMaster", tSetting:"secSetting", tMgmt:"secMgmt", tExpenseMgmt:"secExpenseMgmt", tNotif:"secNotif",
+  tAdmin:"secMaster", tSetting:"secSetting", tMgmt:"secMgmt", tAnalisa:"secAnalisa", tExpenseMgmt:"secExpenseMgmt", tNotif:"secNotif",
   tCustomer:"secCustomer"
 };
 function getHomeTab(){
@@ -8302,6 +8393,7 @@ function setTab(id,slideDir){
   if(id==="tAdmin"){updateDistHargaBeliWarn();}
   if(id==="tSetting"){renderOutletList();renderEmployeeSetting();renderExpCatSetting();renderCapacityList();renderDistQtyMasterList();}
   if(id==="tMgmt")renderMgmt();
+  if(id==="tAnalisa"){initAnalisaFilters();renderAnalisaPage();}
   if(id==="tExpenseMgmt"){initExpenseMgmtFilters();renderExpenseMgmt();}
   if(id==="tNotif"){renderAdminNotif();renderDevRequests();}
   if(id==="tCustomer"){renderCustomerPage();}
@@ -8312,7 +8404,7 @@ Object.keys(TAB_MAP).forEach(function(id){if(el(id))el(id).onclick=function(){se
 
 var TAB_LABELS={
   tKasir:"Kasir",tLaporan:"Closing",tOrder:"Order",tStokMasuk:"Distribusi",tGrafik:"Grafik",
-  tKelolaStok:"Kelola Stok",tAdmin:"Master",tSetting:"Setting",tMgmt:"Laporan",tExpenseMgmt:"Pengeluaran",tNotif:"Notif"
+  tKelolaStok:"Kelola Stok",tAdmin:"Master",tSetting:"Setting",tMgmt:"Laporan",tAnalisa:"Analisa",tExpenseMgmt:"Pengeluaran",tNotif:"Notif"
 };
 function getVisibleTabIds(){
   return Array.from(document.querySelectorAll("#navTabs .tab:not(.hide)")).map(function(t){return t.id;});
@@ -8751,9 +8843,247 @@ document.addEventListener("focusin",function(e){
   });
 });
 
-try{localStorage.removeItem("auraPosActiveSessionV1");}catch(e){}
-pruneOldData();
-renderLoginOutlets();
+/* ================== MESIN PUSAT ANALISA & BALANCING 19 TOKO ================== */
+var analisaFiltersReady=false;
+function initAnalisaFilters(){
+  if(!analisaFiltersReady){
+    populateMonthYearSelects("anMonthSelect","anYearSelect");
+    if(el("anDateInput")&&!el("anDateInput").value)el("anDateInput").value=todayStr();
+    analisaFiltersReady=true;
+  }
+}
+document.querySelectorAll("#analisaSubTabs .report-tab").forEach(function(btn){
+  btn.onclick=function(){
+    document.querySelectorAll("#analisaSubTabs .report-tab").forEach(function(b){b.classList.remove("active");});
+    this.classList.add("active");
+    var t=this.getAttribute("data-atab");
+    document.querySelectorAll("#secAnalisa .analisa-section").forEach(function(s){
+      s.classList.toggle("hide",s.getAttribute("data-asec")!==t);
+    });
+  };
+});
+["anDateInput","anMonthSelect","anYearSelect"].forEach(function(id){
+  if(el(id))el(id).onchange=renderAnalisaPage;
+});
+
+function renderAnalisaPage(){
+  if(!session)return;
+  initAnalisaFilters();
+  var targetDate=(el("anDateInput")&&el("anDateInput").value)?el("anDateInput").value:todayStr();
+  var mIdx=parseInt(el("anMonthSelect")?el("anMonthSelect").value:new Date().getMonth(),10);
+  var yr=parseInt(el("anYearSelect")?el("anYearSelect").value:new Date().getFullYear(),10);
+  var b=getMonthBounds(mIdx,yr);
+  var prevDateObj=new Date(yr,mIdx-1,1);
+  var prevB=getMonthBounds(prevDateObj.getMonth(),prevDateObj.getFullYear());
+  var faktorSusutKasir=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
+  var limPct=getAutoCfg().minRecPct||30;
+
+  var doneCnt=0,pendingTxCnt=0,missCnt=0,dailyHtml="",monthlyHtml="";
+  var activeDatesInMonth=Array.from(new Set(
+    sales.filter(function(s){return s.date>=b.from&&s.date<=b.to&&s.date<=todayStr();}).map(function(s){return s.date;})
+  )).sort();
+
+  data.outlets.forEach(function(o){
+    var oSalesDay=sales.filter(function(s){return s.outlet===o&&s.date===targetDate;});
+    var oExpsDay=expenses.filter(function(x){return x.outlet===o&&x.date===targetDate;});
+    var isClosed=(isDateClosed(o,targetDate)||(oSalesDay.length>0&&oSalesDay.every(function(s){return !!s.synced;})));
+    var omzDay=oSalesDay.reduce(function(a,c){return a+c.total;},0);
+    var cashDay=oSalesDay.reduce(function(a,c){return a+(c.method==="Tunai"?c.total:0);},0);
+    var expDay=oExpsDay.reduce(function(a,c){return a+c.amount;},0);
+    var staffLbl=(oSalesDay[0]&&oSalesDay[0].staff)?oSalesDay[0].staff:"-";
+    var stBadge="",borderCol="#dc2626",subTxt="";
+
+    if(isClosed){
+      doneCnt++;borderCol="#16a34a";
+      stBadge='<span class="badge ok">🟢 Sudah Closing</span>';
+      subTxt='Omzet: <strong>'+fmt(omzDay)+'</strong> · Setor Tunai: <strong>'+fmt(Math.max(0,cashDay-expDay))+'</strong> · Penjaga: '+esc(staffLbl);
+    }else if(oSalesDay.length>0||oExpsDay.length>0){
+      pendingTxCnt++;missCnt++;borderCol="#d97706";
+      stBadge='<span class="badge wait">🟡 Belum Closing</span>';
+      subTxt='Ada <strong>'+oSalesDay.length+' nota ('+fmt(omzDay)+')</strong> belum di-Closing! · Penjaga: '+esc(staffLbl);
+    }else{
+      missCnt++;borderCol="#dc2626";
+      stBadge='<span class="badge alert">🔴 Tidak Lapor</span>';
+      subTxt='Belum ada transaksi maupun Closing Nihil pada '+targetDate;
+    }
+    dailyHtml+='<div class="item" style="border-left:4px solid '+borderCol+';background:#fff"><div class="row"><strong>🏪 '+esc(o)+'</strong>'+stBadge+'</div><div class="small" style="margin-top:4px">'+subTxt+'</div></div>';
+
+    var missedDays=activeDatesInMonth.filter(function(dtStr){
+      var hasS=sales.some(function(s){return s.outlet===o&&s.date===dtStr;});
+      var hasSynced=sales.some(function(s){return s.outlet===o&&s.date===dtStr&&s.synced;});
+      return !isDateClosed(o,dtStr)&&!hasSynced&&hasS;
+    });
+    var mBadge=missedDays.length===0?'<span class="badge ok">✅ Tertib</span>':'<span class="badge alert">⚠️ '+missedDays.length+' Hari Belum Closing</span>';
+    monthlyHtml+='<div class="item"><div class="row"><strong>🏪 '+esc(o)+'</strong>'+mBadge+'</div>'+(missedDays.length?'<div class="small" style="color:#b91c1c;margin-top:3px">Tanggal belum Closing: '+missedDays.join(", ")+'</div>':'<div class="small">Semua hari aktif sudah di-Closing.</div>')+'</div>';
+  });
+  if(el("anClDone"))el("anClDone").textContent=doneCnt+" / "+data.outlets.length;
+  if(el("anClDateLbl"))el("anClDateLbl").textContent="Tanggal: "+targetDate;
+  if(el("anClMiss"))el("anClMiss").textContent=missCnt+" Toko";
+  if(el("anClPendingTx"))el("anClPendingTx").textContent=pendingTxCnt+" toko ada nota belum closing";
+  if(el("anClosingDailyList"))el("anClosingDailyList").innerHTML=dailyHtml;
+  if(el("anClosingMonthlyList"))el("anClosingMonthlyList").innerHTML=monthlyHtml;
+  var totLoseRp=0,totLoseMl=0,totLosePcs=0,mismatchCnt=0;
+  var balRows='<tr><th>Cabang</th><th class="right">Cairan Msk/Klr</th><th class="right">Lose Audit</th><th class="right">Setoran Tunai</th></tr>';
+  var auditDiffItems=[];
+
+  var branchMetrics=data.outlets.map(function(o){
+    var mSales=sales.filter(function(s){return s.outlet===o&&s.date>=b.from&&s.date<=b.to;});
+    var prevSales=sales.filter(function(s){return s.outlet===o&&s.date>=prevB.from&&s.date<=prevB.to;});
+    var mDists=distHistory.filter(function(d){return d.outlet===o&&d.date>=b.from&&d.date<=b.to;});
+    var mExps=expenses.filter(function(x){return x.outlet===o&&x.date>=b.from&&x.date<=b.to;});
+    var mAudits=(auditSessions||[]).filter(function(a){return a.outlet===o&&a.status==="final"&&a.date>=b.from&&a.date<=b.to;});
+    var mReqs=(delReqs||[]).filter(function(r){return r.outlet===o&&r.date>=b.from&&r.date<=b.to;});
+
+    var omzCur=mSales.reduce(function(a,c){return a+c.total;},0);
+    var omzPrev=prevSales.reduce(function(a,c){return a+c.total;},0);
+    var cashCur=mSales.reduce(function(a,c){return a+(c.method==="Tunai"?c.total:0);},0);
+    var expCur=mExps.reduce(function(a,c){return a+c.amount;},0);
+    var netCash=cashCur-expCur;
+
+    var liqIn=0,liqOut=0,botIn=0,botOut=0,extraList=[];
+    mDists.forEach(function(d){
+      (d.items||[]).forEach(function(it){
+        if(it.cat==="additionals")return;
+        if(it.cat==="perfumes"||it.cat==="mixes")liqIn+=(+it.qtyNet||0);
+        else if(it.cat==="purchases"){
+          var bObj=data.purchases.find(function(x){return x.name===it.name;});
+          if(bObj&&bObj.price>0)botIn+=(+it.qtyNet||+it.qtyIn||0);
+        }
+        if(it.fromOrder===false||String(it.note||"").indexOf("Di Luar Order")>=0){
+          extraList.push({outlet:o,date:d.date,name:it.name,qty:it.qtyIn,unit:it.unit});
+        }
+      });
+    });
+
+    var lupaCatatCnt=0,lowPctCnt=0;
+    mSales.forEach(function(s){
+      (s.items||[]).forEach(function(it){
+        if(String(it.parfum||"").toLowerCase().indexOf("lupa catat")>=0)lupaCatatCnt++;
+        if(!it.isSatuan&&(+it.pct||0)>0&&(+it.pct||0)<=limPct)lowPctCnt++;
+        if(it.isMix&&Array.isArray(it.mixParts)){
+          it.mixParts.forEach(function(mp){liqOut+=((+mp.oil||0)*faktorSusutKasir);});
+        }else if((+it.oil||0)>0){
+          liqOut+=((+it.oil||0)*faktorSusutKasir);
+        }
+        if((+it.sol||0)>0)liqOut+=(+it.sol||0);
+        if(it.botol&&it.botol!=="-"){
+          var bObj2=data.purchases.find(function(x){return x.name===it.botol;});
+          var bQty=it.botolQty||(it.isSatuan?0:1);
+          if(bObj2&&bObj2.price>0&&bQty>0)botOut+=bQty;
+        }
+      });
+    });
+
+    var loseMl=0,losePcs=0,loseRp=0;
+    mAudits.forEach(function(au){
+      (au.items||[]).forEach(function(it){
+        var diff=+(it.act-it.sys).toFixed(1);
+        if(diff!==0){
+          var pr=getHargaBeli(it.cat,it.name);
+          var rpDiff=diff*pr;
+          if(diff<0){
+            if(it.unit==="ml")loseMl+=Math.abs(diff);
+            else losePcs+=Math.abs(diff);
+            loseRp+=Math.abs(rpDiff);
+          }
+          auditDiffItems.push({outlet:o,date:au.date,id:au.id,name:it.displayName||it.name,diff:diff,unit:it.unit,rp:rpDiff});
+        }
+      });
+    });
+
+    totLoseRp+=loseRp;totLoseMl+=loseMl;totLosePcs+=losePcs;
+    var ratio=liqIn>0?Math.round((liqOut/liqIn)*100):(liqOut>0?999:-1);
+    var isMismatch=(loseRp>0||(liqIn>0&&ratio<80)||netCash<0);
+    if(isMismatch)mismatchCnt++;
+
+    var anomaliScore=(loseRp>0?3:0)+(extraList.length*2)+(mReqs.length*2)+lupaCatatCnt+lowPctCnt;
+    return {
+      outlet:o,omzCur:omzCur,omzPrev:omzPrev,notaCnt:mSales.length,netCash:netCash,
+      liqIn:liqIn,liqOut:liqOut,botIn:botIn,botOut:botOut,ratio:ratio,
+      loseMl:loseMl,losePcs:losePcs,loseRp:loseRp,isMismatch:isMismatch,
+      extraList:extraList,reqCnt:mReqs.length,lupaCatatCnt:lupaCatatCnt,lowPctCnt:lowPctCnt,
+      anomaliScore:anomaliScore
+    };
+  });
+  branchMetrics.forEach(function(m){
+    var rStr=m.ratio<0?"-":(m.ratio===999?"Stok Lama":(m.ratio+"%"));
+    var rCls=(m.liqIn>0&&m.ratio<80)?"color:#dc2626;font-weight:800":"";
+    var loseTxt=m.loseRp>0?('<span style="color:#dc2626;font-weight:800">-'+fmt(m.loseRp)+'</span>'):'<span style="color:#16a34a">0</span>';
+    balRows+='<tr style="'+(m.isMismatch?'background:#fef2f2':'')+'"><td><strong>'+esc(m.outlet)+'</strong><div class="small" style="'+rCls+'">Rasio: '+rStr+'</div></td><td class="right">'+Math.round(m.liqIn)+' / '+Math.round(m.liqOut)+' ml<div class="small">Botol: '+Math.round(m.botIn)+'/'+Math.round(m.botOut)+'</div></td><td class="right">'+loseTxt+'</td><td class="right"><strong>'+fmt(m.netCash)+'</strong></td></tr>';
+  });
+  if(el("anBalLoseRp"))el("anBalLoseRp").textContent=fmt(totLoseRp);
+  if(el("anBalLoseMl"))el("anBalLoseMl").textContent=totLoseMl.toFixed(1)+" ml · "+Math.round(totLosePcs)+" pcs hilang";
+  if(el("anBalMismatchCnt"))el("anBalMismatchCnt").textContent=mismatchCnt+" Toko";
+  if(el("anBalancingTable"))el("anBalancingTable").innerHTML=balRows;
+  if(el("anAuditDiffList")){
+    el("anAuditDiffList").innerHTML=auditDiffItems.slice(0,30).map(function(ad){
+      var isLose=ad.diff<0;
+      return '<div class="item" style="border-left:4px solid '+(isLose?'#dc2626':'#0284c7')+'"><div class="row"><div><strong>'+esc(ad.name)+'</strong><div class="small">🏪 '+esc(ad.outlet)+' · 📅 '+ad.date+' ('+ad.id+')</div></div><strong style="color:'+(isLose?'#dc2626':'#0284c7')+'">'+(ad.diff>0?'+':'')+ad.diff+' '+ad.unit+' ('+fmt(ad.rp)+')</strong></div></div>';
+    }).join("")||'<p class="note" style="color:#16a34a;font-weight:700">✅ Tidak ada selisih audit stok fisik pada periode ini.</p>';
+  }
+
+  var allOmzCur=branchMetrics.reduce(function(a,c){return a+c.omzCur;},0);
+  var allOmzPrev=branchMetrics.reduce(function(a,c){return a+c.omzPrev;},0);
+  if(el("anOmzCur"))el("anOmzCur").textContent=fmt(allOmzCur);
+  if(el("anOmzPrev"))el("anOmzPrev").textContent=fmt(allOmzPrev);
+  if(el("anOmzDelta")){
+    if(allOmzPrev>0){
+      var dPct=Math.round(((allOmzCur-allOmzPrev)/allOmzPrev)*100);
+      el("anOmzDelta").textContent=(dPct>=0?("▲ +"+dPct+"%"):("▼ "+dPct+"%"))+" vs "+prevB.label;
+      el("anOmzDelta").className="kp-sub "+(dPct>=0?"up":"down");
+    }else{
+      el("anOmzDelta").textContent="Periode: "+b.label;
+      el("anOmzDelta").className="kp-sub flat";
+    }
+  }
+  if(el("anOmzetBranchList")){
+    var sortedOmz=branchMetrics.slice().sort(function(a,c){return c.omzCur-a.omzCur;});
+    el("anOmzetBranchList").innerHTML=sortedOmz.map(function(m){
+      var growthHtml='<span class="badge info">Baru</span>';
+      if(m.omzPrev>0){
+        var gp=Math.round(((m.omzCur-m.omzPrev)/m.omzPrev)*100);
+        growthHtml=gp>=0?('<span class="badge ok">▲ +'+gp+'%</span>'):('<span class="badge alert">▼ '+gp+'%</span>');
+      }
+      var avgN=m.notaCnt>0?Math.round(m.omzCur/m.notaCnt):0;
+      return '<div class="item"><div class="row"><div><strong>🏪 '+esc(m.outlet)+'</strong> '+growthHtml+'</div><strong>'+fmt(m.omzCur)+'</strong></div><div class="small" style="margin-top:3px">Bulan lalu: '+fmt(m.omzPrev)+' · '+m.notaCnt+' nota (Rata-rata '+fmt(avgN)+'/nota)</div></div>';
+    }).join("");
+  }
+
+  var allExtras=[];
+  branchMetrics.forEach(function(m){allExtras=allExtras.concat(m.extraList);});
+  var totReqs=branchMetrics.reduce(function(a,c){return a+c.reqCnt;},0);
+  var totLc=branchMetrics.reduce(function(a,c){return a+c.lupaCatatCnt;},0);
+  var totLowP=branchMetrics.reduce(function(a,c){return a+c.lowPctCnt;},0);
+  if(el("anAnoExtraCnt"))el("anAnoExtraCnt").textContent=allExtras.length+" Item";
+  if(el("anAnoDelCnt"))el("anAnoDelCnt").textContent=(totReqs+totLc)+" Kejadian";
+  if(el("anAnoLowPctSub"))el("anAnoLowPctSub").textContent=totLowP+" nota kadar ≤"+limPct+"%";
+
+  if(el("anAnomaliBranchList")){
+    var sortedAno=branchMetrics.slice().sort(function(a,c){return c.anomaliScore-a.anomaliScore;});
+    el("anAnomaliBranchList").innerHTML=sortedAno.map(function(m){
+      var statusBdg=m.anomaliScore===0?'<span class="badge ok">✅ Aman</span>':(m.anomaliScore>=4?'<span class="badge alert">🚨 Waspada Tinggi</span>':'<span class="badge wait">⚠️ Perlu Cek</span>');
+      return '<div class="item" style="'+(m.anomaliScore>=4?'border-left:4px solid #dc2626;background:#fef2f2':'')+'"><div class="row"><strong>🏪 '+esc(m.outlet)+'</strong>'+statusBdg+'</div><div class="small" style="margin-top:4px">Lose Audit: <strong>'+fmt(m.loseRp)+'</strong> · Di Luar Order: <strong>'+m.extraList.length+'</strong> · Ajuan Hapus: <strong>'+m.reqCnt+'</strong> · Lupa Catat: <strong>'+m.lupaCatatCnt+'</strong></div></div>';
+    }).join("");
+  }
+  if(el("anAnomaliLogList")){
+    el("anAnomaliLogList").innerHTML=allExtras.slice(0,25).map(function(ex){
+      return '<div class="item" style="border-left:4px solid #d97706"><div class="row"><div><strong>⚠️ Di Luar Order: '+esc(ex.name)+'</strong><div class="small">🏪 '+esc(ex.outlet)+' · 📅 '+ex.date+'</div></div><span class="badge wait">+'+ex.qty+' '+ex.unit+'</span></div></div>';
+    }).join("")||'<p class="note" style="color:#16a34a;font-weight:700">✅ Tidak ada permintaan di luar order pada periode ini.</p>';
+  }
+  window._lastAnalisaMetrics=branchMetrics;
+  window._lastAnalisaLabel=b.label;
+}
+
+if(el("anExportBtn"))el("anExportBtn").onclick=function(){
+  var list=window._lastAnalisaMetrics||[];
+  if(!list.length){toast("Buka halaman Analisa terlebih dahulu.","err");return;}
+  var rows=[["CABANG","OMZET_BULAN_INI","OMZET_BULAN_LALU","JUMLAH_NOTA","CAIRAN_MASUK_ML","CAIRAN_TERJUAL_ML","RASIO_CAIRAN_PCT","LOSE_AUDIT_RP","SETORAN_TUNAI_BERSIH","DI_LUAR_ORDER","AJUAN_HAPUS","LUPA_CATAT"]];
+  list.forEach(function(m){
+    rows.push([m.outlet,m.omzCur,m.omzPrev,m.notaCnt,Math.round(m.liqIn),Math.round(m.liqOut),m.ratio<0?"-":(m.ratio===999?"Stok Lama":m.ratio+"%"),Math.round(m.loseRp),Math.round(m.netCash),m.extraList.length,m.reqCnt,m.lupaCatatCnt]);
+  });
+  downloadXls("Analisa_Balancing_"+(window._lastAnalisaLabel||todayStr()).replace(/\s+/g,"_")+".xls",rows);
+  toast("✅ Laporan Analisa & Balancing (.xls) diunduh.","ok");
+};
 renderMinOutletSelect();
 pullCloudData();
 var syncMs=Math.max(30,parseInt(getAutoCfg().syncSec,10)||120)*1000;
