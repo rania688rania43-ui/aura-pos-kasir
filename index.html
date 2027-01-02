@@ -9130,8 +9130,11 @@ if(el("anExportBtn"))el("anExportBtn").onclick=function(){
   downloadXls("Analisa_Balancing_"+(window._lastAnalisaLabel||todayStr()).replace(/\s+/g,"_")+".xls",rows);
   toast("✅ Laporan Analisa & Balancing (.xls) diunduh.","ok");
 };
+try{localStorage.removeItem("auraPosActiveSessionV1");}catch(e){}
+pruneOldData();
+renderLoginOutlets();
 var bootSp=el("appBootSplash");
-if(bootSp){bootSp.style.opacity="0";setTimeout(function(){bootSp.remove();},250);}
+if(bootSp){bootSp.style.opacity="0";setTimeout(function(){if(bootSp.parentNode)bootSp.remove();},220);}
 setTimeout(function(){
   renderMinOutletSelect();
   pullCloudData();
