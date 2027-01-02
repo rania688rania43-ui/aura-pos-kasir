@@ -5583,9 +5583,11 @@ async function pullCloudData(){
       if(sesiCek&&sesiCek.tipe==="KARYAWAN"&&Array.isArray(data.employees)&&data.employees.length>0){
         var kryCloud=data.employees.find(function(k){return String(k.pin||"").trim()===String(sesiCek.pin||"").trim();});
         var devCloud=String(kryCloud?kryCloud.deviceId:"").trim().toUpperCase();
-        if(kryCloud&&(kryCloud.status==="resign"||(devCloud&&devCloud!==devLokal))){
+        if(kryCloud&&kryCloud.status==="resign"){
           setSesiPerangkat(null);
           if(session){performLogout();}
+        }else if(kryCloud&&!devCloud&&devLokal){
+          kryCloud.deviceId=devLokal;
         }
       }
       if(!Array.isArray(data.expenseCategories)||!data.expenseCategories.length)data.expenseCategories=defaultExpCats.slice();
@@ -8764,7 +8766,7 @@ window._handleAndroidBack=function(){
   try{window.close();}catch(e){}
   history.go(-2);
 };
-window.addEventListener("popstate",window._handleAndroidBack);
+/* Navigasi Back ditangani langsung oleh tombol Back Android (AndroidBridge) & panah ← atas */
 
 document.querySelectorAll("#settingSubTabs .report-tab").forEach(function(btn){
   btn.onclick=function(){
