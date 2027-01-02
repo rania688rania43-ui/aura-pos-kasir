@@ -737,17 +737,33 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 
 <!-- ================= HALAMAN UTAMA 19 CABANG TOKO ================= -->
 <section id="loginScreen" class="hide">
-  <div class="hero" id="loginHero" style="text-align:center">
+  <div class="hero" id="loginHero" style="text-align:center;margin-bottom:14px">
     <h1 style="text-align:center;width:100%">AURA PERFUME</h1>
-    <div class="hero-capsules" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
-      <button type="button" class="btn-admin-gold" id="homeTokoBtn">Toko</button>
-      <button type="button" class="btn-admin-gold" id="homeCustomerBtn">Customer</button>
-      <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Management</button>
-      <button type="button" class="btn-admin-gold" id="homeAdminBtn">Admin</button>
-    </div>
+    <p style="text-align:center;margin-top:4px">Pilih Menu Masuk</p>
   </div>
 
-  <div class="outlet-grid" id="loginOutletCards"></div>
+  <div id="homeMainMenuWrap" style="display:flex;flex-direction:column;gap:12px;margin:8px 0">
+    <button type="button" class="btn" id="homeTokoBtn" style="margin:0;padding:18px 16px;font-size:17px;border-radius:16px;background:#5c6e58;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(92,110,88,.25)">
+      <span>🏪 Toko</span><span style="font-size:14px;opacity:.85">19 Cabang →</span>
+    </button>
+    <button type="button" class="btn" id="homeCustomerBtn" style="margin:0;padding:18px 16px;font-size:17px;border-radius:16px;background:#5c6e58;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(92,110,88,.25)">
+      <span>👥 Customer</span><span style="font-size:14px;opacity:.85">→</span>
+    </button>
+    <button type="button" class="btn" id="homeMgmtBtn" style="margin:0;padding:18px 16px;font-size:17px;border-radius:16px;background:#5c6e58;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(92,110,88,.25)">
+      <span>📊 Management</span><span style="font-size:14px;opacity:.85">→</span>
+    </button>
+    <button type="button" class="btn" id="homeAnalisaBtn" style="margin:0;padding:18px 16px;font-size:17px;border-radius:16px;background:#5c6e58;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(92,110,88,.25)">
+      <span>🔍 Analisa</span><span style="font-size:14px;opacity:.85">→</span>
+    </button>
+    <button type="button" class="btn" id="homeAdminBtn" style="margin:0;padding:18px 16px;font-size:17px;border-radius:16px;background:#5c6e58;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(92,110,88,.25)">
+      <span>⚙️ Admin</span><span style="font-size:14px;opacity:.85">→</span>
+    </button>
+  </div>
+
+  <div id="homeTokoListWrap" class="hide">
+    <button type="button" class="btn secondary" id="homeTokoBackBtn" style="margin:0 0 10px;padding:12px;font-size:14px;border-radius:12px;font-weight:800">← Kembali ke Menu Utama</button>
+    <div class="outlet-grid" id="loginOutletCards"></div>
+  </div>
   <select id="loginOutletSelect" class="hide"></select>
   <input type="hidden" id="loginRoleSelect" value="management">
   <input type="hidden" id="loginPersonalPinInput">
@@ -806,7 +822,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <button type="button" class="tab role-admin hide" id="tAdmin"><span class="tab-ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg></span><span>Master</span><span id="reqBadgeCount" class="badge alert hide">0</span></button>
 <button type="button" class="tab role-admin hide" id="tSetting"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></span><span>Setting</span></button>
 <button type="button" class="tab role-mgmt hide" id="tMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span><span>Laporan</span><span id="notifBadge" class="badge alert hide">0</span></button>
-<button type="button" class="tab role-mgmt role-admin hide" id="tAnalisa"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span><span>Analisa</span></button>
+<button type="button" class="tab role-mgmt hide" id="tAnalisa"><span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span><span>Analisa</span></button>
 <button type="button" class="tab role-mgmt hide" id="tExpenseMgmt"><span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></span><span>Keluar</span></button>
 <button type="button" class="tab role-admin hide" id="tNotif"><span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span>Notif</span><span id="notifBadgeAdmin" class="badge alert hide">0</span></button>
 </div>
@@ -3418,6 +3434,8 @@ function updateSessionHeaderLabel(){
     lblEl.innerHTML='<span>'+esc(session.outlet)+'</span> <span style="color:#fef08a;margin-left:4px">View Only</span>';
   }else if(session.isHomeCustomer){
     lblEl.innerHTML='<span style="color:#fef08a">DATA CUSTOMER</span> <span>Semua Toko</span>';
+  }else if(session.isHomeAnalisa){
+    lblEl.innerHTML='<span style="color:#fef08a">ANALISA &amp; BALANCING</span> <span>19 Cabang</span>';
   }else if(session.role==="management"){
     lblEl.innerHTML='<span style="color:#fef08a">MANAGEMENT</span> <span>Semua Cabang</span>';
   }else{
@@ -3473,9 +3491,8 @@ function renderLoginOutlets(){
       return;
     }
   }
-  if(el("homeTokoBtn"))el("homeTokoBtn").textContent="Toko";
-  if(el("homeAdminBtn"))el("homeAdminBtn").textContent="Admin";
-  if(el("homeMgmtBtn"))el("homeMgmtBtn").textContent="Management";
+  if(el("homeMainMenuWrap"))el("homeMainMenuWrap").classList.remove("hide");
+  if(el("homeTokoListWrap"))el("homeTokoListWrap").classList.add("hide");
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
       var isHome=(krySesi&&krySesi.outlet===o);
@@ -3591,11 +3608,24 @@ if(el("syncBeforeActBtn"))el("syncBeforeActBtn").onclick=async function(){
   toast("✅ Data diperbarui dari server.","ok");
 };
 if(el("homeTokoBtn"))el("homeTokoBtn").onclick=function(){
-  var cards=el("loginOutletCards");
-  if(cards){
-    cards.classList.remove("hide");
-    cards.scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  if(el("homeMainMenuWrap"))el("homeMainMenuWrap").classList.add("hide");
+  if(el("homeTokoListWrap"))el("homeTokoListWrap").classList.remove("hide");
+  window.scrollTo(0,0);
+};
+if(el("homeTokoBackBtn"))el("homeTokoBackBtn").onclick=function(){
+  if(el("homeTokoListWrap"))el("homeTokoListWrap").classList.add("hide");
+  if(el("homeMainMenuWrap"))el("homeMainMenuWrap").classList.remove("hide");
+  window.scrollTo(0,0);
+};
+if(el("homeAnalisaBtn"))el("homeAnalisaBtn").onclick=function(){
+  var sHp=getSesiPerangkat();
+  if(!sHp||(sHp.tipe!=="MANAGEMENT"&&sHp.tipe!=="ADMIN")){toast("⛔ Khusus Management / Admin.","err");return;}
+  var roleMap=(sHp.tipe==="ADMIN")?"admin":"management";
+  startUserSession(data.outlets[0]||"1. Kampung Utan",roleMap,"");
+  session.isHomeAnalisa=true;
+  updateSessionHeaderLabel();
+  if(el("navTabs"))el("navTabs").classList.add("hide");
+  setTab("tAnalisa");
 };
 if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
   var sHp=getSesiPerangkat();
@@ -8337,6 +8367,7 @@ var TAB_MAP={
 function getHomeTab(){
   if(!session)return "tKasir";
   if(session.isHomeCustomer)return "tCustomer";
+  if(session.isHomeAnalisa)return "tAnalisa";
   if(session.role==="management")return "tMgmt";
   if(session.role==="admin")return "tKelolaStok";
   return "tKasir";
@@ -8344,7 +8375,7 @@ function getHomeTab(){
 function updateTopBackBtn(){
   var btn=el("topBackBtn");
   if(!btn||!session)return;
-  if(session.isHomeCustomer){btn.classList.remove("hide");return;}
+  if(session.isHomeCustomer||session.isHomeAnalisa){btn.classList.remove("hide");return;}
   var home=getHomeTab();
   var inSub=(currentTabId==="tKelolaStok"&&activeKsSub) ||
             (currentTabId==="tMgmt"&&!el("mgmtDetailView").classList.contains("hide")) ||
@@ -8354,7 +8385,7 @@ function updateTopBackBtn(){
 }
 el("topBackBtn").onclick=function(){
   if(!session)return;
-  if(session.isHomeCustomer){performLogout();return;}
+  if(session.isHomeCustomer||session.isHomeAnalisa){performLogout();return;}
   if(currentTabId==="tKelolaStok"&&activeKsSub==="secAudit"&&el("auditDetailCard").style.display==="block"){
     el("auditDetailCard").style.display="none";
     updateTopBackBtn();
