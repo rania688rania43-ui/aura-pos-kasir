@@ -3491,8 +3491,11 @@ function renderLoginOutlets(){
       return;
     }
   }
-  if(el("homeMainMenuWrap"))el("homeMainMenuWrap").classList.remove("hide");
-  if(el("homeTokoListWrap"))el("homeTokoListWrap").classList.add("hide");
+  var isViewingOutlets=(el("homeTokoListWrap")&&!el("homeTokoListWrap").classList.contains("hide"));
+  if(!isViewingOutlets){
+    if(el("homeMainMenuWrap"))el("homeMainMenuWrap").classList.remove("hide");
+    if(el("homeTokoListWrap"))el("homeTokoListWrap").classList.add("hide");
+  }
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
       var isHome=(krySesi&&krySesi.outlet===o);
