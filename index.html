@@ -739,10 +739,11 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 <section id="loginScreen" class="hide">
   <div class="hero" id="loginHero" style="text-align:center">
     <h1 style="text-align:center;width:100%">AURA PERFUME</h1>
-    <div class="hero-capsules">
+    <div class="hero-capsules" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+      <button type="button" class="btn-admin-gold" id="homeTokoBtn">Toko</button>
       <button type="button" class="btn-admin-gold" id="homeCustomerBtn">Customer</button>
-      <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Laporan</button>
-      <button type="button" class="btn-admin-gold" id="homeAdminBtn">Pengaturan</button>
+      <button type="button" class="btn-admin-gold" id="homeMgmtBtn">Management</button>
+      <button type="button" class="btn-admin-gold" id="homeAdminBtn">Admin</button>
     </div>
   </div>
 
@@ -3472,8 +3473,9 @@ function renderLoginOutlets(){
       return;
     }
   }
-  if(el("homeAdminBtn"))el("homeAdminBtn").textContent="Pengaturan";
-  if(el("homeMgmtBtn"))el("homeMgmtBtn").textContent="Laporan";
+  if(el("homeTokoBtn"))el("homeTokoBtn").textContent="Toko";
+  if(el("homeAdminBtn"))el("homeAdminBtn").textContent="Admin";
+  if(el("homeMgmtBtn"))el("homeMgmtBtn").textContent="Management";
   if(el("loginOutletCards")){
     el("loginOutletCards").innerHTML=data.outlets.map(function(o){
       var isHome=(krySesi&&krySesi.outlet===o);
@@ -3587,6 +3589,13 @@ if(el("syncBeforeActBtn"))el("syncBeforeActBtn").onclick=async function(){
   await pullCloudData();
   this.disabled=false;this.textContent="🔄 Segarkan Data dari Server";
   toast("✅ Data diperbarui dari server.","ok");
+};
+if(el("homeTokoBtn"))el("homeTokoBtn").onclick=function(){
+  var cards=el("loginOutletCards");
+  if(cards){
+    cards.classList.remove("hide");
+    cards.scrollIntoView({behavior:"smooth",block:"start"});
+  }
 };
 if(el("homeAdminBtn"))el("homeAdminBtn").onclick=function(){
   var sHp=getSesiPerangkat();
