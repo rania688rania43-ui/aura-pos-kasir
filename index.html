@@ -2064,10 +2064,16 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     <div class="calc-title" id="uniNumPadTitle">Masukkan Angka</div>
   </div>
   <div class="calc-body">
-    <div class="calc-tagihan-box" style="text-align:center">
-      <div class="ct-lbl" id="uniNumPadSub">Ketuk angka di bawah</div>
-      <div class="ct-val" id="uniNumPadVal" style="font-size:32px;color:#5c6e58;margin-top:6px">0</div>
-      <div class="small" id="uniNumPadExtra" style="margin-top:4px;font-weight:700;color:#5c6e58"></div>
+    <div>
+      <div class="calc-tagihan-box" style="text-align:center">
+        <div class="ct-lbl" id="uniNumPadSub">Ketuk angka di bawah</div>
+        <div class="ct-val" id="uniNumPadVal" style="font-size:32px;color:#5c6e58;margin-top:6px">0</div>
+        <div class="small" id="uniNumPadExtra" style="margin-top:4px;font-weight:700;color:#5c6e58"></div>
+      </div>
+      <div class="calc-quick-grid hide" id="uniNumQuickGrid" style="margin-top:10px">
+        <button type="button" class="calc-quick-btn" data-uquick="100">100 ml</button>
+        <button type="button" class="calc-quick-btn" data-uquick="200">200 ml</button>
+      </div>
     </div>
     <div class="calc-numpad" id="uniNumPadKeys">
       <button type="button" class="calc-key" data-ukey="1">1</button>
@@ -8568,9 +8574,20 @@ function openUniversalNumPad(opts){
   uniNumStr=(initRaw&&initRaw!=="0")?initRaw:"";
   if(el("uniNumPadTitle"))el("uniNumPadTitle").textContent=uniNumOpts.title||"Masukkan Angka";
   if(el("uniNumPadSub"))el("uniNumPadSub").textContent=uniNumOpts.sub||"Ketuk angka lalu tekan OK";
+  var qGrid=el("uniNumQuickGrid");
+  if(qGrid){
+    var isMl=(String(uniNumOpts.unit||"").toLowerCase()==="ml"&&!uniNumOpts.isCurrency);
+    qGrid.classList.toggle("hide",!isMl);
+  }
   refreshUniNumDisplay();
   el("universalNumPadModal").classList.remove("hide");
 }
+document.querySelectorAll("#uniNumQuickGrid .calc-quick-btn").forEach(function(btn){
+  btn.onclick=function(){
+    uniNumStr=String(this.getAttribute("data-uquick")||"0");
+    refreshUniNumDisplay();
+  };
+});
 if(el("uniNumPadCloseBtn"))el("uniNumPadCloseBtn").onclick=function(){
   el("universalNumPadModal").classList.add("hide");
   uniNumOpts=null;
