@@ -3145,24 +3145,34 @@ function recalcOutletBalance(outlet){
   var faktorSusut=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
   sales.filter(function(tr){return tr.outlet===outlet&&tr.date>=startD;}).forEach(function(tr){
     (tr.items||[]).forEach(function(it){
-      if(it.parfum){
+      if(it.isMix&&Array.isArray(it.mixParts)){
+        it.mixParts.forEach(function(mp){
+          if(mp.parfum&&mp.oil>0){
+            var audMp=lastAuditMap["perfumes|"+mp.parfum];
+            if(!audMp||tr.date>=audMp.date){
+              bal.perfumes[mp.parfum]=Math.max(0,(bal.perfumes[mp.parfum]||0)-((+mp.oil||0)*faktorSusut));
+            }
+          }
+        });
+      }else if(it.parfum&&it.oil>0){
         var audP=lastAuditMap["perfumes|"+it.parfum];
         if(!audP||tr.date>=audP.date){
           bal.perfumes[it.parfum]=Math.max(0,(bal.perfumes[it.parfum]||0)-((+it.oil||0)*faktorSusut));
         }
       }
-      if(it.campuran){
+      if(it.campuran&&it.sol>0){
         var audM=lastAuditMap["mixes|"+it.campuran];
         if(!audM||tr.date>=audM.date){
           bal.mixes[it.campuran]=Math.max(0,(bal.mixes[it.campuran]||0)-(+it.sol||0));
         }
       }
-      if(it.botol){
+      if(it.botol&&it.botol!=="-"){
         var bObj=data.purchases.find(function(x){return x.name===it.botol;});
-        if(bObj&&bObj.price>0){
+        var bQty=it.botolQty||(it.isSatuan?0:1);
+        if(bObj&&bObj.price>0&&bQty>0){
           var audB=lastAuditMap["purchases|"+it.botol];
           if(!audB||tr.date>=audB.date){
-            bal.purchases[it.botol]=Math.max(0,(bal.purchases[it.botol]||0)-1);
+            bal.purchases[it.botol]=Math.max(0,(bal.purchases[it.botol]||0)-bQty);
           }
         }
       }
@@ -5006,9 +5016,19 @@ function buildReceipt58(trx){
         "   Subtotal  : "+fmt(it.subtotal)+"\n";
       return;
     }
-    var pClean=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
     var mClean=String(it.campuran||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
     var bClean=String(it.botol||"").replace(/^[A-Za-z0-9]+\s*-\s*/,"");
+    if(it.isMix&&Array.isArray(it.mixParts)){
+      var mixStr=it.mixParts.map(function(mp){return mp.displayName+" "+mp.oil+"ml";}).join(" + ");
+      out+=(idx+1)+". Mix ("+it.pct+"%)\n"+
+        "   Komposisi : "+mixStr+"\n"+
+        "   Kapasitas : "+it.vol+" ml\n"+
+        "   Campuran  : "+mClean+"\n"+
+        "   Botol     : "+bClean+"\n"+
+        "   Subtotal  : "+fmt(it.subtotal)+"\n";
+      return;
+    }
+    var pClean=String(it.parfum||"").replace(/^\d+\s*-\s*/,"");
     out+=(idx+1)+". "+pClean+" ("+it.pct+"%)\n"+
       "   Kapasitas : "+it.vol+" ml\n"+
       "   Campuran  : "+mClean+"\n"+
@@ -5444,7 +5464,7 @@ async function pullCloudData(){
     }
     if(j&&Array.isArray(j.expenses)&&j.expenses.length){
       j.expenses.forEach(function(ce){
-        if(ce.id&&!expenses.some(function(le){return le.id===ce.id;})){
+        if(ce.id&&deletedIds.indexOf(ce.id)<0&&!expenses.some(function(le){return le.id===ce.id;})){
           expenses.push({
             id:ce.id,outlet:ce.outlet,date:String(ce.date).slice(0,10),time:ce.time||"",
             category:ce.category||"Lain-lain",employee:ce.employee||"",note:ce.note||"",
@@ -5456,7 +5476,7 @@ async function pullCloudData(){
     }
     if(j&&Array.isArray(j.dists)&&j.dists.length){
       j.dists.forEach(function(cd){
-        if(cd.id&&!distHistory.some(function(ld){return ld.id===cd.id;})){
+        if(cd.id&&deletedIds.indexOf(cd.id)<0&&!distHistory.some(function(ld){return ld.id===cd.id;})){
           distHistory.push({
             id:cd.id,outlet:cd.outlet,date:String(cd.date).slice(0,10),time:cd.time||"",
             doc:cd.doc||"",staff:cd.staff||"",items:cd.items||[],
@@ -6106,10 +6126,17 @@ window._devDelSale=function(id){
       var cur=stocks[trx.outlet].current;
       var faktorSusut=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
       trx.items.forEach(function(it){
-        cur.perfumes[it.parfum]=(cur.perfumes[it.parfum]||0)+(it.oil*faktorSusut);
-        cur.mixes[it.campuran]=(cur.mixes[it.campuran]||0)+it.sol;
+        if(it.isMix&&Array.isArray(it.mixParts)){
+          it.mixParts.forEach(function(mp){
+            if(mp.oil>0)cur.perfumes[mp.parfum]=(cur.perfumes[mp.parfum]||0)+(mp.oil*faktorSusut);
+          });
+        }else if(it.oil>0){
+          cur.perfumes[it.parfum]=(cur.perfumes[it.parfum]||0)+(it.oil*faktorSusut);
+        }
+        if(it.sol>0)cur.mixes[it.campuran]=(cur.mixes[it.campuran]||0)+it.sol;
         var bObj=data.purchases.find(function(x){return x.name===it.botol;});
-        if(bObj&&bObj.price>0)cur.purchases[it.botol]=(cur.purchases[it.botol]||0)+1;
+        var bQty=it.botolQty||(it.isSatuan?0:1);
+        if(bObj&&bObj.price>0&&bQty>0)cur.purchases[it.botol]=(cur.purchases[it.botol]||0)+bQty;
       });
       recordDeletedId(trx.id);
       saveStocks();sales.splice(idx,1);saveSales();all();
@@ -6348,10 +6375,17 @@ window._acceptReq=async function(reqId){
       var cur=stocks[trx.outlet].current;
       var faktorSusut=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
       trx.items.forEach(function(it){
-        cur.perfumes[it.parfum]=(cur.perfumes[it.parfum]||0)+(it.oil*faktorSusut);
-        cur.mixes[it.campuran]=(cur.mixes[it.campuran]||0)+it.sol;
+        if(it.isMix&&Array.isArray(it.mixParts)){
+          it.mixParts.forEach(function(mp){
+            if(mp.oil>0)cur.perfumes[mp.parfum]=(cur.perfumes[mp.parfum]||0)+(mp.oil*faktorSusut);
+          });
+        }else if(it.oil>0){
+          cur.perfumes[it.parfum]=(cur.perfumes[it.parfum]||0)+(it.oil*faktorSusut);
+        }
+        if(it.sol>0)cur.mixes[it.campuran]=(cur.mixes[it.campuran]||0)+it.sol;
         var bObj=data.purchases.find(function(x){return x.name===it.botol;});
-        if(bObj&&bObj.price>0)cur.purchases[it.botol]=(cur.purchases[it.botol]||0)+1;
+        var bQty=it.botolQty||(it.isSatuan?0:1);
+        if(bObj&&bObj.price>0&&bQty>0)cur.purchases[it.botol]=(cur.purchases[it.botol]||0)+bQty;
       });
       saveStocks();sales.splice(idx,1);saveSales();
     }
