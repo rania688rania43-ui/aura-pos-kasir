@@ -1282,14 +1282,15 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
 </div>
 <div class="card" style="margin-top:4px">
 <div class="stat-grid" style="margin-top:10px">
-<div class="stat-box"><div class="small">Omzet Bulan Ini</div><div class="stat-val" id="gMonthOmzet">Rp0</div></div>
-<div class="stat-box"><div class="small">Est. Belanja / HPP</div><div class="stat-val" id="gMonthCost" style="color:#d97706">Rp0</div></div>
-<div class="stat-box"><div class="small">Rasio Belanja / Omzet</div><div class="stat-val" id="gMonthRatio" style="color:#0284c7">0%</div></div>
+<div class="stat-box"><div class="small">Omzet Bulan Ini</div><div class="stat-val" id="gMonthOmzet">Rp0</div><div class="small" id="gMonthDelta" style="font-weight:800;margin-top:2px">—</div></div>
+<div class="stat-box"><div class="small">Omzet Bulan Lalu</div><div class="stat-val" id="gPrevMonthOmzet" style="color:#64748b">Rp0</div></div>
+<div class="stat-box"><div class="small">Jumlah Nota &amp; Rata-rata</div><div class="stat-val small" id="gMonthNotaAvg">0 Nota · Rp0</div></div>
 <div class="stat-box"><div class="small">Total Volume Terjual</div><div class="stat-val" id="gMonthVol">0 ml</div></div>
 </div>
+<div class="card"><div class="adminhead">📅 Perkembangan Bulan ke Bulan (6 Bulan Terakhir)</div><div id="chart6Months"></div></div>
 <div class="card"><div class="adminhead">📉 Grafik Omzet 7 Hari Terakhir</div><div id="chart7Days"></div></div>
 <div class="card"><div class="adminhead">🏆 5 Parfum Terlaris (Top Sales)</div><div id="chartTopParfum"></div></div>
-<div class="card"><div class="adminhead">🏪 Perbandingan Omzet Antar Outlet</div><div id="chartOutlets"></div></div>
+<div class="card" id="chartOutletsCard"><div class="adminhead">🏪 Perbandingan Omzet Antar Outlet</div><div id="chartOutlets"></div></div>
 </div>
 </section>
 
@@ -1793,7 +1794,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
   <div class="report-tabs">
     <button type="button" class="report-tab active" data-rtab="omzet">💰 Omzet</button>
     <button type="button" class="report-tab" data-rtab="produk">🏆 Produk</button>
-    <button type="button" class="report-tab" data-rtab="belanja">💸 Belanja vs Omzet</button>
+    <button type="button" class="report-tab" data-rtab="belanja">⚖️ Keseimbangan Stok &amp; Omzet</button>
     <button type="button" class="report-tab" data-rtab="stok">📦 Stok</button>
     <button type="button" class="report-tab" data-rtab="kasir">🧾 Kasir</button>
   </div>
@@ -1823,17 +1824,21 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--blue);bo
     </div></div>
   </div>
 
-  <!-- BELANJA VS OMZET -->
+  <!-- KESEIMBANGAN BARANG MASUK SIAP JUAL VS KELUAR TERJUAL + OMZET AKTUAL -->
   <div class="report-section" data-rsec="belanja">
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kp-label">TOTAL BELANJA (NORMAL)</div><div class="kp-val" id="rpBelanjaNormal">Rp0</div><div class="kp-sub flat">qty masuk × harga</div></div>
-      <div class="kpi-card"><div class="kp-label">TOTAL BELANJA (NETTO)</div><div class="kp-val" id="rpBelanjaNetto">Rp0</div><div class="kp-sub flat">setelah susut</div></div>
-      <div class="kpi-card"><div class="kp-label">RASIO BELANJA / OMZET</div><div class="kp-val" id="rpHppRatio">0%</div><div class="kp-sub flat">semakin dekat 100% semakin baik</div></div>
-      <div class="kpi-card"><div class="kp-label">BALANCE (OMZET − BELANJA)</div><div class="kp-val" id="rpBalance">Rp0</div><div class="kp-sub flat">selisih</div></div>
+      <div class="kpi-card"><div class="kp-label">OMZET AKTUAL PERIODE</div><div class="kp-val" id="rpBelanjaOmzetAktual">Rp0</div><div class="kp-sub flat">pemasukan riil kasir</div></div>
+      <div class="kpi-card"><div class="kp-label">RASIO KESEIMBANGAN CAIRAN</div><div class="kp-val" id="rpHppRatio">0%</div><div class="kp-sub flat" id="rpRatioNote">terjual ÷ masuk bersih</div></div>
+      <div class="kpi-card"><div class="kp-label">CAIRAN MASUK VS TERJUAL</div><div class="kp-val" id="rpCairanComp" style="font-size:14.5px">0 / 0 ml</div><div class="kp-sub flat">masuk bersih vs terjual (+susut)</div></div>
+      <div class="kpi-card"><div class="kp-label">BOTOL MASUK VS TERJUAL</div><div class="kp-val" id="rpBotolComp" style="font-size:14.5px">0 / 0 pcs</div><div class="kp-sub flat">khusus botol berbayar</div></div>
     </div>
-    <div class="card"><div class="adminhead">📊 Perbandingan Harian</div><div id="rpBelanjaChart"></div></div>
-    <div class="card"><div class="adminhead">✅ Rekap Bulanan</div>
+    <div class="card"><div class="adminhead">🚨 Deteksi Keseimbangan per Cabang</div>
+      <p class="note">Hanya menghitung barang yang dijual (item operasional Rp0 dikecualikan). Rasio <strong>&lt; 80%</strong> menandakan barang masuk jauh lebih banyak daripada yang tercatat terjual.</p>
       <div style="overflow-x:auto"><table class="data-table" id="rpBulananTable"></table></div>
+    </div>
+    <div class="card"><div class="adminhead">⚠️ Permintaan Barang di Luar Order Sistem</div>
+      <p class="note">Daftar barang yang diinput manual di luar daftar order stok minim.</p>
+      <div id="rpBelanjaChart"></div>
     </div>
   </div>
   <!-- STOK -->
@@ -7642,46 +7647,86 @@ function renderMgmtProduk(d){
   el("rpAvgPerMl").textContent=totalVol>0?fmt(totalRp/totalVol):"Rp0";
 }
 function renderMgmtBelanja(d){
-  var totalN=0,totalNet=0;
-  d.listDist.forEach(function(x){totalN+=x.totalNormal;totalNet+=x.totalNetto;});
   var omzet=0;d.listSales.forEach(function(s){omzet+=s.total;});
-  el("rpBelanjaNormal").textContent=fmt(totalN);
-  el("rpBelanjaNetto").textContent=fmt(totalNet);
-  el("rpHppRatio").textContent=omzet>0?Math.round(totalNet/omzet*100)+"%":"0%";
-  el("rpBalance").textContent=fmt(omzet-totalNet);
-  var days={};
-  d.listSales.forEach(function(s){days[s.date]=days[s.date]||{omzet:0,belanja:0};days[s.date].omzet+=s.total;});
-  d.listDist.forEach(function(x){days[x.date]=days[x.date]||{omzet:0,belanja:0};days[x.date].belanja+=x.totalNetto;});
-  var keys=Object.keys(days).sort();
-  var maxV=1;keys.forEach(function(k){maxV=Math.max(maxV,days[k].omzet,days[k].belanja);});
-  el("rpBelanjaChart").innerHTML=keys.map(function(k){
-    var o=days[k].omzet,b=days[k].belanja;
-    return '<div class="bar-row"><div class="row"><small>'+k.slice(5)+'</small><strong>O: '+fmt(o)+' · B: '+fmt(b)+'</strong></div><div class="bar-bg" style="height:14px"><div class="bar-fill" style="width:'+Math.round(o/maxV*100)+'%;background:#0d6efd;height:6px"></div><div class="bar-fill" style="width:'+Math.round(b/maxV*100)+'%;background:#d97706;height:6px;margin-top:2px"></div></div></div>';
-  }).join("")||'<p class="note">Belum ada data.</p>';
-  var byMonth={};
-  sales.forEach(function(s){
-    if(d.scope==="outlet"&&s.outlet!==session.outlet)return;
-    if(String(s.date).indexOf(String(d.yr))!==0)return;
-    var m=s.date.slice(0,7);
-    byMonth[m]=byMonth[m]||{omzet:0,belanja:0};
-    byMonth[m].omzet+=s.total;
+  var faktorSusutKasir=1+((parseFloat(getAutoCfg().susutKasir)||0)/100);
+  var outStats={},extraItems=[];
+  data.outlets.forEach(function(o){
+    outStats[o]={omzet:0,liqIn:0,liqOut:0,botIn:0,botOut:0};
   });
-  distHistory.forEach(function(x){
-    if(d.scope==="outlet"&&x.outlet!==session.outlet)return;
-    if(String(x.date).indexOf(String(d.yr))!==0)return;
-    var m=x.date.slice(0,7);
-    byMonth[m]=byMonth[m]||{omzet:0,belanja:0};
-    byMonth[m].belanja+=x.totalNetto;
+  d.listDist.forEach(function(dist){
+    var st=outStats[dist.outlet]||(outStats[dist.outlet]={omzet:0,liqIn:0,liqOut:0,botIn:0,botOut:0});
+    (dist.items||[]).forEach(function(it){
+      if(it.cat==="additionals")return;
+      if(it.cat==="perfumes"||it.cat==="mixes"){
+        st.liqIn+=(+it.qtyNet||0);
+      }else if(it.cat==="purchases"){
+        var bObj=data.purchases.find(function(x){return x.name===it.name;});
+        if(bObj&&bObj.price>0)st.botIn+=(+it.qtyNet||+it.qtyIn||0);
+      }
+      if(it.fromOrder===false||String(it.note||"").indexOf("Di Luar Order")>=0){
+        extraItems.push({outlet:dist.outlet,date:dist.date,name:it.name,qtyIn:it.qtyIn,unit:it.unit});
+      }
+    });
   });
-  var mkeys=Object.keys(byMonth).sort();
-  var mhtml='<tr><th>Bulan</th><th class="right">Omzet</th><th class="right">Belanja</th><th class="right">Rasio %</th></tr>';
-  mkeys.forEach(function(m){
-    var x=byMonth[m];
-    var hpp=x.omzet>0?Math.round(x.belanja/x.omzet*100):0;
-    mhtml+='<tr><td>'+m+'</td><td class="right">'+fmt(x.omzet)+'</td><td class="right">'+fmt(x.belanja)+'</td><td class="right">'+hpp+'%</td></tr>';
+  d.listSales.forEach(function(s){
+    var st=outStats[s.outlet]||(outStats[s.outlet]={omzet:0,liqIn:0,liqOut:0,botIn:0,botOut:0});
+    st.omzet+=s.total;
+    (s.items||[]).forEach(function(it){
+      if(it.isMix&&Array.isArray(it.mixParts)){
+        it.mixParts.forEach(function(mp){st.liqOut+=((+mp.oil||0)*faktorSusutKasir);});
+      }else if((+it.oil||0)>0){
+        st.liqOut+=((+it.oil||0)*faktorSusutKasir);
+      }
+      if((+it.sol||0)>0){
+        st.liqOut+=(+it.sol||0);
+      }
+      if(it.botol&&it.botol!=="-"){
+        var bObj2=data.purchases.find(function(x){return x.name===it.botol;});
+        var bQty=it.botolQty||(it.isSatuan?0:1);
+        if(bObj2&&bObj2.price>0&&bQty>0)st.botOut+=bQty;
+      }
+    });
   });
-  if(!mkeys.length)mhtml+='<tr><td colspan="4" class="note">Belum ada data tahun '+d.yr+'.</td></tr>';
-  el("rpBulananTable").innerHTML=mhtml;
+  var totLiqIn=0,totLiqOut=0,totBotIn=0,totBotOut=0;
+  Object.keys(outStats).forEach(function(o){
+    totLiqIn+=outStats[o].liqIn;totLiqOut+=outStats[o].liqOut;
+    totBotIn+=outStats[o].botIn;totBotOut+=outStats[o].botOut;
+  });
+  var ratioLiq=totLiqIn>0?Math.round((totLiqOut/totLiqIn)*100):0;
+  if(el("rpBelanjaOmzetAktual"))el("rpBelanjaOmzetAktual").textContent=fmt(omzet);
+  if(el("rpHppRatio")){
+    el("rpHppRatio").textContent=totLiqIn>0?(ratioLiq+"%"):"-";
+    el("rpHppRatio").style.color=(totLiqIn>0&&ratioLiq<80)?"#dc2626":"var(--blue)";
+  }
+  if(el("rpRatioNote"))el("rpRatioNote").textContent=(totLiqIn>0&&ratioLiq<80)?"⚠️ Barang masuk > terjual":"terjual ÷ masuk bersih";
+  if(el("rpCairanComp"))el("rpCairanComp").textContent=Math.round(totLiqIn)+" / "+Math.round(totLiqOut)+" ml";
+  if(el("rpBotolComp"))el("rpBotolComp").textContent=Math.round(totBotIn)+" / "+Math.round(totBotOut)+" pcs";
+
+  var tHtml='<tr><th>Cabang</th><th class="right">Cairan (Msk/Klr)</th><th class="right">Botol (Msk/Klr)</th><th class="right">Rasio</th></tr>';
+  var rowList=data.outlets.map(function(o){
+    var x=outStats[o];
+    var r=x.liqIn>0?Math.round((x.liqOut/x.liqIn)*100):(x.liqOut>0?999:-1);
+    return {name:o,st:x,ratio:r};
+  }).filter(function(r){return r.st.liqIn>0||r.st.liqOut>0||r.st.botIn>0||r.st.botOut>0;})
+    .sort(function(a,b){return a.ratio-b.ratio;});
+
+  rowList.forEach(function(r){
+    var isWarn=(r.st.liqIn>0&&r.ratio<80);
+    var rBadge=(r.ratio<0)?'<span class="badge info">-</span>'
+      :(r.ratio===999?'<span class="badge ok">Stok Lama</span>'
+      :(isWarn?'<span class="badge alert">⚠️ '+r.ratio+'%</span>':'<span class="badge ok">'+r.ratio+'%</span>'));
+    tHtml+='<tr style="'+(isWarn?'background:#fef2f2':'')+'">'+
+      '<td><strong>'+esc(r.name)+'</strong><div class="small">Omzet: '+fmt(r.st.omzet)+'</div></td>'+
+      '<td class="right">'+Math.round(r.st.liqIn)+' / '+Math.round(r.st.liqOut)+' ml</td>'+
+      '<td class="right">'+Math.round(r.st.botIn)+' / '+Math.round(r.st.botOut)+' pcs</td>'+
+      '<td class="right">'+rBadge+'</td></tr>';
+  });
+  if(!rowList.length)tHtml+='<tr><td colspan="4" class="note">Belum ada pergerakan barang pada periode ini.</td></tr>';
+  el("rpBulananTable").innerHTML=tHtml;
+
+  el("rpBelanjaChart").innerHTML=extraItems.slice(0,30).map(function(ex){
+    return '<div class="item" style="border-left:4px solid #d97706"><div class="row"><div><strong>'+esc(ex.name)+'</strong><div class="small">🏪 '+esc(ex.outlet)+' · 📅 '+ex.date+'</div></div><span class="badge wait">+'+ex.qtyIn+' '+ex.unit+'</span></div></div>';
+  }).join("")||'<p class="note" style="color:#16a34a;font-weight:700">✅ Semua permintaan distribusi sesuai order sistem.</p>';
 }
 function renderMgmtStok(d){
   var rows='<tr><th>Outlet</th><th class="right">Nilai Parfum</th><th class="right">Nilai Additional</th><th class="right">Total</th></tr>';
@@ -8067,16 +8112,45 @@ document.querySelectorAll("#ksHubView .stok-menu-card").forEach(function(card){
 function renderGrafik(){
   if(!session)return;
   var scope=(session.role==="management")?"all":"outlet";
-  var ym=todayStr().slice(0,7);
-  var listSales=sales.filter(function(s){return (scope==="all"||s.outlet===session.outlet)&&s.date.indexOf(ym)===0;});
-  var listDist=distHistory.filter(function(x){return (scope==="all"||x.outlet===session.outlet)&&x.date.indexOf(ym)===0;});
-  var mOmzet=0,mVol=0,mCost=0;
+  var now=new Date();
+  var ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  var prevD=new Date(now.getFullYear(),now.getMonth()-1,1);
+  var prevYm=prevD.getFullYear()+"-"+String(prevD.getMonth()+1).padStart(2,"0");
+  var listSales=sales.filter(function(s){return (scope==="all"||s.outlet===session.outlet)&&String(s.date).indexOf(ym)===0;});
+  var prevSales=sales.filter(function(s){return (scope==="all"||s.outlet===session.outlet)&&String(s.date).indexOf(prevYm)===0;});
+  var mOmzet=0,mVol=0,prevOmzet=0;
   listSales.forEach(function(s){mOmzet+=s.total;s.items.forEach(function(i){mVol+=(i.vol||0);});});
-  listDist.forEach(function(x){mCost+=(x.totalNetto||0);});
+  prevSales.forEach(function(s){prevOmzet+=s.total;});
   el("gMonthOmzet").textContent=fmt(mOmzet);
-  el("gMonthCost").textContent=fmt(mCost);
-  el("gMonthRatio").textContent=mOmzet>0?Math.round(mCost/mOmzet*100)+"%":"0%";
-  el("gMonthVol").textContent=mVol+" ml";
+  if(el("gPrevMonthOmzet"))el("gPrevMonthOmzet").textContent=fmt(prevOmzet);
+  if(el("gMonthDelta")){
+    if(prevOmzet>0){
+      var pctDiff=Math.round(((mOmzet-prevOmzet)/prevOmzet)*100);
+      el("gMonthDelta").textContent=(pctDiff>=0?("▲ +"+pctDiff+"%"):("▼ "+pctDiff+"%"))+" vs bulan lalu";
+      el("gMonthDelta").style.color=pctDiff>=0?"#16a34a":"#dc2626";
+    }else{
+      el("gMonthDelta").textContent=mOmzet>0?"▲ Bulan pertama aktif":"—";
+      el("gMonthDelta").style.color="#64748b";
+    }
+  }
+  var avgNota=listSales.length?Math.round(mOmzet/listSales.length):0;
+  if(el("gMonthNotaAvg"))el("gMonthNotaAvg").textContent=listSales.length+" Nota · "+fmt(avgNota);
+  el("gMonthVol").textContent=Math.round(mVol)+" ml";
+  if(el("chart6Months")){
+    var months=[],maxM=1;
+    for(var mBack=5;mBack>=0;mBack--){
+      var dtM=new Date(now.getFullYear(),now.getMonth()-mBack,1);
+      var ymKey=dtM.getFullYear()+"-"+String(dtM.getMonth()+1).padStart(2,"0");
+      var mSum=sales.filter(function(s){return (scope==="all"||s.outlet===session.outlet)&&String(s.date).indexOf(ymKey)===0;}).reduce(function(a,b){return a+b.total;},0);
+      if(mSum>maxM)maxM=mSum;
+      months.push({lbl:MONTH_NAMES[dtM.getMonth()].slice(0,3)+" "+String(dtM.getFullYear()).slice(2),val:mSum,isCur:(mBack===0)});
+    }
+    el("chart6Months").innerHTML=months.map(function(x){
+      var pctW=x.val>0?Math.max(4,Math.round(x.val/maxM*100)):0;
+      var barCol=x.isCur?"background:linear-gradient(90deg,#7c5c43,#d97706)":"";
+      return '<div class="bar-row"><div class="row"><small style="'+(x.isCur?'font-weight:800;color:#7c5c43':'')+'">'+x.lbl+(x.isCur?' (Bulan Ini)':'')+'</small><strong>'+fmt(x.val)+'</strong></div><div class="bar-bg"><div class="bar-fill" style="width:'+pctW+'%;'+barCol+'"></div></div></div>';
+    }).join("");
+  }
   var days=[],maxD=1;
   for(var i=6;i>=0;i--){
     var d=new Date();d.setDate(d.getDate()-i);
@@ -8089,21 +8163,33 @@ function renderGrafik(){
     return '<div class="bar-row"><div class="row"><small>'+x.lbl+'</small><strong>'+fmt(x.val)+'</strong></div><div class="bar-bg"><div class="bar-fill" style="width:'+Math.round(x.val/maxD*100)+'%"></div></div></div>';
   }).join("");
   var pMap={};
-  listSales.forEach(function(s){s.items.forEach(function(i){if(i.parfum&&i.vol>0)pMap[i.parfum]=(pMap[i.parfum]||0)+i.vol;});});
-  var topP=Object.keys(pMap).map(function(k){return {name:k,vol:pMap[k]};}).sort(function(a,b){return b.vol-a.vol;}).slice(0,5);
+  listSales.forEach(function(s){
+    s.items.forEach(function(i){
+      if(i.isMix&&Array.isArray(i.mixParts)){
+        i.mixParts.forEach(function(mp){
+          if(mp.parfum&&(+mp.oil||0)>0)pMap[mp.parfum]=(pMap[mp.parfum]||0)+(+mp.oil||0);
+        });
+      }else if(i.parfum&&(+i.oil||i.vol||0)>0&&!i.isSatuan){
+        var nmP=String(i.parfum).replace(/^\d+\s*-\s*/,"");
+        pMap[nmP]=(pMap[nmP]||0)+(+i.oil||+i.vol||0);
+      }
+    });
+  });
+  var topP=Object.keys(pMap).map(function(k){return {name:String(k).replace(/^\d+\s*-\s*/,""),vol:pMap[k]};}).sort(function(a,b){return b.vol-a.vol;}).slice(0,5);
   var maxP=topP.length?Math.max.apply(null,topP.map(function(x){return x.vol;})):1;
   el("chartTopParfum").innerHTML=topP.map(function(x){
-    return '<div class="bar-row"><div class="row"><small>'+esc(x.name)+'</small><strong>'+x.vol+' ml</strong></div><div class="bar-bg"><div class="bar-fill" style="width:'+Math.round(x.vol/maxP*100)+'%"></div></div></div>';
+    return '<div class="bar-row"><div class="row"><small>'+esc(x.name)+'</small><strong>'+x.vol.toFixed(1)+' ml</strong></div><div class="bar-bg"><div class="bar-fill" style="width:'+Math.round(x.vol/maxP*100)+'%"></div></div></div>';
   }).join("")||'<p class="note">Belum ada data.</p>';
+  if(el("chartOutletsCard"))el("chartOutletsCard").classList.toggle("hide",scope!=="all");
   if(scope==="all"){
     var oList=data.outlets.map(function(o){
-      return {name:o,val:sales.filter(function(s){return s.outlet===o&&s.date.indexOf(ym)===0;}).reduce(function(a,b){return a+b.total;},0)};
+      return {name:o,val:sales.filter(function(s){return s.outlet===o&&String(s.date).indexOf(ym)===0;}).reduce(function(a,b){return a+b.total;},0)};
     }).filter(function(x){return x.val>0;}).sort(function(a,b){return b.val-a.val;});
     var maxO=oList.length?Math.max.apply(null,oList.map(function(x){return x.val;})):1;
     el("chartOutlets").innerHTML=oList.map(function(x){
       return '<div class="bar-row"><div class="row"><small>'+esc(x.name)+'</small><strong>'+fmt(x.val)+'</strong></div><div class="bar-bg"><div class="bar-fill" style="width:'+Math.round(x.val/maxO*100)+'%"></div></div></div>';
     }).join("")||'<p class="note">Belum ada data.</p>';
-  }else{el("chartOutlets").innerHTML='<p class="note">Khusus Management/Admin untuk melihat semua outlet.</p>';}
+  }
 }
 
 /* ================== ALL REFRESH & TAB NAV + PANAH KEMBALI ================== */
