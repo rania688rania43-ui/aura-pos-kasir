@@ -5402,9 +5402,13 @@ el("globalSaveBtn").onclick=globalSaveAll;
 async function pushCloudMaster(){
   if(!data.shop.webhook)return;
   var sanitized=clone(data);
-  sanitized.shop={name:data.shop.name,addr:data.shop.addr,webhook:data.shop.webhook,devWa:data.shop.devWa,pusatWa:data.shop.pusatWa,mgmtPass:"",devPass:""};
+  sanitized.shop={
+    name:data.shop.name,addr:data.shop.addr,webhook:data.shop.webhook,
+    devWa:data.shop.devWa,pusatWa:data.shop.pusatWa,
+    mgmtPass:data.shop.mgmtPass||"2222",devPass:data.shop.devPass||"9999"
+  };
   sanitized.outletEmails={};
-  try{await fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"SYNC_MASTER",masterData:sanitized,stokMin:stokMinOverride})});}catch(e){}
+  try{await fetch(data.shop.webhook,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"SYNC_MASTER",masterData:sanitized,stokMin:stokMinOverride})});}catch(e){}
 }
 async function pushCloudReqs(){
   if(!data.shop.webhook)return;
@@ -6181,16 +6185,24 @@ el("closingBtn").onclick=async function(){
       outlet:session.outlet,staff:getActiveStaffLabel(),date:d,time:nowTime(),
       method:"Nihil",items:[{parfum:"Tidak ada transaksi",vol:0,pct:0,campuran:"-",botol:"-",subtotal:0}],total:0
     }]:[]);
-    try{
-      fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),noSalesConfirmed:!!isZeroSales,isAddonSync:alreadyClosed,transactions:txPayload,expenses:newExps,stockSnapshot:snap})}).catch(function(){});
-      newSales.forEach(function(s){s.synced=true;});
-      newExps.forEach(function(x){x.synced=true;});
-      closedDates[session.outlet+"|"+d]=true;
-      saveClosedDates();saveSales();saveExpenses();renderReport();
-      toast(alreadyClosed?"✅ Tambahan data baru berhasil dikirim ke Cloud!":"✅ Closing berhasil! Data tanggal "+d+" terkunci.","ok");
-    }catch(e){btnRef.innerHTML=oldHtml;toast("Gagal terhubung.","err");}
-    finally{btnRef.disabled=false;}
-  }
+    (async function(){
+      try{
+        if(!navigator.onLine)throw new Error("Offline");
+        var res=await fetch(data.shop.webhook,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({outlet:session.outlet,date:d,staff:getActiveStaffLabel(),noSalesConfirmed:!!isZeroSales,isAddonSync:alreadyClosed,transactions:txPayload,expenses:newExps,stockSnapshot:snap})});
+        var j=await res.json();
+        if(!res.ok||!j||j.status!=="ok")throw new Error("Server menolak");
+        newSales.forEach(function(s){s.synced=true;});
+        newExps.forEach(function(x){x.synced=true;});
+        closedDates[session.outlet+"|"+d]=true;
+        saveClosedDates();saveSales();saveExpenses();renderReport();
+        toast(alreadyClosed?"✅ Tambahan data baru berhasil dikirim ke Cloud!":"✅ Closing berhasil! Data tanggal "+d+" terkunci.","ok");
+      }catch(e){
+        btnRef.innerHTML=oldHtml;
+        toast("❌ Gagal kirim ke Cloud! Cek koneksi internet lalu coba lagi.","err");
+      }finally{
+        btnRef.disabled=false;
+      }
+    })();
   if(!alreadyClosed&&list.length===0&&newExps.length===0){
     modal("Konfirmasi Closing Tanpa Transaksi",
       '<p class="note">Belum ada transaksi penjualan pada tanggal <strong>'+d+'</strong>.</p>'+
@@ -6377,11 +6389,12 @@ window._acceptReq=async function(reqId){
       trx.items.forEach(function(it){
         if(it.isMix&&Array.isArray(it.mixParts)){
           it.mixParts.forEach(function(mp){
-            if(mp.oil>0)cur.perfumes[mp.parfum]=(cur.perfumes[mp.parfum]||0)+(mp.oil*faktorSusut);
+            if((+mp.oil||0)>0)cur.perfumes[mp.parfum]=(cur.perfumes[mp.parfum]||0)+((+mp.oil||0)*faktorSusut);
           });
-        }else if(it.oil>0){
-          cur.perfumes[it.parfum]=(cur.perfumes[it.parfum]||0)+(it.oil*faktorSusut);
+        }else if((+it.oil||0)>0){
+          cur.perfumes[it.parfum]=(cur.perfumes[it.parfum]||0)+((+it.oil||0)*faktorSusut);
         }
+        if((+it.sol||0)>0)cur.mixes[it.campuran]=(cur.mixes[it.campuran]||0)+(+it.sol||0);
         if(it.sol>0)cur.mixes[it.campuran]=(cur.mixes[it.campuran]||0)+it.sol;
         var bObj=data.purchases.find(function(x){return x.name===it.botol;});
         var bQty=it.botolQty||(it.isSatuan?0:1);
@@ -6930,7 +6943,9 @@ async function trySendDist(id){
       }),
       totalNormal:d.totalNormal,totalNetto:d.totalNetto
     };
-    await fetch(data.shop.webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    var resDist=await fetch(data.shop.webhook,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)});
+    var jDist=await resDist.json();
+    if(!resDist.ok||!jDist||jDist.status!=="ok")throw new Error("Server tidak merespons OK");
     d.status="sent";d.lastError="";
     var h=distHistory.find(function(x){return x.id===id;});
     if(h){h.status="sent";saveDistHistory();}
