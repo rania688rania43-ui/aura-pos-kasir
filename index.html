@@ -8126,7 +8126,8 @@ function all(){
     if(el("rounding"))el("rounding").value=data.rounding;
     refreshKnob();calcCurrentItem();renderCart();renderRacikQueue();
   }
-  if(currentTabId==="tOrder")renderLowStock();
+  renderLowStock();
+  if(session&&session.role==="admin")renderAdminNotif();
   if(currentTabId==="tLaporan")renderReport();
   else if(currentTabId==="tStokMasuk"){renderDistItems();renderDistCart();renderDistQueue();renderDistHistory();renderDistRekap();updateDistHargaBeliWarn();}
   else if(currentTabId==="tGrafik")renderGrafik();
