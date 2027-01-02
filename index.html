@@ -5232,16 +5232,23 @@ function renderLowStock(){
   var low=getLowStockItems(session.outlet);
   if(low.length>0){el("orderBadgeCount").textContent=low.length;el("orderBadgeCount").classList.remove("hide");}
   else{el("orderBadgeCount").classList.add("hide");}
+  var isStaffRole=(session&&session.role==="staff");
   el("lowStockList").innerHTML=low.map(function(it){
     var lbl=(it.displayName||it.name);
-    return '<div class="item"><div class="row"><div><strong>'+esc(lbl)+'</strong><div class="small">'+it.cat+' · Sisa: '+it.qty.toFixed(1)+' '+it.unit+' (min '+it.min+')</div></div><span class="badge alert">⚠️ WAJIB ORDER</span></div></div>';
+    var hideLiquid=(isStaffRole&&(it.catKey==="perfumes"||it.catKey==="mixes"));
+    var subInfo=hideLiquid?(it.cat+' · Stok menipis'):(it.cat+' · Sisa: '+it.qty.toFixed(it.unit==="ml"?1:0)+' '+it.unit+' (min '+it.min+')');
+    return '<div class="item"><div class="row"><div><strong>'+esc(lbl)+'</strong><div class="small">'+subInfo+'</div></div><span class="badge alert">⚠️ WAJIB ORDER</span></div></div>';
   }).join("")||'<p class="note" style="color:#16a34a;font-weight:700">✅ Semua stok aman.</p>';
 }
 el("sendOrderWaBtn").onclick=function(){
   if(!session)return;
   var low=getLowStockItems(session.outlet);
   if(!low.length){toast("Semua stok masih aman.","ok");return;}
-  var txt="PERMINTAAN ORDER STOK — "+session.outlet+"\nTanggal: "+todayStr()+"\n\nDaftar Barang Minim:\n"+low.map(function(x,i){return (i+1)+". "+(x.displayName||x.name)+" ("+x.cat+") - Sisa "+x.qty.toFixed(1)+" "+x.unit;}).join("\n");
+  var isStaffRole=(session&&session.role==="staff");
+  var txt="PERMINTAAN ORDER STOK — "+session.outlet+"\nTanggal: "+todayStr()+"\n\nDaftar Barang Minim:\n"+low.map(function(x,i){
+    var hideLiquid=(isStaffRole&&(x.catKey==="perfumes"||x.catKey==="mixes"));
+    return (i+1)+". "+(x.displayName||x.name)+" ("+x.cat+")"+(hideLiquid?" - Stok menipis":(" - Sisa "+x.qty.toFixed(x.unit==="ml"?1:0)+" "+x.unit));
+  }).join("\n");
   openWaModal(txt,data.shop.pusatWa);
 };
 
@@ -6686,13 +6693,16 @@ function renderDistCart(){
   if(el("distOrderCount"))el("distOrderCount").textContent=distOrderDraft.length;
   if(el("distExtraCount"))el("distExtraCount").textContent=distExtraDraft.length;
   if(el("distOrderList")){
+    var isStaffDist=(session&&session.role==="staff");
     el("distOrderList").innerHTML=distOrderDraft.map(function(it,idx){
       var hasVal=(+it.qtyIn||0)>0;
+      var hideLiquid=(isStaffDist&&(it.cat==="perfumes"||it.cat==="mixes"));
+      var subText=hideLiquid?'Parfum / Cairan · Wajib Order':('Sisa: '+it.sisa+' '+it.unit+' (Min '+it.min+')');
       return '<div class="dist-pick-row '+(it.checked?'checked':'')+'" style="cursor:default">'+
         '<div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer" onclick="window._tglDistOrd('+idx+')">'+
           '<div class="dist-pick-chk">'+(it.checked?'✓':'')+'</div>'+
           '<div style="min-width:0"><div class="di-name">'+esc(it.displayName)+'</div>'+
-          '<div class="di-sub">Sisa: '+it.sisa+' '+it.unit+' (Min '+it.min+')</div></div>'+
+          '<div class="di-sub">'+subText+'</div></div>'+
         '</div>'+
         '<div style="display:flex;align-items:center;gap:5px;flex-shrink:0">'+
           '<div class="dist-qty-inline" onclick="window._openDistOrdNum('+idx+')" style="background:'+(hasVal?'#f0fdf4':'#fff')+';border:1.5px solid '+(hasVal?'#16a34a':'#93c5fd')+';color:'+(hasVal?'#14532d':'#94a3b8')+';cursor:pointer;user-select:none">'+(hasVal?it.qtyIn:'0')+'</div>'+
