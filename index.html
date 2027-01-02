@@ -8761,6 +8761,13 @@ window._handleAndroidBack=function(){
     try{history.pushState({auraApp:1},"");}catch(e){}
     return;
   }
+  if(el("homeTokoListWrap")&&!el("homeTokoListWrap").classList.contains("hide")){
+    el("homeTokoListWrap").classList.add("hide");
+    if(el("homeMainMenuWrap"))el("homeMainMenuWrap").classList.remove("hide");
+    window.scrollTo(0,0);
+    try{history.pushState({auraApp:1},"");}catch(e){}
+    return;
+  }
   allowAppExit=true;
   if(window.AndroidBridge&&window.AndroidBridge.exitApp){
     window.AndroidBridge.exitApp();
